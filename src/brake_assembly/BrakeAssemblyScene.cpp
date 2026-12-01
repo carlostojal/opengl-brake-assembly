@@ -5,12 +5,14 @@
 
 #include "BrakeAssemblyScene.hpp"
 #include "graphics/AssimpMeshLoader.hpp"
+#include "logging/Logger.hpp"
 
 #include <cmath>
+#include <stdexcept>
 
 using namespace brake_assembly;
 
-BrakeAssemblyScene::BrakeAssemblyScene(void) {
+BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineering) {
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
@@ -60,11 +62,13 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 
-	// share the Gooch shader across all existing scene objects
-	const std::shared_ptr<graphics::Shader> shader = std::make_shared<graphics::Shader>(
+	// Compile both programs once so mode changes only select existing resources.
+	this->goochShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/gooch-vs.glsl", "assets/shaders/gooch-fs.glsl");
-	shader->bindUniformBlock("Camera", 0);
-	this->setShaderForAll(shader);
+	this->goochShader_->bindUniformBlock("Camera", 0);
+	this->blinnPhongShader_ = std::make_shared<graphics::Shader>(
+		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
+	this->blinnPhongShader_->bindUniformBlock("Camera", 0);
 
 	// White directional light shining from above and in front of the assembly.
 	const std::shared_ptr<graphics::Light> light = std::make_shared<graphics::Light>(
@@ -72,11 +76,36 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	this->setLight(light);
 	this->setAmbientLightColor(glm::vec3(1.0f));
 
-	// frame the assembly with a perspective camera
+	// Frame the assembly and configure the parameters retained by both projection modes.
 	const std::shared_ptr<graphics::Camera> camera = std::make_shared<graphics::Camera>(0);
 	camera->setPosition(glm::vec3(0.28f, 0.18f, 0.55f));
 	camera->lookAt(glm::vec3(0.0f));
 	camera->setPerspective(45.0f, 0.01f, 10.0f);
 	camera->setOrthographic(0.45f, 0.01f, 10.0f);
 	this->setCamera(camera);
+	this->setRenderMode(RenderMode::Engineering);
+}
+
+void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
+	if(mode != RenderMode::Engineering && mode != RenderMode::Realistic) {
+		throw std::invalid_argument("Invalid brake assembly rendering mode.");
+	}
+	if(!this->getCamera()) {
+		throw std::logic_error("A camera is required to select the rendering mode.");
+	}
+	if(mode == RenderMode::Engineering) {
+		this->getCamera()->setProjectionType(graphics::ProjectionType::Orthographic);
+		this->setShaderForAll(this->goochShader_);
+	} else {
+		this->getCamera()->setProjectionType(graphics::ProjectionType::Perspective);
+		this->setShaderForAll(this->blinnPhongShader_);
+	}
+	this->renderMode_ = mode;
+	logging::Logger::info(mode == RenderMode::Engineering ?
+		"Engineering mode: Gooch shading and orthographic projection." :
+		"Realistic mode: Blinn-Phong shading and perspective projection.");
+}
+
+RenderMode BrakeAssemblyScene::getRenderMode(void) const {
+	return this->renderMode_;
 }
