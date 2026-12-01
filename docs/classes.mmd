@@ -1,0 +1,21 @@
+
+classDiagram
+    direction TB
+
+    Application *-- Scene
+    Application *-- BrakeDynamics
+
+    Scene *-- Camera
+    Scene *-- Light
+    Scene *-- GameObject
+    Scene *-- Shader
+
+    GameObject --> GameObject : children
+    GameObject --> Mesh
+    GameObject --> Material
+    GameObject ..> Shader
+
+    Material --> Texture
+    Material ..> Shader
+
+    GameObject ..> BrakeDynamics : callbacks
