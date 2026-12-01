@@ -20,6 +20,8 @@ namespace brake_assembly {
 		/**
 		 * @brief Initialize the brake assembly scene.
 		 * Disk and Bolt are children of Hub. Caliper is a child of the scene root.
+		 * A current OpenGL context and initialized GLEW are required.
+		 * @throws std::runtime_error If a component mesh cannot be loaded.
 		 */
 		BrakeAssemblyScene(void);
 	};

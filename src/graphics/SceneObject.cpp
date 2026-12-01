@@ -9,6 +9,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "logging/Logger.hpp"
 
 using namespace brake_assembly::graphics;
@@ -132,5 +133,27 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 }
 
 void SceneObject::render(void) const {
-	brake_assembly::logging::Logger::info("Rendering object " + this->name_);
+	// brake_assembly::logging::Logger::info("Rendering object " + this->name_);
+	if(!this->mesh_) {
+		return;
+	}
+	GLint program = 0;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+	if(program == 0) {
+		return;
+	}
+	const GLint modelMatrixLocation = glGetUniformLocation(program, "ModelMatrix");
+	if(modelMatrixLocation >= 0) {
+		const glm::mat4 modelMatrix = this->getWorldTransform();
+		glUniformMatrix4fv(modelMatrixLocation, 1, GL_FALSE, glm::value_ptr(modelMatrix));
+	}
+	this->mesh_->draw();
+}
+
+void SceneObject::setMesh(const std::shared_ptr<Mesh>& mesh) {
+	this->mesh_ = mesh;
+}
+
+const std::shared_ptr<Mesh>& SceneObject::getMesh(void) const {
+	return this->mesh_;
 }

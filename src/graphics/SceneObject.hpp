@@ -11,6 +11,8 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <memory>
+#include "Mesh.hpp"
 
 namespace brake_assembly::graphics {
 
@@ -161,10 +163,23 @@ namespace brake_assembly::graphics {
 		glm::mat4 getWorldTransform(void) const;
 
 		/**
-		 * @brief Render this object. The default implementation draws nothing.
+		 * @brief Draw the optional mesh using the active shader and ModelMatrix uniform.
+		 * Objects without a mesh or an active shader draw nothing.
 		 * Child traversal is managed by the scene.
 		 */
 		virtual void render(void) const;
+
+		/**
+		 * @brief Associate shared mesh geometry with this object.
+		 * @param mesh Mesh to draw, or nullptr for an empty scene node.
+		 */
+		void setMesh(const std::shared_ptr<Mesh>& mesh);
+
+		/**
+		 * @brief Get the geometry associated with this object.
+		 * @return Shared mesh pointer, or nullptr if the object has no mesh.
+		 */
+		const std::shared_ptr<Mesh>& getMesh(void) const;
 
 	protected:
 
@@ -186,6 +201,9 @@ namespace brake_assembly::graphics {
 
 		/// Object translation relative to parent.
 		glm::vec3 position_;
+
+		/// Optional geometry, shared by objects using the same mesh.
+		std::shared_ptr<Mesh> mesh_;
 	};
 }
 

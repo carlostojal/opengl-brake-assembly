@@ -15,6 +15,9 @@ set(SOURCES
 	src/interaction/Application.cpp
 	src/graphics/SceneObject.cpp
 	src/graphics/Scene.cpp
+	src/graphics/Mesh.cpp
+	src/graphics/IMeshLoader.cpp
+	src/graphics/AssimpMeshLoader.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
@@ -34,6 +37,10 @@ target_link_libraries(brake_assembly PRIVATE
 	glm::glm
 	assimp::assimp
 )
+
+foreach(shader IN ITEMS mesh-vs.glsl mesh-fs.glsl)
+	configure_file("assets/shaders/${shader}" "assets/shaders/${shader}" COPYONLY)
+endforeach()
 
 add_custom_command(TARGET brake_assembly POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
