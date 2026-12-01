@@ -21,11 +21,13 @@ set(SOURCES
 	src/graphics/AssimpMeshLoader.cpp
 	src/graphics/Shader.cpp
 	src/graphics/Camera.cpp
+	src/graphics/OrbitCameraController.cpp
 	src/graphics/Material.cpp
 	src/graphics/Light.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
+target_compile_features(brake_assembly PRIVATE cxx_std_17)
 target_include_directories(brake_assembly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(BRAKE_ASSEMBLY_USE_SPDLOG)
 	add_subdirectory(thirdparty/spdlog EXCLUDE_FROM_ALL)

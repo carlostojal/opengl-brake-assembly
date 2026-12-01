@@ -7,6 +7,7 @@
 #define __BRAKE_ASSEMBLY_BRAKE_ASSEMBLY_SCENE_HPP__
 
 #include "graphics/Scene.hpp"
+#include "graphics/OrbitCameraController.hpp"
 
 namespace brake_assembly {
 
@@ -36,10 +37,11 @@ namespace brake_assembly {
 
 		/**
 		 * @brief Apply the mode shader to all existing objects and select its camera projection.
-		 * Camera pose, materials and lighting are preserved. Shader programs are reused.
+		 * Framing at the orbital target, orientation, materials and lighting are preserved.
+		 * Camera distance may change to match the perspective field of view. Shader programs are reused.
 		 * @param mode Engineering for Gooch and orthographic, or Realistic for Blinn-Phong and perspective.
 		 * @throws std::invalid_argument If the rendering mode is invalid.
-		 * @throws std::logic_error If the scene has no camera.
+		 * @throws std::logic_error If the scene camera does not match the orbital controller.
 		 */
 		void setRenderMode(RenderMode mode);
 
@@ -49,6 +51,12 @@ namespace brake_assembly {
 		 */
 		RenderMode getRenderMode(void) const;
 
+		/**
+		 * @brief Get the generic controller used for orbit, zoom and projection switching.
+		 * @return Shared orbital camera controller.
+		 */
+		const std::shared_ptr<graphics::OrbitCameraController>& getCameraController(void) const;
+
 	private:
 		/// Active combination of shading and camera projection.
 		RenderMode renderMode_;
@@ -56,6 +64,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::Shader> goochShader_;
 		/// Cached Blinn-Phong program used by realistic mode.
 		std::shared_ptr<graphics::Shader> blinnPhongShader_;
+		/// Generic orbital controller around the assembly center, without pan support.
+		std::shared_ptr<graphics::OrbitCameraController> cameraController_;
 	};
 }
 

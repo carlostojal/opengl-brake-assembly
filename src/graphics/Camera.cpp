@@ -129,6 +129,46 @@ void Camera::setOrthographic(float verticalSize, float nearPlane, float farPlane
 	}
 }
 
+float Camera::getPerspectiveFovDegrees(void) const {
+	return this->fovDegrees_;
+}
+
+float Camera::getOrthographicSize(void) const {
+	return this->verticalSize_;
+}
+
+void Camera::setOrthographicSize(float verticalSize) {
+	this->setOrthographic(verticalSize, this->orthographicNear_, this->orthographicFar_);
+}
+
+void Camera::switchProjection(ProjectionType type, const glm::vec3& focusPoint) {
+	if(type != ProjectionType::Perspective && type != ProjectionType::Orthographic) {
+		throw std::invalid_argument("Invalid camera projection type.");
+	}
+	if(type == this->projectionType_) {
+		return;
+	}
+	if(!std::isfinite(focusPoint.x) || !std::isfinite(focusPoint.y) || !std::isfinite(focusPoint.z)) {
+		throw std::invalid_argument("Camera focus point must contain finite values.");
+	}
+	const glm::vec3 forward = this->orientation_ * glm::vec3(0.0f, 0.0f, -1.0f);
+	const float focusDistance = glm::dot(focusPoint - this->position_, forward);
+	if(!std::isfinite(focusDistance) || focusDistance <= 0.0f) {
+		throw std::invalid_argument("Camera focus point must be in front of the camera.");
+	}
+	const float fieldHeightFactor = 2.0f * std::tan(glm::radians(this->fovDegrees_) * 0.5f);
+	if(type == ProjectionType::Orthographic) {
+		this->setOrthographicSize(focusDistance * fieldHeightFactor);
+	} else {
+		const float distance = this->verticalSize_ / fieldHeightFactor;
+		if(!std::isfinite(distance) || distance <= 0.0f) {
+			throw std::invalid_argument("Matching perspective distance must be finite and positive.");
+		}
+		this->setPosition(this->position_ + forward * (focusDistance - distance));
+	}
+	this->setProjectionType(type);
+}
+
 void Camera::setProjectionType(ProjectionType type) {
 	if(type != ProjectionType::Perspective && type != ProjectionType::Orthographic) {
 		throw std::invalid_argument("Invalid camera projection type.");

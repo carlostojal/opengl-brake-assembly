@@ -56,11 +56,12 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineeri
 	}
 
 	// create caliper
-	// The caliper opens towards -X; center its slot on the disk plane at the right rim.
+	// The mesh opens towards local +X; turn it inwards at the disk's right rim.
 	graphics::SceneObject& caliper = this->createNode("Caliper");
 	caliper.setMesh(meshLoader.load("assets/meshes/caliper.obj"));
 	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
+	caliper.setRotationEuler(glm::vec3(0.0f, 0.0f, 180.0f));
 
 	// Compile both programs once so mode changes only select existing resources.
 	this->goochShader_ = std::make_shared<graphics::Shader>(
@@ -82,7 +83,10 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineeri
 	camera->lookAt(glm::vec3(0.0f));
 	camera->setPerspective(45.0f, 0.01f, 10.0f);
 	camera->setOrthographic(0.45f, 0.01f, 10.0f);
+	camera->setProjectionType(graphics::ProjectionType::Orthographic);
 	this->setCamera(camera);
+	this->cameraController_ = std::make_shared<graphics::OrbitCameraController>(camera,
+		glm::vec3(0.0f), 0.25f, 3.0f);
 	this->setRenderMode(RenderMode::Engineering);
 }
 
@@ -90,14 +94,15 @@ void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
 	if(mode != RenderMode::Engineering && mode != RenderMode::Realistic) {
 		throw std::invalid_argument("Invalid brake assembly rendering mode.");
 	}
-	if(!this->getCamera()) {
-		throw std::logic_error("A camera is required to select the rendering mode.");
+	if(!this->getCamera() || !this->cameraController_ ||
+		this->cameraController_->getCamera() != this->getCamera()) {
+		throw std::logic_error("The scene camera must match its orbital controller.");
 	}
 	if(mode == RenderMode::Engineering) {
-		this->getCamera()->setProjectionType(graphics::ProjectionType::Orthographic);
+		this->cameraController_->setProjectionType(graphics::ProjectionType::Orthographic);
 		this->setShaderForAll(this->goochShader_);
 	} else {
-		this->getCamera()->setProjectionType(graphics::ProjectionType::Perspective);
+		this->cameraController_->setProjectionType(graphics::ProjectionType::Perspective);
 		this->setShaderForAll(this->blinnPhongShader_);
 	}
 	this->renderMode_ = mode;
@@ -108,4 +113,8 @@ void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
 
 RenderMode BrakeAssemblyScene::getRenderMode(void) const {
 	return this->renderMode_;
+}
+
+const std::shared_ptr<graphics::OrbitCameraController>& BrakeAssemblyScene::getCameraController(void) const {
+	return this->cameraController_;
 }

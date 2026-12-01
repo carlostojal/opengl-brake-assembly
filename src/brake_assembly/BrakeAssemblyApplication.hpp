@@ -46,9 +46,37 @@ namespace brake_assembly {
 		 */
 		void keyCallback(int key, int scancode, int action, int mods) override;
 
+		/**
+		 * @brief Orbit around the assembly while the right mouse button is held.
+		 * @param xpos Cursor horizontal position in window coordinates.
+		 * @param ypos Cursor vertical position in window coordinates.
+		 */
+		void cursorCallback(double xpos, double ypos) override;
+
+		/**
+		 * @brief Start or stop orbital dragging with the right mouse button.
+		 * @param button GLFW mouse button code.
+		 * @param action GLFW press or release action.
+		 * @param mods Active modifier key flags.
+		 */
+		void mouseButtonCallback(int button, int action, int mods) override;
+
+		/**
+		 * @brief Zoom using the vertical mouse wheel in either projection mode.
+		 * @param xoffset Horizontal scroll amount, ignored for camera movement.
+		 * @param yoffset Vertical scroll amount. Positive zooms in.
+		 */
+		void scrollCallback(double xoffset, double yoffset) override;
+
 	private:
 		/// Owned scene, destroyed before the Application base and its OpenGL context.
 		std::unique_ptr<BrakeAssemblyScene> brakeScene_;
+		/// Whether the right mouse button is currently dragging the camera.
+		bool orbiting_;
+		/// Last cursor horizontal position, used to calculate drag movement.
+		double lastCursorX_;
+		/// Last cursor vertical position, used to calculate drag movement.
+		double lastCursorY_;
 	};
 }
 

@@ -128,6 +128,36 @@ namespace brake_assembly::graphics {
 		void setOrthographic(float verticalSize, float nearPlane, float farPlane);
 
 		/**
+		 * @brief Get the perspective vertical field of view.
+		 * @return Field of view in degrees.
+		 */
+		float getPerspectiveFovDegrees(void) const;
+
+		/**
+		 * @brief Get the orthographic visible height in world units.
+		 * @return Orthographic vertical size.
+		 */
+		float getOrthographicSize(void) const;
+
+		/**
+		 * @brief Set the orthographic visible height without changing clipping planes or projection mode.
+		 * @param verticalSize Finite, positive visible height in world units.
+		 * @throws std::invalid_argument If the height is non-finite or not positive.
+		 */
+		void setOrthographicSize(float verticalSize);
+
+		/**
+		 * @brief Switch projection while preserving framing in the plane through a focus point.
+		 * Perspective-to-orthographic adjusts visible height. The reverse moves the camera
+		 * along its viewing direction, preserving orientation and perspective field of view.
+		 * Selecting the current projection leaves the camera unchanged.
+		 * @param type Projection type to activate.
+		 * @param focusPoint Finite world-space point in front of the camera.
+		 * @throws std::invalid_argument If the type or focus point is invalid, or the result is non-finite.
+		 */
+		void switchProjection(ProjectionType type, const glm::vec3& focusPoint);
+
+		/**
 		 * @brief Select the projection mode and update its matrix and buffer data.
 		 * @param type Projection mode to activate.
 		 * @throws std::invalid_argument If the projection mode is invalid.
