@@ -90,12 +90,20 @@ const glm::quat& SceneObject::getRotation(void) const {
 	return this->rotation_;
 }
 
-void SceneObject::setRotation(const glm::quat& rotation) {
+void SceneObject::setRotationQuat(const glm::quat& rotation) {
 	const float length = glm::length(rotation);
 	if(!std::isfinite(length) || length <= 0.0f) {
 		throw std::invalid_argument("Rotation must be a finite, nonzero quaternion.");
 	}
 	this->rotation_ = glm::normalize(rotation);
+}
+
+void SceneObject::setRotationEuler(const glm::vec3& rotationDegrees) {
+	if(!std::isfinite(rotationDegrees.x) || !std::isfinite(rotationDegrees.y) ||
+		!std::isfinite(rotationDegrees.z)) {
+		throw std::invalid_argument("Euler rotation angles must be finite.");
+	}
+	this->setRotationQuat(glm::quat(glm::radians(rotationDegrees)));
 }
 
 const glm::vec3& SceneObject::getPosition(void) const {

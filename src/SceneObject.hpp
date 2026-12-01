@@ -121,7 +121,15 @@ namespace brake_assembly {
 		 * @param rotation Finite, nonzero rotation quaternion.
 		 * @throws std::invalid_argument If the quaternion is zero or non-finite.
 		 */
-		void setRotation(const glm::quat& rotation);
+		void setRotationQuat(const glm::quat& rotation);
+
+		/**
+		 * @brief Set the object rotation relative to its parent using Euler angles.
+		 * @param rotationDegrees Rotation angles around X, Y and Z in degrees.
+		 * Rotations are composed as Rz * Ry * Rx, matching the A3 convention.
+		 * @throws std::invalid_argument If any angle is non-finite.
+		 */
+		void setRotationEuler(const glm::vec3& rotationDegrees);
 
 		/**
 		 * @brief Get the object position relative to its parent.
