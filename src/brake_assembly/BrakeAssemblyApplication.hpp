@@ -39,6 +39,12 @@ namespace brake_assembly {
 		void initCallback() override;
 
 		/**
+		 * @brief Advance bolt animations and then render the current scene.
+		 * @param elapsed Elapsed frame time in seconds.
+		 */
+		void displayCallback(double elapsed) override;
+
+		/**
 		 * @brief Select engineering with 1 or realistic with 2, preserving the base Escape handler.
 		 * Only press events change modes; releases and key repeats are ignored.
 		 * @param key GLFW key code.
@@ -56,7 +62,7 @@ namespace brake_assembly {
 		void cursorCallback(double xpos, double ypos) override;
 
 		/**
-		 * @brief Pick and log an object with the left button, or control orbital dragging with the right.
+		 * @brief Pick, log and toggle a bolt with the left button, or control orbital dragging with the right.
 		 * @param button GLFW mouse button code.
 		 * @param action GLFW press or release action.
 		 * @param mods Active modifier key flags.

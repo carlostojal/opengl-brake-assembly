@@ -8,6 +8,9 @@
 
 #include "graphics/Scene.hpp"
 #include "graphics/OrbitCameraController.hpp"
+#include "BoltAnimation.hpp"
+
+#include <unordered_map>
 
 namespace brake_assembly {
 
@@ -57,6 +60,19 @@ namespace brake_assembly {
 		 */
 		const std::shared_ptr<graphics::OrbitCameraController>& getCameraController(void) const;
 
+		/**
+		 * @brief Update the independent bolt animations before rendering the scene.
+		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
+		 * @throws std::invalid_argument If elapsed time is negative or non-finite.
+		 */
+		void update(double elapsedSeconds);
+
+		/**
+		 * @brief Toggle screw motion when the clicked ID belongs to an animated bolt.
+		 * @param id Clicked scene object identifier. Other components are ignored.
+		 */
+		void handleObjectClick(std::uint32_t id);
+
 	private:
 		/// Active combination of shading and camera projection.
 		RenderMode renderMode_;
@@ -66,6 +82,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::Shader> blinnPhongShader_;
 		/// Generic orbital controller around the assembly center, without pan support.
 		std::shared_ptr<graphics::OrbitCameraController> cameraController_;
+		/// Per-object animations, destroyed before the base scene releases their objects.
+		std::unordered_map<std::uint32_t, BoltAnimation> boltAnimations_;
 	};
 }
 

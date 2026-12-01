@@ -30,6 +30,13 @@ void BrakeAssemblyApplication::initCallback() {
 	this->setScene(this->brakeScene_.get());
 }
 
+void BrakeAssemblyApplication::displayCallback(double elapsed) {
+	if(this->brakeScene_) {
+		this->brakeScene_->update(elapsed);
+	}
+	this->interaction::Application::displayCallback(elapsed);
+}
+
 void BrakeAssemblyApplication::keyCallback(int key, int scancode, int action, int mods) {
 	this->interaction::Application::keyCallback(key, scancode, action, mods);
 	if(action != GLFW_PRESS || !this->brakeScene_) {
@@ -62,6 +69,7 @@ void BrakeAssemblyApplication::mouseButtonCallback(int button, int action, int m
 		graphics::SceneObject* object = this->pickObject(xpos, ypos);
 		if(object) {
 			logging::Logger::info("Object clicked: " + object->getName());
+			this->brakeScene_->handleObjectClick(object->getID());
 		}
 		return;
 	}

@@ -44,6 +44,13 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineeri
 	// Bolt heads start at local Z -0.004 and shafts extend along -Z.
 	boltGroup.setPosition(glm::vec3(0.0f, 0.0f, 0.014f));
 	const std::shared_ptr<graphics::Mesh> boltMesh = meshLoader.load("assets/meshes/bolt.obj");
+	// Measured from bolt.obj: total length 0.0319, under-head length 0.0239,
+	// head diameter 0.020 and thickness 0.008, thread crest diameter 0.012.
+	// Crests at the same angular position repeat every 0.002 along Z (right-handed helix).
+	const double threadPitch = 0.002;
+	const double underHeadLength = 0.0239;
+	const double withdrawalClearance = 0.005;
+	const double turnsPerSecond = 4.0;
 	// Hub holes lie on a radius of 0.052, starting at -Y and spaced by 72 degrees.
 	const float boltCircleRadius = 0.052f;
 	for(int i = 0; i < 5; ++i) {
@@ -53,6 +60,8 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineeri
 		bolt.setMaterial(polishedSteel);
 		bolt.setPosition(glm::vec3(boltCircleRadius * std::cos(angle),
 			boltCircleRadius * std::sin(angle), 0.0f));
+		this->boltAnimations_.try_emplace(bolt.getID(), bolt, threadPitch,
+			underHeadLength + withdrawalClearance, turnsPerSecond);
 	}
 
 	// create caliper
@@ -117,4 +126,17 @@ RenderMode BrakeAssemblyScene::getRenderMode(void) const {
 
 const std::shared_ptr<graphics::OrbitCameraController>& BrakeAssemblyScene::getCameraController(void) const {
 	return this->cameraController_;
+}
+
+void BrakeAssemblyScene::update(double elapsedSeconds) {
+	for(std::pair<const std::uint32_t, BoltAnimation>& animation : this->boltAnimations_) {
+		animation.second.update(elapsedSeconds);
+	}
+}
+
+void BrakeAssemblyScene::handleObjectClick(std::uint32_t id) {
+	const std::unordered_map<std::uint32_t, BoltAnimation>::iterator animation = this->boltAnimations_.find(id);
+	if(animation != this->boltAnimations_.end()) {
+		animation->second.toggle();
+	}
 }
