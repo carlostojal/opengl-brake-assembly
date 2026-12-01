@@ -21,6 +21,9 @@ SceneObject& Scene::getRoot(void) {
 }
 
 SceneObject& Scene::createNode(const std::string& name, SceneObject* parent) {
+	if(this->last_node_id_ == std::numeric_limits<std::uint32_t>::max()) {
+		throw std::overflow_error("No more scene node identifiers are available.");
+	}
 	if(!parent) {
 		parent = &this->root_;
 	}
@@ -38,7 +41,7 @@ SceneObject& Scene::createNode(const std::string& name, SceneObject* parent) {
 	return *this->nodes_.back();
 }
 
-SceneObject* Scene::findNodeByID(std::uint64_t id) {
+SceneObject* Scene::findNodeByID(std::uint32_t id) {
 	if(this->root_.getID() == id) {
 		return &this->root_;
 	}

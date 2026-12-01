@@ -48,7 +48,7 @@ namespace brake_assembly::graphics {
 		 * @param id Node identifier.
 		 * @return Pointer to node, including the root, or nullptr if not found.
 		 */
-		SceneObject* findNodeByID(std::uint64_t id);
+		SceneObject* findNodeByID(std::uint32_t id);
 
 		/**
 		 * @brief Find a node by its name.
@@ -110,7 +110,7 @@ namespace brake_assembly::graphics {
 	private:
 
 		/// Last assigned node/object identifier.
-		std::uint64_t last_node_id_;
+		std::uint32_t last_node_id_;
 
 		/// Root scene node.
 		SceneObject root_;

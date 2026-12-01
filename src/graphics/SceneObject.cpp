@@ -13,7 +13,7 @@
 
 using namespace brake_assembly::graphics;
 
-SceneObject::SceneObject(std::uint64_t id)
+SceneObject::SceneObject(std::uint32_t id)
 	: id_(id),
 	  name_("SceneObject_" + std::to_string(this->id_)), parent_(nullptr),
 	  rotation_(1.0f, 0.0f, 0.0f, 0.0f), position_(0.0f) {}
@@ -27,7 +27,7 @@ SceneObject::~SceneObject() {
 	}
 }
 
-std::uint64_t SceneObject::getID(void) const {
+std::uint32_t SceneObject::getID(void) const {
 	return this->id_;
 }
 

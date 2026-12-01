@@ -30,7 +30,7 @@ namespace brake_assembly::graphics {
 		 * @brief Construct an object with the given identifier and identity transform.
 		 * @param id Object identifier. Defaults to 0.
 		 */
-		explicit SceneObject(std::uint64_t id = 0);
+		explicit SceneObject(std::uint32_t id = 0);
 
 		/**
 		 * @brief Detach the object and its children without deleting them.
@@ -61,7 +61,7 @@ namespace brake_assembly::graphics {
 		 * @brief Get the object identifier.
 		 * @return Object identifier.
 		 */
-		std::uint64_t getID(void) const;
+		std::uint32_t getID(void) const;
 
 		/**
 		 * @brief Get the object name.
@@ -211,7 +211,7 @@ namespace brake_assembly::graphics {
 	protected:
 
 		/// Object identifier.
-		std::uint64_t id_;
+		std::uint32_t id_;
 
 		/// Object name.
 		std::string name_;
