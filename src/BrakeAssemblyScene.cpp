@@ -6,6 +6,8 @@
 #include "BrakeAssemblyScene.hpp"
 #include "graphics/AssimpMeshLoader.hpp"
 
+#include <cmath>
+
 using namespace brake_assembly;
 
 BrakeAssemblyScene::BrakeAssemblyScene(void) {
@@ -17,19 +19,32 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	hub.setMesh(meshLoader.load("assets/meshes/hub.obj"));
 
 	// create disk
-	this->createNode("Disk", &hub).setMesh(meshLoader.load("assets/meshes/disk.obj"));
+	// Hub spans Z [-0.010, 0.010]; disk half-thickness is 0.006.
+	const float diskOffset = -0.016f;
+	graphics::SceneObject& disk = this->createNode("Disk", &hub);
+	disk.setMesh(meshLoader.load("assets/meshes/disk.obj"));
+	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
 
 	// create bolts
 	graphics::SceneObject& boltGroup = this->createNode("BoltGroup", &hub);
+	// Bolt heads start at local Z -0.004 and shafts extend along -Z.
+	boltGroup.setPosition(glm::vec3(0.0f, 0.0f, 0.014f));
 	const std::shared_ptr<graphics::Mesh> boltMesh = meshLoader.load("assets/meshes/bolt.obj");
-	this->createNode("Bolt_001", &boltGroup).setMesh(boltMesh);
-	this->createNode("Bolt_002", &boltGroup).setMesh(boltMesh);
-	this->createNode("Bolt_003", &boltGroup).setMesh(boltMesh);
-	this->createNode("Bolt_004", &boltGroup).setMesh(boltMesh);
-	this->createNode("Bolt_005", &boltGroup).setMesh(boltMesh);
+	// Hub holes lie on a radius of 0.052, starting at -Y and spaced by 72 degrees.
+	const float boltCircleRadius = 0.052f;
+	for(int i = 0; i < 5; ++i) {
+		const float angle = glm::radians(-90.0f + 72.0f * static_cast<float>(i));
+		graphics::SceneObject& bolt = this->createNode("Bolt_00" + std::to_string(i + 1), &boltGroup);
+		bolt.setMesh(boltMesh);
+		bolt.setPosition(glm::vec3(boltCircleRadius * std::cos(angle),
+			boltCircleRadius * std::sin(angle), 0.0f));
+	}
 
 	// create caliper
-	this->createNode("Caliper").setMesh(meshLoader.load("assets/meshes/caliper.obj"));
+	// The caliper opens towards -X; center its slot on the disk plane at the right rim.
+	graphics::SceneObject& caliper = this->createNode("Caliper");
+	caliper.setMesh(meshLoader.load("assets/meshes/caliper.obj"));
+	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 
 	// share the blue shader across all existing scene objects
 	const std::shared_ptr<graphics::Shader> shader = std::make_shared<graphics::Shader>(
