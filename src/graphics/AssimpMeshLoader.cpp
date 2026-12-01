@@ -59,7 +59,7 @@ std::shared_ptr<Mesh> AssimpMeshLoader::load(const std::string& path) const {
 			indices.push_back(face.mIndices[j]);
 		}
 	}
-	auto result = std::make_shared<Mesh>(vertices, indices);
+	std::shared_ptr<Mesh> result = std::make_shared<Mesh>(vertices, indices);
 	brake_assembly::logging::Logger::info("Loaded mesh '" + path + "' (" +
 		std::to_string(vertices.size()) + " vertices, " + std::to_string(indices.size()) + " indices).");
 	return result;

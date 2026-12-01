@@ -13,6 +13,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <memory>
 #include "Mesh.hpp"
+#include "Shader.hpp"
 
 namespace brake_assembly::graphics {
 
@@ -163,8 +164,8 @@ namespace brake_assembly::graphics {
 		glm::mat4 getWorldTransform(void) const;
 
 		/**
-		 * @brief Draw the optional mesh using the active shader and ModelMatrix uniform.
-		 * Objects without a mesh or an active shader draw nothing.
+		 * @brief Bind the object shader, upload ModelMatrix and draw its mesh.
+		 * Objects without a mesh or an assigned shader draw nothing.
 		 * Child traversal is managed by the scene.
 		 */
 		virtual void render(void) const;
@@ -180,6 +181,19 @@ namespace brake_assembly::graphics {
 		 * @return Shared mesh pointer, or nullptr if the object has no mesh.
 		 */
 		const std::shared_ptr<Mesh>& getMesh(void) const;
+
+		/**
+		 * @brief Assign the shader used to draw this object.
+		 * @param shader Shared shader program, or nullptr to disable drawing this object.
+		 * The shader must provide ModelMatrix and use the scene camera buffer convention.
+		 */
+		void setShader(const std::shared_ptr<Shader>& shader);
+
+		/**
+		 * @brief Get the shader assigned to this object.
+		 * @return Shared shader pointer, or nullptr if no shader is assigned.
+		 */
+		const std::shared_ptr<Shader>& getShader(void) const;
 
 	protected:
 
@@ -204,6 +218,9 @@ namespace brake_assembly::graphics {
 
 		/// Optional geometry, shared by objects using the same mesh.
 		std::shared_ptr<Mesh> mesh_;
+
+		/// Optional shader program, shared by objects using the same shader.
+		std::shared_ptr<Shader> shader_;
 	};
 }
 

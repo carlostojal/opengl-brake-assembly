@@ -9,7 +9,6 @@
 #include <cmath>
 #include <stdexcept>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include "logging/Logger.hpp"
 
 using namespace brake_assembly::graphics;
@@ -66,7 +65,7 @@ void SceneObject::setParent(SceneObject* parent) {
 		}
 	}
 	if(parent) {
-		auto& siblings = parent->children_;
+		std::vector<SceneObject*>& siblings = parent->children_;
 		// not yet registered as a child of the parent
 		if(std::find(siblings.begin(), siblings.end(), this) == siblings.end()) {
 			siblings.push_back(this);
@@ -74,7 +73,7 @@ void SceneObject::setParent(SceneObject* parent) {
 	}
 	// detach the old parent
 	if(this->parent_) {
-		auto& siblings = this->parent_->children_;
+		std::vector<SceneObject*>& siblings = this->parent_->children_;
 		siblings.erase(std::remove(siblings.begin(), siblings.end(), this), siblings.end());
 	}
 	this->parent_ = parent;
@@ -134,19 +133,11 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 
 void SceneObject::render(void) const {
 	// brake_assembly::logging::Logger::info("Rendering object " + this->name_);
-	if(!this->mesh_) {
+	if(!this->mesh_ || !this->shader_) {
 		return;
 	}
-	GLint program = 0;
-	glGetIntegerv(GL_CURRENT_PROGRAM, &program);
-	if(program == 0) {
-		return;
-	}
-	const GLint modelMatrixLocation = glGetUniformLocation(program, "ModelMatrix");
-	if(modelMatrixLocation >= 0) {
-		const glm::mat4 modelMatrix = this->getWorldTransform();
-		glUniformMatrix4fv(modelMatrixLocation, 1, GL_FALSE, glm::value_ptr(modelMatrix));
-	}
+	this->shader_->bind();
+	this->shader_->setMat4("ModelMatrix", this->getWorldTransform());
 	this->mesh_->draw();
 }
 
@@ -156,4 +147,12 @@ void SceneObject::setMesh(const std::shared_ptr<Mesh>& mesh) {
 
 const std::shared_ptr<Mesh>& SceneObject::getMesh(void) const {
 	return this->mesh_;
+}
+
+void SceneObject::setShader(const std::shared_ptr<Shader>& shader) {
+	this->shader_ = shader;
+}
+
+const std::shared_ptr<Shader>& SceneObject::getShader(void) const {
+	return this->shader_;
 }

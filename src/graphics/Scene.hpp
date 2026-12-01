@@ -7,6 +7,7 @@
 #define __BRAKE_ASSEMBLY_SCENE_HPP__
 
 #include "SceneObject.hpp"
+#include "Camera.hpp"
 
 #include <vector>
 #include <memory>
@@ -56,7 +57,27 @@ namespace brake_assembly::graphics {
 		SceneObject* findNodeByName(const std::string& name);
 
 		/**
+		 * @brief Replace the shader of the root and all currently owned scene nodes.
+		 * Later per-object assignments remain possible. New nodes do not inherit this shader.
+		 * @param shader Shader to assign, or nullptr to disable drawing existing objects.
+		 */
+		void setShaderForAll(const std::shared_ptr<Shader>& shader);
+
+		/**
+		 * @brief Select the camera bound before rendering the scene.
+		 * @param camera Shared camera, or nullptr to use externally configured camera data.
+		 */
+		void setCamera(const std::shared_ptr<Camera>& camera);
+
+		/**
+		 * @brief Get the active scene camera.
+		 * @return Shared camera pointer, or nullptr if no camera is assigned.
+		 */
+		const std::shared_ptr<Camera>& getCamera(void) const;
+
+		/**
 		 * @brief Render the root and its descendants in depth-first order.
+		 * Update the assigned camera aspect ratio from the viewport and bind its buffer.
 		 */
 		void render(void) const;
 
@@ -70,6 +91,9 @@ namespace brake_assembly::graphics {
 
 		/// Vector of objects in scene.
 		std::vector<std::unique_ptr<SceneObject>> nodes_;
+
+		/// Camera whose view and projection matrices are used by the scene shaders.
+		std::shared_ptr<Camera> camera_;
 
 		/**
 		 * @brief Render a node and recursively render its children.

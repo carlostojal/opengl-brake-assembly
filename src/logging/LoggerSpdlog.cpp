@@ -6,13 +6,14 @@
 #include "Logger.hpp"
 
 #include <spdlog/spdlog.h>
+#include <memory>
 
 using namespace brake_assembly::logging;
 
 namespace {
 	spdlog::logger &getLogger() {
-		static auto logger = [] {
-			auto instance = spdlog::default_logger();
+		static std::shared_ptr<spdlog::logger> logger = [] {
+			std::shared_ptr<spdlog::logger> instance = spdlog::default_logger();
 #ifndef NDEBUG
 			instance->set_level(spdlog::level::debug);
 #endif

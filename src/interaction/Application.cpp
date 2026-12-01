@@ -98,7 +98,7 @@ void Application::setupCallbacks() {
 	brake_assembly::logging::Logger::info("Registering window callbacks...");
 	glfwSetWindowUserPointer(this->window_, this);
 	glfwSetFramebufferSizeCallback(this->window_, [](GLFWwindow *window, int width, int height) {
-		auto *app = static_cast<Application *>(glfwGetWindowUserPointer(window));
+		Application *app = static_cast<Application *>(glfwGetWindowUserPointer(window));
 		app->framebufferWidth_ = width;
 		app->framebufferHeight_ = height;
 		glViewport(0, 0, width, height);
