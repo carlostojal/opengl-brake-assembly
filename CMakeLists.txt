@@ -1,9 +1,39 @@
 cmake_minimum_required(VERSION 3.20)
 project(opengl_brake_assembly VERSION 0.1.0 LANGUAGES C CXX)
 
+find_package(OpenGL REQUIRED)
+find_package(GLEW REQUIRED)
+find_package(glfw3 CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
+
+option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" ON)
+
 set(SOURCES
 	src/main.cpp
 	src/Application.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
+if(BRAKE_ASSEMBLY_USE_SPDLOG)
+	add_subdirectory(thirdparty/spdlog EXCLUDE_FROM_ALL)
+	target_sources(brake_assembly PRIVATE src/logging/LoggerSpdlog.cpp)
+	target_link_libraries(brake_assembly PRIVATE spdlog::spdlog_header_only)
+else()
+	target_sources(brake_assembly PRIVATE src/logging/LoggerStandard.cpp)
+endif()
+
+target_link_libraries(brake_assembly PRIVATE
+	OpenGL::GL
+	GLEW::GLEW
+	glfw
+	glm::glm
+	assimp::assimp
+)
+
+add_custom_command(TARGET brake_assembly POST_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		"${CMAKE_CURRENT_SOURCE_DIR}/assets"
+		"$<TARGET_FILE_DIR:brake_assembly>/assets"
+	COMMENT "Copying brake assembly assets"
+)
