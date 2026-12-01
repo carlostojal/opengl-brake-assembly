@@ -9,6 +9,7 @@
 #include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <string>
+#include "Material.hpp"
 
 namespace brake_assembly::graphics {
 
@@ -72,6 +73,33 @@ namespace brake_assembly::graphics {
 		void setMat4(const std::string& name, const glm::mat4& matrix) const;
 
 		/**
+		 * @brief Set a vector uniform in this shader program, which must be active.
+		 * @param name Uniform name.
+		 * @param vector Vector value.
+		 * @throws std::logic_error If this shader program is not active.
+		 * @throws std::invalid_argument If the uniform is missing or inactive.
+		 */
+		void setVec3(const std::string& name, const glm::vec3& vector) const;
+
+		/**
+		 * @brief Set a scalar uniform in this shader program, which must be active.
+		 * @param name Uniform name.
+		 * @param value Scalar value.
+		 * @throws std::logic_error If this shader program is not active.
+		 * @throws std::invalid_argument If the uniform is missing or inactive.
+		 */
+		void setFloat(const std::string& name, float value) const;
+
+		/**
+		 * @brief Upload active material uniforms, ignoring properties unused by this shader.
+		 * Uniform names are material.baseColor, material.specularColor,
+		 * material.shininess and material.ambientStrength.
+		 * @param material Surface properties to upload.
+		 * @throws std::logic_error If this shader program is not active.
+		 */
+		void setMaterial(const Material& material) const;
+
+		/**
 		 * @brief Associate a uniform block with a buffer binding point without uploading data.
 		 * @param name Uniform block name.
 		 * @param binding Buffer binding point.
@@ -82,6 +110,12 @@ namespace brake_assembly::graphics {
 	private:
 		/// OpenGL shader program identifier.
 		GLuint program_;
+
+		/**
+		 * @brief Check that this shader program is active before uploading uniforms.
+		 * @throws std::logic_error If this shader program is not active.
+		 */
+		void requireBound(void) const;
 
 		/**
 		 * @brief Read the source code of a shader file.

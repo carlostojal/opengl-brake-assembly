@@ -14,15 +14,27 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
+	// define the materials
+	const std::shared_ptr<graphics::Material> darkSteel = std::make_shared<graphics::Material>(
+		glm::vec3(0.055f, 0.070f, 0.085f), glm::vec3(0.45f), 24.0f, 0.12f);
+	const std::shared_ptr<graphics::Material> brushedSteel = std::make_shared<graphics::Material>(
+		glm::vec3(0.60f, 0.65f, 0.70f), glm::vec3(0.75f), 96.0f, 0.12f);
+	const std::shared_ptr<graphics::Material> polishedSteel = std::make_shared<graphics::Material>(
+		glm::vec3(0.72f, 0.77f, 0.82f), glm::vec3(0.95f), 128.0f, 0.10f);
+	const std::shared_ptr<graphics::Material> redPaintedMetal = std::make_shared<graphics::Material>(
+		glm::vec3(0.65f, 0.015f, 0.020f), glm::vec3(0.35f), 64.0f, 0.12f);
+
 	// create hub
 	graphics::SceneObject& hub = this->createNode("Hub");
 	hub.setMesh(meshLoader.load("assets/meshes/hub.obj"));
+	hub.setMaterial(darkSteel);
 
 	// create disk
 	// Hub spans Z [-0.010, 0.010]; disk half-thickness is 0.006.
 	const float diskOffset = -0.016f;
 	graphics::SceneObject& disk = this->createNode("Disk", &hub);
 	disk.setMesh(meshLoader.load("assets/meshes/disk.obj"));
+	disk.setMaterial(brushedSteel);
 	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
 
 	// create bolts
@@ -36,6 +48,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 		const float angle = glm::radians(-90.0f + 72.0f * static_cast<float>(i));
 		graphics::SceneObject& bolt = this->createNode("Bolt_00" + std::to_string(i + 1), &boltGroup);
 		bolt.setMesh(boltMesh);
+		bolt.setMaterial(polishedSteel);
 		bolt.setPosition(glm::vec3(boltCircleRadius * std::cos(angle),
 			boltCircleRadius * std::sin(angle), 0.0f));
 	}
@@ -44,9 +57,10 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	// The caliper opens towards -X; center its slot on the disk plane at the right rim.
 	graphics::SceneObject& caliper = this->createNode("Caliper");
 	caliper.setMesh(meshLoader.load("assets/meshes/caliper.obj"));
+	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 
-	// share the blue shader across all existing scene objects
+	// share the material color shader across all existing scene objects
 	const std::shared_ptr<graphics::Shader> shader = std::make_shared<graphics::Shader>(
 		"assets/shaders/mesh-vs.glsl", "assets/shaders/mesh-fs.glsl");
 	shader->bindUniformBlock("Camera", 0);

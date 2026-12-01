@@ -14,6 +14,7 @@
 #include <memory>
 #include "Mesh.hpp"
 #include "Shader.hpp"
+#include "Material.hpp"
 
 namespace brake_assembly::graphics {
 
@@ -164,7 +165,7 @@ namespace brake_assembly::graphics {
 		glm::mat4 getWorldTransform(void) const;
 
 		/**
-		 * @brief Bind the object shader, upload ModelMatrix and draw its mesh.
+		 * @brief Bind the shader, upload ModelMatrix and material properties and draw the mesh.
 		 * Objects without a mesh or an assigned shader draw nothing.
 		 * Child traversal is managed by the scene.
 		 */
@@ -195,6 +196,18 @@ namespace brake_assembly::graphics {
 		 */
 		const std::shared_ptr<Shader>& getShader(void) const;
 
+		/**
+		 * @brief Assign the surface material used to draw this object.
+		 * @param material Shared material, or nullptr to use the default white material.
+		 */
+		void setMaterial(const std::shared_ptr<Material>& material);
+
+		/**
+		 * @brief Get the material assigned to this object.
+		 * @return Shared material pointer, or nullptr when the default material is used.
+		 */
+		const std::shared_ptr<Material>& getMaterial(void) const;
+
 	protected:
 
 		/// Object identifier.
@@ -221,6 +234,9 @@ namespace brake_assembly::graphics {
 
 		/// Optional shader program, shared by objects using the same shader.
 		std::shared_ptr<Shader> shader_;
+
+		/// Optional surface properties, shared by objects using the same material.
+		std::shared_ptr<Material> material_;
 	};
 }
 

@@ -120,16 +120,49 @@ void Shader::unbind(void) {
 }
 
 void Shader::setMat4(const std::string& name, const glm::mat4& matrix) const {
-	GLint activeProgram = 0;
-	glGetIntegerv(GL_CURRENT_PROGRAM, &activeProgram);
-	if(static_cast<GLuint>(activeProgram) != this->program_) {
-		throw std::logic_error("Bind the shader program before setting a matrix uniform.");
-	}
+	this->requireBound();
 	const GLint location = glGetUniformLocation(this->program_, name.c_str());
 	if(location < 0) {
 		throw std::invalid_argument("Matrix uniform '" + name + "' is missing or inactive.");
 	}
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
+}
+
+void Shader::requireBound(void) const {
+	GLint activeProgram = 0;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &activeProgram);
+	if(static_cast<GLuint>(activeProgram) != this->program_) {
+		throw std::logic_error("Bind the shader program before setting uniforms.");
+	}
+}
+
+void Shader::setVec3(const std::string& name, const glm::vec3& vector) const {
+	this->requireBound();
+	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	if(location < 0) {
+		throw std::invalid_argument("Vector uniform '" + name + "' is missing or inactive.");
+	}
+	glUniform3fv(location, 1, glm::value_ptr(vector));
+}
+
+void Shader::setFloat(const std::string& name, float value) const {
+	this->requireBound();
+	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	if(location < 0) {
+		throw std::invalid_argument("Scalar uniform '" + name + "' is missing or inactive.");
+	}
+	glUniform1f(location, value);
+}
+
+void Shader::setMaterial(const Material& material) const {
+	this->requireBound();
+	// OpenGL ignores location -1, allowing flat or diagnostic shaders to omit material properties.
+	glUniform3fv(glGetUniformLocation(this->program_, "material.baseColor"),
+		1, glm::value_ptr(material.getBaseColor()));
+	glUniform3fv(glGetUniformLocation(this->program_, "material.specularColor"),
+		1, glm::value_ptr(material.getSpecularColor()));
+	glUniform1f(glGetUniformLocation(this->program_, "material.shininess"), material.getShininess());
+	glUniform1f(glGetUniformLocation(this->program_, "material.ambientStrength"), material.getAmbientStrength());
 }
 
 void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {

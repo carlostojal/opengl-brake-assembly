@@ -7,6 +7,15 @@
 
 layout(location = 0) out vec4 FragmentColor;
 
+struct Material {
+	vec3 baseColor;
+	vec3 specularColor;
+	float shininess;
+	float ambientStrength;
+};
+
+uniform Material material;
+
 void main(void) {
-	FragmentColor = vec4(0.0, 0.0, 1.0, 1.0);
+	FragmentColor = vec4(material.baseColor, 1.0);
 }
