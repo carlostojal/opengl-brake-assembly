@@ -1,0 +1,173 @@
+#ifndef __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
+#define __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
+
+#include <cstdint>
+#include <string>
+#include <vector>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+namespace brake_assembly {
+
+	/**
+	 * @class SceneObject
+	 * @brief Represents an object (renderable or not) belonging to a scene.
+	 * Relates to a parent and can have children. This system can be used to compose kinematics.
+	 */
+	class SceneObject {
+
+	public:
+		/**
+		 * @brief Construct an object with the given identifier and identity transform.
+		 * @param id Object identifier. Defaults to 0.
+		 */
+		explicit SceneObject(std::uint64_t id = 0);
+
+		/**
+		 * @brief Detach the object and its children without deleting them.
+		 */
+		virtual ~SceneObject();
+
+		/**
+		 * @brief Disable copying to preserve hierarchy links.
+		 */
+		SceneObject(const SceneObject&) = delete;
+
+		/**
+		 * @brief Disable copy assignment to preserve identifiers and hierarchy links.
+		 */
+		SceneObject& operator=(const SceneObject&) = delete;
+
+		/**
+		 * @brief Disable moving to preserve pointers held by parents and children.
+		 */
+		SceneObject(SceneObject&&) = delete;
+
+		/**
+		 * @brief Disable move assignment to preserve hierarchy pointers.
+		 */
+		SceneObject& operator=(SceneObject&&) = delete;
+
+		/**
+		 * @brief Get the object identifier.
+		 * @return Object identifier.
+		 */
+		std::uint64_t getID(void) const;
+
+		/**
+		 * @brief Get the object name.
+		 * @return Object name.
+		 */
+		const std::string& getName(void) const;
+
+		/**
+		 * @brief Set the object name.
+		 * @param name Object name.
+		 */
+		void setName(const std::string& name);
+
+		/**
+		 * @brief Get non-const pointer to parent.
+		 * @return Non-const pointer to parent.
+		 */
+		SceneObject* getParent(void);
+
+		/**
+		 * @brief Get const pointer to parent.
+		 * @return Const pointer to parent.
+		 */
+		const SceneObject* getConstParent(void) const;
+
+		/**
+		 * @brief Get non-const reference to children.
+		 * @return Non-const vector of children.
+		 */
+		std::vector<SceneObject*>& getChildren(void);
+
+		/**
+		 * @brief Get const reference to children.
+		 * @return Const vector of children.
+		 */
+		const std::vector<SceneObject*>& getConstChildren(void) const;
+
+		/**
+		 * @brief Set the parent without changing the local transform.
+		 * @param parent Parent node, or nullptr to detach the object.
+		 * @throws std::invalid_argument If the relationship would create a cycle.
+		 */
+		void setParent(SceneObject* parent);
+
+		/**
+		 * @brief Attach a child, removing it from its previous parent.
+		 * @param child Non-null pointer to the child node.
+		 * @throws std::invalid_argument If child is null or would create a cycle.
+		 */
+		void addChild(SceneObject* child);
+
+		/**
+		 * @brief Detach a child without deleting it or changing its local transform.
+		 * @param child Child node to detach. Null or unrelated nodes are ignored.
+		 */
+		void removeChild(SceneObject* child);
+
+		/**
+		 * @brief Get the object rotation relative to its parent.
+		 * @return Const reference to the rotation quaternion.
+		 */
+		const glm::quat& getRotation(void) const;
+
+		/**
+		 * @brief Set and normalize the object rotation relative to its parent.
+		 * @param rotation Finite, nonzero rotation quaternion.
+		 * @throws std::invalid_argument If the quaternion is zero or non-finite.
+		 */
+		void setRotation(const glm::quat& rotation);
+
+		/**
+		 * @brief Get the object position relative to its parent.
+		 * @return Const reference to the position vector.
+		 */
+		const glm::vec3& getPosition(void) const;
+
+		/**
+		 * @brief Set the object position relative to its parent.
+		 * @param position Position vector.
+		 */
+		void setPosition(const glm::vec3& position);
+
+		/**
+		 * @brief Get the object transform relative to its parent.
+		 * @return Local transformation matrix, computed as translation * rotation.
+		 */
+		glm::mat4 getLocalTransform(void) const;
+
+		/**
+		 * @brief Get the object transform in world coordinates.
+		 * @return Transformation matrix including all ancestor transforms.
+		 */
+		glm::mat4 getWorldTransform(void) const;
+
+	protected:
+
+		/// Object identifier.
+		std::uint64_t id_;
+
+		/// Object name.
+		std::string name_;
+
+		/// Parent node.
+		SceneObject* parent_;
+
+		/// Array of children nodes.
+		std::vector<SceneObject*> children_;
+
+
+		/// Object rotation relative to parent.
+		glm::quat rotation_;
+
+		/// Object translation relative to parent.
+		glm::vec3 position_;
+	};
+}
+
+#endif // __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__

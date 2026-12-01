@@ -12,6 +12,7 @@ option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" ON)
 set(SOURCES
 	src/main.cpp
 	src/Application.cpp
+	src/SceneObject.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
