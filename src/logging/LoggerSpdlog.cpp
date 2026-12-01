@@ -1,8 +1,13 @@
+///
+/// LoggerSpdlog.cpp
+/// Carlos Tojal (c) 2026
+///
+
 #include "Logger.hpp"
 
 #include <spdlog/spdlog.h>
 
-using namespace brake_assembly;
+using namespace brake_assembly::logging;
 
 namespace {
 	spdlog::logger &getLogger() {

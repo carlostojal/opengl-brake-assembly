@@ -1,14 +1,14 @@
+///
+/// Application.cpp
+/// Carlos Tojal (c) 2026
+///
+
 #include "Application.hpp"
 #include "logging/Logger.hpp"
 
 #include <stdexcept>
 
-using namespace brake_assembly;
-
-///
-/// Application.hpp
-/// Carlos Tojal (c) 2026
-///
+using namespace brake_assembly::interaction;
 
 Application::Application(int width, int height, const std::string &title, bool vsync)
 	: window_(nullptr), windowWidth_(width), windowHeight_(height),
@@ -24,7 +24,7 @@ Application::~Application() {
 }
 
 void Application::cleanup() noexcept {
-	Logger::info("Cleaning up window context...");
+	brake_assembly::logging::Logger::info("Cleaning up window context...");
 	this->initialized_ = false;
 	if(this->window_) {
 		glfwDestroyWindow(this->window_);
@@ -34,7 +34,7 @@ void Application::cleanup() noexcept {
 		glfwTerminate();
 		this->glfwInitialized_ = false;
 	}
-	Logger::info("Window context cleanup done.");
+	brake_assembly::logging::Logger::info("Window context cleanup done.");
 }
 
 void Application::init() {
@@ -42,11 +42,11 @@ void Application::init() {
 		return;
 	}
 
-	Logger::info("Initializing window...");
+	brake_assembly::logging::Logger::info("Initializing window...");
 
 	try {
 		glfwSetErrorCallback([](int, const char *description) {
-			Logger::error(std::string("GLFW error: ") + description);
+			brake_assembly::logging::Logger::error(std::string("GLFW error: ") + description);
 		});
 		if(!glfwInit()) {
 			throw std::runtime_error("Failed to initialize GLFW.");
@@ -91,11 +91,11 @@ void Application::init() {
 		throw;
 	}
 
-	Logger::info("Window initialization done.");
+	brake_assembly::logging::Logger::info("Window initialization done.");
 }
 
 void Application::setupCallbacks() {
-	Logger::info("Registering window callbacks...");
+	brake_assembly::logging::Logger::info("Registering window callbacks...");
 	glfwSetWindowUserPointer(this->window_, this);
 	glfwSetFramebufferSizeCallback(this->window_, [](GLFWwindow *window, int width, int height) {
 		auto *app = static_cast<Application *>(glfwGetWindowUserPointer(window));
@@ -119,11 +119,11 @@ void Application::setupCallbacks() {
 	glfwSetScrollCallback(this->window_, [](GLFWwindow *window, double xoffset, double yoffset) {
 		static_cast<Application *>(glfwGetWindowUserPointer(window))->scrollCallback(xoffset, yoffset);
 	});
-	Logger::info("Window callbacks registered.");
+	brake_assembly::logging::Logger::info("Window callbacks registered.");
 }
 
 void Application::run() {
-	Logger::info("Starting window...");
+	brake_assembly::logging::Logger::info("Starting window...");
 	if(!this->initialized_) {
 		throw std::logic_error("Call init() before run().");
 	}
@@ -142,15 +142,15 @@ void Application::run() {
 }
 
 void Application::close() {
-	Logger::info("Closing window...");
+	brake_assembly::logging::Logger::info("Closing window...");
 	if(this->window_) {
 		glfwSetWindowShouldClose(this->window_, GLFW_TRUE);
 	}
-	Logger::info("Window requested to close.");
+	brake_assembly::logging::Logger::info("Window requested to close.");
 }
 
 void Application::keyCallback(int key, int scancode, int action, int mods) {
-	Logger::info("Key event: key=" + std::to_string(key) +
+	brake_assembly::logging::Logger::info("Key event: key=" + std::to_string(key) +
 		", scancode=" + std::to_string(scancode) +
 		", action=" + std::to_string(action) + ", mods=" + std::to_string(mods));
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
@@ -171,28 +171,28 @@ int Application::getFramebufferHeight() const {
 }
 
 void Application::initCallback() {
-	Logger::info("Application initialization callback.");
+	brake_assembly::logging::Logger::info("Application initialization callback.");
 }
 
 void Application::displayCallback(double) {}
 
 void Application::windowCloseCallback() {
-	Logger::info("Window close event.");
+	brake_assembly::logging::Logger::info("Window close event.");
 }
 
 void Application::windowSizeCallback(int width, int height) {
-	Logger::info("Framebuffer resize event: width=" + std::to_string(width) +
+	brake_assembly::logging::Logger::info("Framebuffer resize event: width=" + std::to_string(width) +
 		", height=" + std::to_string(height));
 }
 
 void Application::cursorCallback(double, double) {}
 
 void Application::mouseButtonCallback(int button, int action, int mods) {
-	Logger::info("Mouse button event: button=" + std::to_string(button) +
+	brake_assembly::logging::Logger::info("Mouse button event: button=" + std::to_string(button) +
 		", action=" + std::to_string(action) + ", mods=" + std::to_string(mods));
 }
 
 void Application::scrollCallback(double xoffset, double yoffset) {
-	Logger::info("Scroll event: xoffset=" + std::to_string(xoffset) +
+	brake_assembly::logging::Logger::info("Scroll event: xoffset=" + std::to_string(xoffset) +
 		", yoffset=" + std::to_string(yoffset));
 }

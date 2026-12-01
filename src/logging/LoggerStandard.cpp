@@ -1,8 +1,13 @@
+///
+/// LoggerStandard.cpp
+/// Carlos Tojal (c) 2026
+///
+
 #include "Logger.hpp"
 
 #include <iostream>
 
-using namespace brake_assembly;
+using namespace brake_assembly::logging;
 
 void Logger::debug(const std::string &message) {
 #ifndef NDEBUG

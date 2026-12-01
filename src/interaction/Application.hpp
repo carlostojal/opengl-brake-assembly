@@ -1,3 +1,8 @@
+///
+/// Application.hpp
+/// Carlos Tojal (c) 2026
+///
+
 #ifndef BRAKE_ASSEMBLY_APPLICATION_HPP
 #define BRAKE_ASSEMBLY_APPLICATION_HPP
 
@@ -6,12 +11,7 @@
 
 #include <string>
 
-///
-/// Application.hpp
-/// Carlos Tojal (c) 2026
-///
-
-namespace brake_assembly {
+namespace brake_assembly::interaction {
 
 	/**
 	 * @class Application

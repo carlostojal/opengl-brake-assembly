@@ -1,3 +1,8 @@
+///
+/// SceneObject.hpp
+/// Carlos Tojal (c) 2026
+///
+
 #ifndef __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
 #define __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
 
@@ -7,7 +12,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-namespace brake_assembly {
+namespace brake_assembly::graphics {
 
 	/**
 	 * @class SceneObject

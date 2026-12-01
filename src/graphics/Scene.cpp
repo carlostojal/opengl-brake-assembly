@@ -1,10 +1,15 @@
+///
+/// Scene.cpp
+/// Carlos Tojal (c) 2026
+///
+
 #include "Scene.hpp"
 
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 
-using namespace brake_assembly;
+using namespace brake_assembly::graphics;
 
 Scene::Scene(void) : last_node_id_(0), root_(0) {
 	this->root_.setName("Root");

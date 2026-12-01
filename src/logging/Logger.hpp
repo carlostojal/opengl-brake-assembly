@@ -1,9 +1,14 @@
+///
+/// Logger.hpp
+/// Carlos Tojal (c) 2026
+///
+
 #ifndef BRAKE_ASSEMBLY_LOGGER_HPP
 #define BRAKE_ASSEMBLY_LOGGER_HPP
 
 #include <string>
 
-namespace brake_assembly {
+namespace brake_assembly::logging {
 
 	/**
 	 * @brief Logging interface independent of the selected logging library.

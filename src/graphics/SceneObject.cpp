@@ -1,3 +1,8 @@
+///
+/// SceneObject.cpp
+/// Carlos Tojal (c) 2026
+///
+
 #include "SceneObject.hpp"
 
 #include <algorithm>
@@ -6,7 +11,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "logging/Logger.hpp"
 
-using namespace brake_assembly;
+using namespace brake_assembly::graphics;
 
 SceneObject::SceneObject(std::uint64_t id)
 	: id_(id),
@@ -127,5 +132,5 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 }
 
 void SceneObject::render(void) const {
-	Logger::info("Rendering object " + this->name_);
+	brake_assembly::logging::Logger::info("Rendering object " + this->name_);
 }

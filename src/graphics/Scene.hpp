@@ -1,3 +1,8 @@
+///
+/// Scene.hpp
+/// Carlos Tojal (c) 2026
+///
+
 #ifndef __BRAKE_ASSEMBLY_SCENE_HPP__
 #define __BRAKE_ASSEMBLY_SCENE_HPP__
 
@@ -6,7 +11,7 @@
 #include <vector>
 #include <memory>
 
-namespace brake_assembly {
+namespace brake_assembly::graphics {
 
 	/**
 	 * @class Scene
