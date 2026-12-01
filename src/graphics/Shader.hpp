@@ -9,6 +9,7 @@
 #include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <string>
+#include <cstdint>
 #include "Material.hpp"
 #include "Light.hpp"
 
@@ -90,6 +91,15 @@ namespace brake_assembly::graphics {
 		 * @throws std::invalid_argument If the uniform is missing or inactive.
 		 */
 		void setFloat(const std::string& name, float value) const;
+
+		/**
+		 * @brief Set an unsigned integer uniform in this shader program, which must be active.
+		 * @param name Uniform name.
+		 * @param value Unsigned 32-bit value.
+		 * @throws std::logic_error If this shader program is not active.
+		 * @throws std::invalid_argument If the uniform is missing or inactive.
+		 */
+		void setUInt(const std::string& name, std::uint32_t value) const;
 
 		/**
 		 * @brief Upload active material uniforms, ignoring properties unused by this shader.

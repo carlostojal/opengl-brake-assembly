@@ -115,6 +115,33 @@ void Scene::render(void) const {
 	Shader::unbind();
 }
 
+void Scene::renderPicking(const Shader& pickingShader) const {
+	GLint viewport[4];
+	glGetIntegerv(GL_VIEWPORT, viewport);
+	if(viewport[2] <= 0 || viewport[3] <= 0) {
+		return;
+	}
+	if(this->camera_) {
+		this->camera_->setAspectRatio(static_cast<float>(viewport[2]) / viewport[3]);
+		this->camera_->bind();
+	}
+	pickingShader.bind();
+	this->renderPickingNode(this->root_, pickingShader);
+}
+
+void Scene::renderPickingNode(const SceneObject& node, const Shader& pickingShader) const {
+	if(node.getMesh() && node.getShader()) {
+		pickingShader.setMat4("ModelMatrix", node.getWorldTransform());
+		pickingShader.setUInt("objectID", node.getID());
+		node.getMesh()->draw();
+	}
+	for(const SceneObject* child : node.getConstChildren()) {
+		if(child) {
+			this->renderPickingNode(*child, pickingShader);
+		}
+	}
+}
+
 void Scene::renderNode(const SceneObject& node) const {
 	if(node.getMesh() && node.getShader()) {
 		static const Light disabledLight(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f), 0.0f);

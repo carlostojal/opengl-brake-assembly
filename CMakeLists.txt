@@ -24,6 +24,7 @@ set(SOURCES
 	src/graphics/OrbitCameraController.cpp
 	src/graphics/Material.cpp
 	src/graphics/Light.cpp
+	src/graphics/PickingBuffer.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
@@ -49,6 +50,7 @@ foreach(shader IN ITEMS
 	mesh-vs.glsl mesh-fs.glsl
 	blinn-phong-vs.glsl blinn-phong-fs.glsl
 	gooch-vs.glsl gooch-fs.glsl
+	picking-vs.glsl picking-fs.glsl
 )
 	configure_file("assets/shaders/${shader}" "assets/shaders/${shader}" COPYONLY)
 endforeach()

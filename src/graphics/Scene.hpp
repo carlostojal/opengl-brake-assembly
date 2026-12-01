@@ -107,6 +107,13 @@ namespace brake_assembly::graphics {
 		 */
 		void render(void) const;
 
+		/**
+		 * @brief Render visible objects as unsigned IDs into the currently bound picking framebuffer.
+		 * Use the scene camera, object transforms and geometry without changing assigned shaders.
+		 * @param pickingShader Program exposing ModelMatrix, objectID and the Camera uniform block.
+		 */
+		void renderPicking(const Shader& pickingShader) const;
+
 	private:
 
 		/// Last assigned node/object identifier.
@@ -131,6 +138,13 @@ namespace brake_assembly::graphics {
 		 * @param node Node to render.
 		 */
 		void renderNode(const SceneObject& node) const;
+
+		/**
+		 * @brief Recursively draw renderable meshes with their IDs using the active picking shader.
+		 * @param node Current scene graph node.
+		 * @param pickingShader Active picking program.
+		 */
+		void renderPickingNode(const SceneObject& node, const Shader& pickingShader) const;
 	};
 }
 

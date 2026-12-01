@@ -8,6 +8,8 @@
 
 #include "interaction/Application.hpp"
 #include "BrakeAssemblyScene.hpp"
+#include "graphics/PickingBuffer.hpp"
+#include "graphics/Shader.hpp"
 
 #include <memory>
 
@@ -54,7 +56,7 @@ namespace brake_assembly {
 		void cursorCallback(double xpos, double ypos) override;
 
 		/**
-		 * @brief Start or stop orbital dragging with the right mouse button.
+		 * @brief Pick and log an object with the left button, or control orbital dragging with the right.
 		 * @param button GLFW mouse button code.
 		 * @param action GLFW press or release action.
 		 * @param mods Active modifier key flags.
@@ -71,12 +73,24 @@ namespace brake_assembly {
 	private:
 		/// Owned scene, destroyed before the Application base and its OpenGL context.
 		std::unique_ptr<BrakeAssemblyScene> brakeScene_;
+		/// Dedicated ID shader, independent of the selected surface rendering mode.
+		std::unique_ptr<graphics::Shader> pickingShader_;
+		/// Offscreen ID buffer, allocated on demand and resized to framebuffer resolution.
+		graphics::PickingBuffer pickingBuffer_;
 		/// Whether the right mouse button is currently dragging the camera.
 		bool orbiting_;
 		/// Last cursor horizontal position, used to calculate drag movement.
 		double lastCursorX_;
 		/// Last cursor vertical position, used to calculate drag movement.
 		double lastCursorY_;
+
+		/**
+		 * @brief Convert a window-space click to framebuffer pixels and resolve the visible object.
+		 * @param xpos Cursor horizontal position measured from the window's left edge.
+		 * @param ypos Cursor vertical position measured from the window's top edge.
+		 * @return Clicked object, or nullptr for background, outside clicks or a minimized window.
+		 */
+		graphics::SceneObject* pickObject(double xpos, double ypos);
 	};
 }
 

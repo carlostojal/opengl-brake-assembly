@@ -154,6 +154,15 @@ void Shader::setFloat(const std::string& name, float value) const {
 	glUniform1f(location, value);
 }
 
+void Shader::setUInt(const std::string& name, std::uint32_t value) const {
+	this->requireBound();
+	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	if(location < 0) {
+		throw std::invalid_argument("Unsigned integer uniform '" + name + "' is missing or inactive.");
+	}
+	glUniform1ui(location, value);
+}
+
 void Shader::setMaterial(const Material& material) const {
 	this->requireBound();
 	// OpenGL ignores location -1, allowing flat or diagnostic shaders to omit material properties.
