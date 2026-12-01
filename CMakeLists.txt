@@ -13,6 +13,7 @@ set(SOURCES
 	src/main.cpp
 	src/Application.cpp
 	src/SceneObject.cpp
+	src/Scene.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})

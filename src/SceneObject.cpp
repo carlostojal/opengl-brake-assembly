@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <glm/gtc/matrix_transform.hpp>
+#include "logging/Logger.hpp"
 
 using namespace brake_assembly;
 
@@ -123,4 +124,8 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 		return this->parent_->getWorldTransform() * this->getLocalTransform();
 	}
 	return this->getLocalTransform();
+}
+
+void SceneObject::render(void) const {
+	Logger::info("Rendering object " + this->name_);
 }

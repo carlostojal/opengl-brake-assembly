@@ -155,6 +155,12 @@ namespace brake_assembly {
 		 */
 		glm::mat4 getWorldTransform(void) const;
 
+		/**
+		 * @brief Render this object. The default implementation draws nothing.
+		 * Child traversal is managed by the scene.
+		 */
+		virtual void render(void) const;
+
 	protected:
 
 		/// Object identifier.
