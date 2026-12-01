@@ -1,7 +1,7 @@
 #include <exception>
 #include <string>
 
-#include "Application.hpp"
+#include "interaction/Application.hpp"
 #include "logging/Logger.hpp"
 
 ///

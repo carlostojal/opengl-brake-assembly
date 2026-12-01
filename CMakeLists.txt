@@ -11,12 +11,13 @@ option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" ON)
 
 set(SOURCES
 	src/main.cpp
-	src/Application.cpp
-	src/SceneObject.cpp
-	src/Scene.cpp
+	src/interaction/Application.cpp
+	src/graphics/SceneObject.cpp
+	src/graphics/Scene.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
+target_include_directories(brake_assembly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(BRAKE_ASSEMBLY_USE_SPDLOG)
 	add_subdirectory(thirdparty/spdlog EXCLUDE_FROM_ALL)
 	target_sources(brake_assembly PRIVATE src/logging/LoggerSpdlog.cpp)
