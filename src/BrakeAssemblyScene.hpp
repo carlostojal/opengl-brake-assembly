@@ -1,0 +1,28 @@
+///
+/// BrakeAssemblyScene.hpp
+/// Carlos Tojal (c) 2026
+///
+
+#ifndef __BRAKE_ASSEMBLY_BRAKE_ASSEMBLY_SCENE_HPP__
+#define __BRAKE_ASSEMBLY_BRAKE_ASSEMBLY_SCENE_HPP__
+
+#include "graphics/Scene.hpp"
+
+namespace brake_assembly {
+
+	/**
+	 * @class BrakeAssemblyScene
+	 * @brief Brake assembly rendering scene.
+	 */
+	class BrakeAssemblyScene : public graphics::Scene {
+
+	public:
+		/**
+		 * @brief Initialize the brake assembly scene.
+		 * Disk and Bolt are children of Hub. Caliper is a child of the scene root.
+		 */
+		BrakeAssemblyScene(void);
+	};
+}
+
+#endif // __BRAKE_ASSEMBLY_BRAKE_ASSEMBLY_SCENE_HPP__

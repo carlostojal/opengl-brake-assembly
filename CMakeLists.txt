@@ -11,6 +11,7 @@ option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" ON)
 
 set(SOURCES
 	src/main.cpp
+	src/BrakeAssemblyScene.cpp
 	src/interaction/Application.cpp
 	src/graphics/SceneObject.cpp
 	src/graphics/Scene.cpp

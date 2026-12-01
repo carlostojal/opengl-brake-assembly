@@ -10,6 +10,7 @@
 #include <GLFW/glfw3.h>
 
 #include <string>
+#include "graphics/Scene.hpp"
 
 namespace brake_assembly::interaction {
 
@@ -45,6 +46,13 @@ namespace brake_assembly::interaction {
 		 * @brief Window rendering loop.
 		 */
 		void run();
+
+		/**
+		 * @brief Set the scene rendered by the display callback.
+		 * @param scene Non-owning pointer to the scene, or nullptr to stop rendering.
+		 * The scene must remain alive while the application renders it.
+		 */
+		void setScene(const graphics::Scene* scene);
 
 		/**
 		 * @brief Close the window.
@@ -89,6 +97,7 @@ namespace brake_assembly::interaction {
 		bool vsync_;
 		bool glfwInitialized_;
 		bool initialized_;
+		const graphics::Scene* scene_;
 
 		void setupCallbacks();
 		void cleanup() noexcept;

@@ -13,7 +13,7 @@ using namespace brake_assembly::interaction;
 Application::Application(int width, int height, const std::string &title, bool vsync)
 	: window_(nullptr), windowWidth_(width), windowHeight_(height),
 	  framebufferWidth_(0), framebufferHeight_(0), title_(title), vsync_(vsync),
-	  glfwInitialized_(false), initialized_(false) {
+	  glfwInitialized_(false), initialized_(false), scene_(nullptr) {
 	if(width <= 0 || height <= 0) {
 		throw std::invalid_argument("Window dimensions must be positive.");
 	}
@@ -174,7 +174,15 @@ void Application::initCallback() {
 	brake_assembly::logging::Logger::info("Application initialization callback.");
 }
 
-void Application::displayCallback(double) {}
+void Application::setScene(const graphics::Scene* scene) {
+	this->scene_ = scene;
+}
+
+void Application::displayCallback(double) {
+	if(this->scene_) {
+		this->scene_->render();
+	}
+}
 
 void Application::windowCloseCallback() {
 	brake_assembly::logging::Logger::info("Window close event.");
