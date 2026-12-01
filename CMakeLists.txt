@@ -19,6 +19,7 @@ set(SOURCES
 	src/graphics/IMeshLoader.cpp
 	src/graphics/AssimpMeshLoader.cpp
 	src/graphics/Shader.cpp
+	src/graphics/Camera.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
