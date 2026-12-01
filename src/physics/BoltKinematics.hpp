@@ -24,6 +24,11 @@ namespace brake_assembly::physics {
 		BoltKinematics(double threadPitch, double maximumTravel, double turnsPerSecond);
 
 		/**
+		 * @brief Destroy the screw model.
+		 */
+		virtual ~BoltKinematics();
+
+		/**
 		 * @brief Move towards the fully inserted position without resetting the current motion.
 		 */
 		void screwIn(void);

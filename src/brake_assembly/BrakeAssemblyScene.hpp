@@ -10,6 +10,7 @@
 #include "graphics/OrbitCameraController.hpp"
 #include "BoltAnimation.hpp"
 #include "BrakeDiskAnimation.hpp"
+#include "CP5119BrakeCaliperDynamics.hpp"
 
 #include <unordered_map>
 
@@ -69,10 +70,21 @@ namespace brake_assembly {
 		void update(double elapsedSeconds);
 
 		/**
-		 * @brief Toggle screw motion when the clicked ID belongs to an animated bolt.
-		 * @param id Clicked scene object identifier. Other components are ignored.
+		 * @brief Engage maximum braking on a caliper press, or toggle an animated bolt.
+		 * @param id Pressed scene object identifier. Other components are ignored.
 		 */
 		void handleObjectClick(std::uint32_t id);
+
+		/**
+		 * @brief Release the brake regardless of the current cursor position.
+		 */
+		void releaseBrake(void);
+
+		/**
+		 * @brief Inspect the brake state and fixed friction and contact parameters.
+		 * @return Const reference to the graphics-independent caliper dynamics.
+		 */
+		const physics::BrakeCaliperDynamics& getCaliperDynamics(void) const;
 
 		/**
 		 * @brief Apply angular impulse proportional to scroll when the visible object is the disk.
@@ -94,6 +106,10 @@ namespace brake_assembly {
 		RenderMode renderMode_;
 		/// ID of the visible disk surface accepting scroll impulses.
 		std::uint32_t diskID_;
+		/// ID of the caliper accepting a held left-button press.
+		std::uint32_t caliperID_;
+		/// Maximum-force brake contributing resisting torque to the disk animation.
+		CP5119BrakeCaliperDynamics caliperDynamics_;
 		/// Cached Gooch program used by engineering mode.
 		std::shared_ptr<graphics::Shader> goochShader_;
 		/// Cached Blinn-Phong program used by realistic mode.

@@ -7,7 +7,7 @@
 #define BRAKE_ASSEMBLY_BOLT_ANIMATION_HPP
 
 #include "graphics/SceneObject.hpp"
-#include "physics/BoltKinematics.hpp"
+#include "MyBoltKinematics.hpp"
 
 namespace brake_assembly {
 
@@ -20,13 +20,8 @@ namespace brake_assembly {
 		/**
 		 * @brief Capture the object's current local transform as its mounted pose.
 		 * @param object Scene object, which must outlive the animation.
-		 * @param threadPitch Axial travel per revolution, in scene units.
-		 * @param maximumTravel Maximum outward displacement, in scene units.
-		 * @param turnsPerSecond Rotational speed in revolutions per second.
-		 * @throws std::invalid_argument If the kinematic parameters are invalid.
 		 */
-		BoltAnimation(graphics::SceneObject& object, double threadPitch,
-			double maximumTravel, double turnsPerSecond);
+		explicit BoltAnimation(graphics::SceneObject& object);
 
 		/**
 		 * @brief Reverse the screw target without resetting its current transform.
@@ -50,7 +45,7 @@ namespace brake_assembly {
 		/// Non-owning pointer to the animated object, managed by the scene.
 		graphics::SceneObject* object_;
 		/// Independent scalar motion state for this bolt instance.
-		physics::BoltKinematics kinematics_;
+		MyBoltKinematics kinematics_;
 		/// Local position captured when the bolt is fully mounted.
 		glm::vec3 mountedPosition_;
 		/// Local orientation captured when the bolt is fully mounted.

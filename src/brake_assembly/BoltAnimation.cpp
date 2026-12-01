@@ -9,9 +9,8 @@
 
 using namespace brake_assembly;
 
-BoltAnimation::BoltAnimation(graphics::SceneObject& object, double threadPitch,
-	double maximumTravel, double turnsPerSecond)
-	: object_(&object), kinematics_(threadPitch, maximumTravel, turnsPerSecond),
+BoltAnimation::BoltAnimation(graphics::SceneObject& object)
+	: object_(&object),
 	  mountedPosition_(object.getPosition()), mountedOrientation_(object.getRotation()) {}
 
 void BoltAnimation::toggle(void) {

@@ -62,6 +62,10 @@ void BrakeAssemblyApplication::cursorCallback(double xpos, double ypos) {
 
 void BrakeAssemblyApplication::mouseButtonCallback(int button, int action, int mods) {
 	this->interaction::Application::mouseButtonCallback(button, action, mods);
+	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE && this->brakeScene_) {
+		this->brakeScene_->releaseBrake();
+		return;
+	}
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && this->brakeScene_) {
 		double xpos = 0.0;
 		double ypos = 0.0;

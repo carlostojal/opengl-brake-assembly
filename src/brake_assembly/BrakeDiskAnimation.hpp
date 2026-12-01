@@ -7,7 +7,7 @@
 #define BRAKE_ASSEMBLY_BRAKE_DISK_ANIMATION_HPP
 
 #include "graphics/SceneObject.hpp"
-#include "physics/BrakeDiskDynamics.hpp"
+#include "MyBrakeDiskDynamics.hpp"
 
 namespace brake_assembly {
 
@@ -35,10 +35,11 @@ namespace brake_assembly {
 		 * @brief Integrate rotor dynamics and derive its local orientation from the initial pose.
 		 * @param elapsedSeconds Finite, nonnegative frame time in seconds.
 		 * @param netTorque Signed torque in N m, constant during this interval. Defaults to zero.
+		 * @param brakingTorque Nonnegative opposing torque magnitude in N m. Defaults to zero.
 		 * @throws std::invalid_argument If time or torque is invalid.
 		 * @throws std::overflow_error If the resulting state cannot be represented.
 		 */
-		void update(double elapsedSeconds, double netTorque = 0.0);
+		void update(double elapsedSeconds, double netTorque = 0.0, double brakingTorque = 0.0);
 
 		/**
 		 * @brief Inspect disk properties and scalar rotor state.
@@ -50,7 +51,7 @@ namespace brake_assembly {
 		/// Non-owning pointer to the rotating hub, managed by the scene.
 		graphics::SceneObject* object_;
 		/// Graphics-independent angular motion and approximate disk inertia.
-		physics::BrakeDiskDynamics dynamics_;
+		MyBrakeDiskDynamics dynamics_;
 		/// Initial local orientation, used to avoid accumulating transform errors.
 		glm::quat initialOrientation_;
 	};

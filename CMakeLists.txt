@@ -18,6 +18,7 @@ set(SOURCES
 	src/physics/BoltKinematics.cpp
 	src/physics/RigidRotorDynamics.cpp
 	src/physics/BrakeDiskDynamics.cpp
+	src/physics/BrakeCaliperDynamics.cpp
 	src/interaction/Application.cpp
 	src/graphics/SceneObject.cpp
 	src/graphics/Scene.cpp

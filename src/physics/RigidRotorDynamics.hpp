@@ -28,13 +28,15 @@ namespace brake_assembly::physics {
 
 		/**
 		 * @brief Integrate angular position and velocity under constant torque during this interval.
-		 * With zero torque, angular velocity is conserved. No friction or braking is implicit.
+		 * Braking opposes motion and holds at rest against torque up to its magnitude.
+		 * A stop within the interval is integrated at its actual time, without braking-induced reversal.
 		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
 		 * @param netTorque Finite signed net torque in N m. Defaults to zero.
+		 * @param brakingTorque Finite, nonnegative resisting torque magnitude in N m. Defaults to zero.
 		 * @throws std::invalid_argument If elapsed time or torque is invalid.
 		 * @throws std::overflow_error If the resulting state cannot be represented.
 		 */
-		void update(double elapsedSeconds, double netTorque = 0.0);
+		void update(double elapsedSeconds, double netTorque = 0.0, double brakingTorque = 0.0);
 
 		/**
 		 * @brief Change angular velocity instantaneously by impulse divided by inertia.

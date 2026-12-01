@@ -39,7 +39,7 @@ namespace brake_assembly {
 		void initCallback() override;
 
 		/**
-		 * @brief Advance bolt animations and then render the current scene.
+		 * @brief Advance rotor dynamics, braking and bolt animations, then render the scene.
 		 * @param elapsed Elapsed frame time in seconds.
 		 */
 		void displayCallback(double elapsed) override;
@@ -62,7 +62,8 @@ namespace brake_assembly {
 		void cursorCallback(double xpos, double ypos) override;
 
 		/**
-		 * @brief Pick, log and toggle a bolt with the left button, or control orbital dragging with the right.
+		 * @brief Pick and log left presses, toggle bolts or hold maximum braking when pressing the caliper.
+		 * Left release stops braking anywhere; the right button controls orbital dragging.
 		 * @param button GLFW mouse button code.
 		 * @param action GLFW press or release action.
 		 * @param mods Active modifier key flags.

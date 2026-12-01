@@ -12,15 +12,19 @@ namespace brake_assembly::physics {
 
 	/**
 	 * @class BrakeDiskDynamics
-	 * @brief Rotor inertia approximating disk.obj as a homogeneous gray-cast-iron annulus.
-	 * Small perforations, chamfers, hub and bolts are excluded from this approximation.
+	 * @brief Axial rotation of a homogeneous annular disk.
 	 */
 	class BrakeDiskDynamics : public RigidRotorDynamics {
 	public:
 		/**
-		 * @brief Calculate disk inertia from fixed material and geometry parameters and start at rest.
+		 * @brief Calculate disk inertia from material and geometry parameters and start at rest.
+		 * @param density Material density in kg/m³.
+		 * @param outerRadius Outer radius in meters, greater than the inner radius.
+		 * @param innerRadius Nonnegative bore radius in meters.
+		 * @param thickness Disk thickness in meters.
+		 * @throws std::invalid_argument If the parameters do not define a finite, positive inertia.
 		 */
-		BrakeDiskDynamics(void);
+		BrakeDiskDynamics(double density, double outerRadius, double innerRadius, double thickness);
 
 		/**
 		 * @brief Get the approximate annular disk mass.
@@ -29,50 +33,61 @@ namespace brake_assembly::physics {
 		double getMass(void) const;
 
 		/**
-		 * @brief Get the assumed gray-cast-iron density.
+		 * @brief Get the material density.
 		 * @return Density in kg/m³.
 		 */
 		double getDensity(void) const;
 
 		/**
-		 * @brief Get the nominal outer radius of disk.obj.
+		 * @brief Get the outer radius.
 		 * @return Outer radius in meters.
 		 */
 		double getOuterRadius(void) const;
 
 		/**
-		 * @brief Get the nominal central bore radius of disk.obj.
+		 * @brief Get the central bore radius.
 		 * @return Inner radius in meters.
 		 */
 		double getInnerRadius(void) const;
 
 		/**
-		 * @brief Get the thickness of disk.obj.
+		 * @brief Get the disk thickness.
 		 * @return Thickness in meters.
 		 */
 		double getThickness(void) const;
 
 	private:
-		/// Approximate gray-cast-iron density in kg/m³ (Dura-Bar reference: 0.260 lb/in³).
-		static constexpr double density_ = 7200.0;
-		/// Nominal disk outer radius, measured from disk.obj, in meters.
-		static constexpr double outerRadius_ = 0.15;
-		/// Nominal central bore radius, measured from disk.obj, in meters.
-		static constexpr double innerRadius_ = 0.03;
-		/// Disk thickness, measured from disk.obj, in meters.
-		static constexpr double thickness_ = 0.012;
+		/// Material density in kg/m³.
+		double density_;
+		/// Outer radius in meters.
+		double outerRadius_;
+		/// Bore radius in meters.
+		double innerRadius_;
+		/// Thickness in meters.
+		double thickness_;
 
 		/**
-		 * @brief Calculate density times the volume of the homogeneous annulus.
-		 * @return Approximate mass in kilograms.
+		 * @brief Calculate annular mass and validate material and geometry parameters.
+		 * @param density Density in kg/m³.
+		 * @param outerRadius Outer radius in meters.
+		 * @param innerRadius Bore radius in meters.
+		 * @param thickness Thickness in meters.
+		 * @return Mass in kilograms.
+		 * @throws std::invalid_argument If mass or geometry is invalid.
 		 */
-		static double calculateMass(void);
+		static double calculateMass(double density, double outerRadius, double innerRadius, double thickness);
 
 		/**
-		 * @brief Calculate axial inertia as half the mass times the sum of squared radii.
-		 * @return Approximate moment of inertia in kg m².
+		 * @brief Calculate inertia about the disk axis.
+		 * @param density Density in kg/m³.
+		 * @param outerRadius Outer radius in meters.
+		 * @param innerRadius Bore radius in meters.
+		 * @param thickness Thickness in meters.
+		 * @return Moment of inertia in kg m².
+		 * @throws std::invalid_argument If mass or geometry is invalid.
 		 */
-		static double calculateMomentOfInertia(void);
+		static double calculateMomentOfInertia(double density, double outerRadius,
+			double innerRadius, double thickness);
 	};
 }
 

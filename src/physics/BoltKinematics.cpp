@@ -22,6 +22,8 @@ BoltKinematics::BoltKinematics(double threadPitch, double maximumTravel, double 
 	}
 }
 
+BoltKinematics::~BoltKinematics() = default;
+
 void BoltKinematics::screwIn(void) {
 	this->targetOffset_ = 0.0;
 }
