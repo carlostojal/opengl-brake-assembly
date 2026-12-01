@@ -8,10 +8,11 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <cmath>
 
 using namespace brake_assembly::graphics;
 
-Scene::Scene(void) : last_node_id_(0), root_(0) {
+Scene::Scene(void) : last_node_id_(0), root_(0), ambientLightColor_(1.0f) {
 	this->root_.setName("Root");
 }
 
@@ -76,6 +77,27 @@ const std::shared_ptr<Camera>& Scene::getCamera(void) const {
 	return this->camera_;
 }
 
+void Scene::setLight(const std::shared_ptr<Light>& light) {
+	this->light_ = light;
+}
+
+const std::shared_ptr<Light>& Scene::getLight(void) const {
+	return this->light_;
+}
+
+void Scene::setAmbientLightColor(const glm::vec3& color) {
+	for(int i = 0; i < 3; ++i) {
+		if(!std::isfinite(color[i]) || color[i] < 0.0f) {
+			throw std::invalid_argument("Ambient light color must contain finite, nonnegative values.");
+		}
+	}
+	this->ambientLightColor_ = color;
+}
+
+const glm::vec3& Scene::getAmbientLightColor(void) const {
+	return this->ambientLightColor_;
+}
+
 void Scene::render(void) const {
 	if(this->camera_) {
 		GLint viewport[4];
@@ -91,6 +113,12 @@ void Scene::render(void) const {
 }
 
 void Scene::renderNode(const SceneObject& node) const {
+	if(node.getMesh() && node.getShader()) {
+		static const Light disabledLight(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f), 0.0f);
+		node.getShader()->bind();
+		node.getShader()->setLight(this->light_ ? *this->light_ : disabledLight);
+		node.getShader()->setAmbientLightColor(this->ambientLightColor_);
+	}
 	node.render();
 	for(const SceneObject* child : node.getConstChildren()) {
 		if(child) {

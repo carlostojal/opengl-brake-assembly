@@ -10,6 +10,7 @@
 #include <glm/glm.hpp>
 #include <string>
 #include "Material.hpp"
+#include "Light.hpp"
 
 namespace brake_assembly::graphics {
 
@@ -98,6 +99,21 @@ namespace brake_assembly::graphics {
 		 * @throws std::logic_error If this shader program is not active.
 		 */
 		void setMaterial(const Material& material) const;
+
+		/**
+		 * @brief Upload active light.direction, light.color and light.intensity uniforms.
+		 * Properties unused by the shader are ignored.
+		 * @param light Directional light to upload.
+		 * @throws std::logic_error If this shader program is not active.
+		 */
+		void setLight(const Light& light) const;
+
+		/**
+		 * @brief Upload AmbientLightColor if the shader uses ambient lighting.
+		 * @param color Scene ambient illumination color.
+		 * @throws std::logic_error If this shader program is not active.
+		 */
+		void setAmbientLightColor(const glm::vec3& color) const;
 
 		/**
 		 * @brief Associate a uniform block with a buffer binding point without uploading data.

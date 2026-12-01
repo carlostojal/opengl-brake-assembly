@@ -60,11 +60,17 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 
-	// share the material color shader across all existing scene objects
+	// share the Blinn-Phong shader across all existing scene objects
 	const std::shared_ptr<graphics::Shader> shader = std::make_shared<graphics::Shader>(
-		"assets/shaders/mesh-vs.glsl", "assets/shaders/mesh-fs.glsl");
+		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
 	shader->bindUniformBlock("Camera", 0);
 	this->setShaderForAll(shader);
+
+	// White directional light shining from above and in front of the assembly.
+	const std::shared_ptr<graphics::Light> light = std::make_shared<graphics::Light>(
+		glm::vec3(-0.3f, -0.6f, -1.0f), glm::vec3(1.0f), 0.9f);
+	this->setLight(light);
+	this->setAmbientLightColor(glm::vec3(1.0f));
 
 	// frame the assembly with a perspective camera
 	const std::shared_ptr<graphics::Camera> camera = std::make_shared<graphics::Camera>(0);

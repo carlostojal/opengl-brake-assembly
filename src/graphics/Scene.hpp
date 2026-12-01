@@ -8,6 +8,7 @@
 
 #include "SceneObject.hpp"
 #include "Camera.hpp"
+#include "Light.hpp"
 
 #include <vector>
 #include <memory>
@@ -76,6 +77,31 @@ namespace brake_assembly::graphics {
 		const std::shared_ptr<Camera>& getCamera(void) const;
 
 		/**
+		 * @brief Assign the directional light used by the scene shaders.
+		 * @param light Shared light, or nullptr to disable direct lighting.
+		 */
+		void setLight(const std::shared_ptr<Light>& light);
+
+		/**
+		 * @brief Get the scene directional light.
+		 * @return Shared light pointer, or nullptr if direct lighting is disabled.
+		 */
+		const std::shared_ptr<Light>& getLight(void) const;
+
+		/**
+		 * @brief Set ambient illumination independently of the directional light.
+		 * @param color Finite, nonnegative RGB illumination. Defaults to white.
+		 * @throws std::invalid_argument If a component is negative or non-finite.
+		 */
+		void setAmbientLightColor(const glm::vec3& color);
+
+		/**
+		 * @brief Get the scene ambient illumination color.
+		 * @return Const reference to the ambient illumination color.
+		 */
+		const glm::vec3& getAmbientLightColor(void) const;
+
+		/**
 		 * @brief Render the root and its descendants in depth-first order.
 		 * Update the assigned camera aspect ratio from the viewport and bind its buffer.
 		 */
@@ -94,6 +120,11 @@ namespace brake_assembly::graphics {
 
 		/// Camera whose view and projection matrices are used by the scene shaders.
 		std::shared_ptr<Camera> camera_;
+
+		/// Directional light whose data is uploaded before drawing each object.
+		std::shared_ptr<Light> light_;
+		/// Ambient illumination, independent of direct light intensity.
+		glm::vec3 ambientLightColor_;
 
 		/**
 		 * @brief Render a node and recursively render its children.

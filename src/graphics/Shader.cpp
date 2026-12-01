@@ -165,6 +165,20 @@ void Shader::setMaterial(const Material& material) const {
 	glUniform1f(glGetUniformLocation(this->program_, "material.ambientStrength"), material.getAmbientStrength());
 }
 
+void Shader::setLight(const Light& light) const {
+	this->requireBound();
+	glUniform3fv(glGetUniformLocation(this->program_, "light.direction"),
+		1, glm::value_ptr(light.getDirection()));
+	glUniform3fv(glGetUniformLocation(this->program_, "light.color"),
+		1, glm::value_ptr(light.getColor()));
+	glUniform1f(glGetUniformLocation(this->program_, "light.intensity"), light.getIntensity());
+}
+
+void Shader::setAmbientLightColor(const glm::vec3& color) const {
+	this->requireBound();
+	glUniform3fv(glGetUniformLocation(this->program_, "AmbientLightColor"), 1, glm::value_ptr(color));
+}
+
 void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
 	const GLuint index = glGetUniformBlockIndex(this->program_, name.c_str());
 	if(index == GL_INVALID_INDEX) {

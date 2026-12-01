@@ -19,6 +19,7 @@ namespace brake_assembly {
 	public:
 		/**
 		 * @brief Initialize the brake assembly scene.
+		 * Configure component materials, Blinn-Phong shading, a directional light and a camera.
 		 * Disk and Bolt are children of Hub. Caliper is a child of the scene root.
 		 * A current OpenGL context and initialized GLEW are required.
 		 * @throws std::runtime_error If loading meshes, compiling shaders or creating buffers fails.
