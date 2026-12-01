@@ -70,9 +70,9 @@ namespace brake_assembly {
 		void mouseButtonCallback(int button, int action, int mods) override;
 
 		/**
-		 * @brief Zoom using the vertical mouse wheel in either projection mode.
+		 * @brief Apply rotor impulse when scrolling over the disk; otherwise zoom the camera.
 		 * @param xoffset Horizontal scroll amount, ignored for camera movement.
-		 * @param yoffset Vertical scroll amount. Positive zooms in.
+		 * @param yoffset Signed vertical scroll amount. Positive accelerates local +Z rotation or zooms in.
 		 */
 		void scrollCallback(double xoffset, double yoffset) override;
 

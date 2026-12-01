@@ -12,7 +12,7 @@
 
 using namespace brake_assembly;
 
-BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineering) {
+BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineering), diskID_(0) {
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
@@ -38,6 +38,8 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) : renderMode_(RenderMode::Engineeri
 	disk.setMesh(meshLoader.load("assets/meshes/disk.obj"));
 	disk.setMaterial(brushedSteel);
 	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
+	this->diskID_ = disk.getID();
+	this->diskAnimation_ = std::make_unique<BrakeDiskAnimation>(hub);
 
 	// create bolts
 	graphics::SceneObject& boltGroup = this->createNode("BoltGroup", &hub);
@@ -129,6 +131,7 @@ const std::shared_ptr<graphics::OrbitCameraController>& BrakeAssemblyScene::getC
 }
 
 void BrakeAssemblyScene::update(double elapsedSeconds) {
+	this->diskAnimation_->update(elapsedSeconds);
 	for(std::pair<const std::uint32_t, BoltAnimation>& animation : this->boltAnimations_) {
 		animation.second.update(elapsedSeconds);
 	}
@@ -139,4 +142,18 @@ void BrakeAssemblyScene::handleObjectClick(std::uint32_t id) {
 	if(animation != this->boltAnimations_.end()) {
 		animation->second.toggle();
 	}
+}
+
+bool BrakeAssemblyScene::handleObjectScroll(std::uint32_t id, double scrollOffset) {
+	if(id != this->diskID_) {
+		return false;
+	}
+	// N m s per scroll unit: larger offsets deliver proportionally larger angular impulses.
+	const double impulsePerScrollUnit = 0.05;
+	this->diskAnimation_->applyAngularImpulse(scrollOffset * impulsePerScrollUnit);
+	return true;
+}
+
+const physics::BrakeDiskDynamics& BrakeAssemblyScene::getDiskDynamics(void) const {
+	return this->diskAnimation_->getDynamics();
 }

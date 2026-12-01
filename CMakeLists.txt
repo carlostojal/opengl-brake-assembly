@@ -14,7 +14,10 @@ set(SOURCES
 	src/brake_assembly/BrakeAssemblyScene.cpp
 	src/brake_assembly/BrakeAssemblyApplication.cpp
 	src/brake_assembly/BoltAnimation.cpp
+	src/brake_assembly/BrakeDiskAnimation.cpp
 	src/physics/BoltKinematics.cpp
+	src/physics/RigidRotorDynamics.cpp
+	src/physics/BrakeDiskDynamics.cpp
 	src/interaction/Application.cpp
 	src/graphics/SceneObject.cpp
 	src/graphics/Scene.cpp

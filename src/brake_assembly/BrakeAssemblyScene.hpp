@@ -9,6 +9,7 @@
 #include "graphics/Scene.hpp"
 #include "graphics/OrbitCameraController.hpp"
 #include "BoltAnimation.hpp"
+#include "BrakeDiskAnimation.hpp"
 
 #include <unordered_map>
 
@@ -61,7 +62,7 @@ namespace brake_assembly {
 		const std::shared_ptr<graphics::OrbitCameraController>& getCameraController(void) const;
 
 		/**
-		 * @brief Update the independent bolt animations before rendering the scene.
+		 * @brief Update rotor dynamics and independent bolt animations before rendering the scene.
 		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
 		 * @throws std::invalid_argument If elapsed time is negative or non-finite.
 		 */
@@ -73,9 +74,26 @@ namespace brake_assembly {
 		 */
 		void handleObjectClick(std::uint32_t id);
 
+		/**
+		 * @brief Apply angular impulse proportional to scroll when the visible object is the disk.
+		 * @param id Picked scene object identifier.
+		 * @param scrollOffset Signed vertical scroll displacement; its magnitude is preserved.
+		 * @return True if the disk consumed the scroll, or false to allow camera zoom elsewhere.
+		 * @throws std::invalid_argument If the consumed scroll produces a non-finite impulse.
+		 */
+		bool handleObjectScroll(std::uint32_t id, double scrollOffset);
+
+		/**
+		 * @brief Get disk mass properties, angular velocity and accumulated angle.
+		 * @return Const reference to the graphics-independent disk dynamics.
+		 */
+		const physics::BrakeDiskDynamics& getDiskDynamics(void) const;
+
 	private:
 		/// Active combination of shading and camera projection.
 		RenderMode renderMode_;
+		/// ID of the visible disk surface accepting scroll impulses.
+		std::uint32_t diskID_;
 		/// Cached Gooch program used by engineering mode.
 		std::shared_ptr<graphics::Shader> goochShader_;
 		/// Cached Blinn-Phong program used by realistic mode.
@@ -84,6 +102,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::OrbitCameraController> cameraController_;
 		/// Per-object animations, destroyed before the base scene releases their objects.
 		std::unordered_map<std::uint32_t, BoltAnimation> boltAnimations_;
+		/// Applies disk rotation to the hub while leaving the caliper fixed.
+		std::unique_ptr<BrakeDiskAnimation> diskAnimation_;
 	};
 }
 

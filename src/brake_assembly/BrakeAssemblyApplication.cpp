@@ -87,6 +87,13 @@ void BrakeAssemblyApplication::mouseButtonCallback(int button, int action, int m
 void BrakeAssemblyApplication::scrollCallback(double xoffset, double yoffset) {
 	this->interaction::Application::scrollCallback(xoffset, yoffset);
 	if(this->brakeScene_ && yoffset != 0.0) {
+		double xpos = 0.0;
+		double ypos = 0.0;
+		glfwGetCursorPos(this->getWindow(), &xpos, &ypos);
+		graphics::SceneObject* object = this->pickObject(xpos, ypos);
+		if(object && this->brakeScene_->handleObjectScroll(object->getID(), yoffset)) {
+			return;
+		}
 		this->brakeScene_->getCameraController()->zoom(static_cast<float>(yoffset) * 0.1f);
 	}
 }
