@@ -60,9 +60,9 @@ BrakeAssemblyScene::BrakeAssemblyScene(void) {
 	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 
-	// share the Blinn-Phong shader across all existing scene objects
+	// share the Gooch shader across all existing scene objects
 	const std::shared_ptr<graphics::Shader> shader = std::make_shared<graphics::Shader>(
-		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
+		"assets/shaders/gooch-vs.glsl", "assets/shaders/gooch-fs.glsl");
 	shader->bindUniformBlock("Camera", 0);
 	this->setShaderForAll(shader);
 

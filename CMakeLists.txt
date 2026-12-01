@@ -42,7 +42,11 @@ target_link_libraries(brake_assembly PRIVATE
 	assimp::assimp
 )
 
-foreach(shader IN ITEMS mesh-vs.glsl mesh-fs.glsl blinn-phong-vs.glsl blinn-phong-fs.glsl)
+foreach(shader IN ITEMS
+	mesh-vs.glsl mesh-fs.glsl
+	blinn-phong-vs.glsl blinn-phong-fs.glsl
+	gooch-vs.glsl gooch-fs.glsl
+)
 	configure_file("assets/shaders/${shader}" "assets/shaders/${shader}" COPYONLY)
 endforeach()
 
