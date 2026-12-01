@@ -70,7 +70,7 @@ namespace brake_assembly {
 		void update(double elapsedSeconds);
 
 		/**
-		 * @brief Engage maximum braking on a caliper press, or toggle an animated bolt.
+		 * @brief Apply test pressure on a caliper press, or toggle an animated bolt.
 		 * @param id Pressed scene object identifier. Other components are ignored.
 		 */
 		void handleObjectClick(std::uint32_t id);

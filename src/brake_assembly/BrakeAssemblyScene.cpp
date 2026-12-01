@@ -133,7 +133,8 @@ void BrakeAssemblyScene::update(double elapsedSeconds) {
 
 void BrakeAssemblyScene::handleObjectClick(std::uint32_t id) {
 	if(id == this->caliperID_) {
-		this->caliperDynamics_.setEngaged(true);
+		const double brakePressure = 3000.0; // Pa, reduced for testing the disk alone.
+		this->caliperDynamics_.engage(brakePressure);
 		return;
 	}
 	const std::unordered_map<std::uint32_t, BoltAnimation>::iterator animation = this->boltAnimations_.find(id);
@@ -157,7 +158,7 @@ const physics::BrakeDiskDynamics& BrakeAssemblyScene::getDiskDynamics(void) cons
 }
 
 void BrakeAssemblyScene::releaseBrake(void) {
-	this->caliperDynamics_.setEngaged(false);
+	this->caliperDynamics_.release();
 }
 
 const physics::BrakeCaliperDynamics& BrakeAssemblyScene::getCaliperDynamics(void) const {

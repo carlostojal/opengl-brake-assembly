@@ -19,12 +19,11 @@ namespace brake_assembly::physics {
 		 * @brief Construct a released brake with equally sized, opposed pistons.
 		 * @param frictionCoefficient Nonnegative friction coefficient.
 		 * @param contactRadius Effective contact radius in meters.
-		 * @param maximumPressure Full-application hydraulic pressure in pascals.
 		 * @param pistonDiameter Piston diameter in meters.
 		 * @param pistonCount Total piston count, positive and even.
 		 * @throws std::invalid_argument If the parameters do not define a finite brake model.
 		 */
-		BrakeCaliperDynamics(double frictionCoefficient, double contactRadius, double maximumPressure,
+		BrakeCaliperDynamics(double frictionCoefficient, double contactRadius,
 			double pistonDiameter, unsigned int pistonCount);
 
 		/**
@@ -33,13 +32,25 @@ namespace brake_assembly::physics {
 		virtual ~BrakeCaliperDynamics();
 
 		/**
-		 * @brief Apply maximum normal force to both pads, or release them completely.
-		 * @param engaged True to brake, false to release.
+		 * @brief Apply the specified hydraulic pressure to the pistons.
+		 * @param pressure Finite, nonnegative hydraulic pressure in pascals.
+		 * @throws std::invalid_argument If pressure is negative, non-finite or produces non-finite force or torque.
 		 */
-		void setEngaged(bool engaged);
+		void engage(double pressure);
 
 		/**
-		 * @brief Check whether the caliper is applying its maximum force.
+		 * @brief Release the brake by setting hydraulic pressure to zero.
+		 */
+		void release(void);
+
+		/**
+		 * @brief Get the applied hydraulic pressure.
+		 * @return Pressure in pascals.
+		 */
+		double getPressure(void) const;
+
+		/**
+		 * @brief Check whether hydraulic pressure is applied.
 		 * @return True while the brake is engaged.
 		 */
 		bool isEngaged(void) const;
@@ -70,18 +81,6 @@ namespace brake_assembly::physics {
 		double getContactRadius(void) const;
 
 		/**
-		 * @brief Calculate force per pad as pressure times the piston area on one side of the caliper.
-		 * @return Maximum force per pad in newtons.
-		 */
-		double getMaximumNormalForce(void) const;
-
-		/**
-		 * @brief Get the hydraulic pressure selected for full brake application.
-		 * @return Pressure in pascals.
-		 */
-		double getMaximumPressure(void) const;
-
-		/**
 		 * @brief Get the reference diameter shared by all pistons.
 		 * @return Piston diameter in meters.
 		 */
@@ -98,14 +97,19 @@ namespace brake_assembly::physics {
 		double frictionCoefficient_;
 		/// Effective contact radius in meters.
 		double contactRadius_;
-		/// Full-application pressure in pascals.
-		double maximumPressure_;
 		/// Piston diameter in meters.
 		double pistonDiameter_;
 		/// Total pistons, equally divided between the two pads.
 		unsigned int pistonCount_;
-		/// Whether the brake is engaged.
-		bool engaged_;
+		/// Applied hydraulic pressure in pascals.
+		double pressure_;
+
+		/**
+		 * @brief Calculate force per pad from the supplied pressure and piston area.
+		 * @param pressure Hydraulic pressure in pascals.
+		 * @return Normal force per pad in newtons.
+		 */
+		double calculateNormalForce(double pressure) const;
 	};
 }
 

@@ -62,7 +62,7 @@ namespace brake_assembly {
 		void cursorCallback(double xpos, double ypos) override;
 
 		/**
-		 * @brief Pick and log left presses, toggle bolts or hold maximum braking when pressing the caliper.
+		 * @brief Pick and log left presses, toggle bolts or hold braking pressure when pressing the caliper.
 		 * Left release stops braking anywhere; the right button controls orbital dragging.
 		 * @param button GLFW mouse button code.
 		 * @param action GLFW press or release action.
