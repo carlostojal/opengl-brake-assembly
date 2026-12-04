@@ -31,15 +31,19 @@ layout(std140) uniform Camera {
 };
 
 // Tunable independently, without textures or changes to the mesh.
-uniform float GrooveFrequency = 1700.0; // cycles/metre, about 0.59 mm apart
-uniform float GrooveDepth = 0.000003; // 3 micrometres
+// Turned grey cast iron reference: Dizdar et al. (2020), Table 1, GCI sample.
+// https://doi.org/10.3390/atmos11060621 (RSm = 210 um, Ra = 1.76 um).
+// Approximate nominal spacing and roughness, not a reconstruction of the measured surface.
+// For sharpness = 1 without noise or filtering, peak-to-valley depth D gives Ra = D / PI.
+uniform float GrooveFrequency = 4800.0; // cycles/metre, about 0.208 mm apart
+uniform float GrooveDepth = 0.0000055; // 5.5 micrometres peak-to-valley; nominal Ra about 1.75 um
 uniform float SpacingVariation = 0.65; // phase displacement in cycles
 uniform float SpacingNoiseScale = 430.0;
 uniform float DepthVariation = 0.55; // fractional depth variation, [0, 1]
 uniform float DepthNoiseScale = 620.0;
 uniform float AngularVariation = 0.18; // fractional variation over each face, [0, 1]
 uniform float WearNoiseScale = 95.0;
-uniform float GrooveSharpness = 2.0; // >= 1; larger values narrow the grooves
+uniform float GrooveSharpness = 1.0; // 1 gives a rounded sinusoid; larger values narrow the grooves
 uniform float ContactInnerRadius = 0.085;
 uniform float ContactOuterRadius = 0.148;
 uniform float ContactEdgeWidth = 0.002;
