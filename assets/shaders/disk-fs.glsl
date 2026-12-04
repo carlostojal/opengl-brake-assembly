@@ -37,11 +37,12 @@ layout(std140) uniform Camera {
 // For sharpness = 1 without noise or filtering, peak-to-valley depth D gives Ra = D / PI.
 uniform float GrooveFrequency = 4800.0; // cycles/metre, about 0.208 mm apart
 uniform float GrooveDepth = 0.0000055; // 5.5 micrometres peak-to-valley; nominal Ra about 1.75 um
-uniform float SpacingVariation = 0.65; // phase displacement in cycles
-uniform float SpacingNoiseScale = 430.0;
-uniform float DepthVariation = 0.55; // fractional depth variation, [0, 1]
-uniform float DepthNoiseScale = 620.0;
-uniform float AngularVariation = 0.18; // fractional variation over each face, [0, 1]
+// Noise parameters below are visual tuning, not measured statistics from the paper.
+uniform float SpacingVariation = 0.20; // phase displacement in cycles
+uniform float SpacingNoiseScale = 1600.0; // noise lattice spacing about 0.625 mm
+uniform float DepthVariation = 0.35; // fractional depth variation, [0, 1]
+uniform float DepthNoiseScale = 2400.0; // noise lattice spacing about 0.417 mm
+uniform float AngularVariation = 0.12; // fractional variation over each face, [0, 1]
 uniform float WearNoiseScale = 95.0;
 uniform float GrooveSharpness = 1.0; // 1 gives a rounded sinusoid; larger values narrow the grooves
 uniform float ContactInnerRadius = 0.085;
