@@ -32,7 +32,7 @@ layout(std140) uniform Camera {
 
 // Tunable independently, without textures or changes to the mesh.
 uniform float GrooveFrequency = 1700.0; // cycles/metre, about 0.59 mm apart
-uniform float GrooveDepth = 0.000012; // 12 micrometres
+uniform float GrooveDepth = 0.000003; // 3 micrometres
 uniform float SpacingVariation = 0.65; // phase displacement in cycles
 uniform float SpacingNoiseScale = 430.0;
 uniform float DepthVariation = 0.55; // fractional depth variation, [0, 1]
