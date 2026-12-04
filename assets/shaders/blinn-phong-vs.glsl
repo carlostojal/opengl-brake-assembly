@@ -17,11 +17,15 @@ layout(std140) uniform Camera {
 
 out vec3 exPosition;
 out vec3 exNormal;
+out vec3 exLocalPosition;
+out vec3 exLocalNormal;
 
 void main(void) {
 	mat4 modelView = ViewMatrix * ModelMatrix;
 	vec4 viewPosition = modelView * vec4(inPosition, 1.0);
 	exPosition = viewPosition.xyz;
 	exNormal = transpose(inverse(mat3(modelView))) * inNormal;
+	exLocalPosition = inPosition;
+	exLocalNormal = inNormal;
 	gl_Position = ProjectionMatrix * viewPosition;
 }

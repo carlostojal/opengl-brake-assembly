@@ -36,6 +36,6 @@ cmake --build build
 - **Hold the left button on the caliper:** apply braking pressure. Release anywhere to stop braking.
 - **Esc:** close.
 
-![Two bolts partially unscrewed](docs/screenshots/bolt-animation.png)
+![Close-up of circular disk grooves reflecting the light](docs/screenshots/disk-shader-closeup.png)
 
-Developed in the context of the Computer Graphics for Games 2026/27 course at Instituto Superior Tecnico.
+Developed in the context of the Computer Graphics for Games 2026/27 course at Instituto Superior Técnico.

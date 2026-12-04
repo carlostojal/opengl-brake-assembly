@@ -33,7 +33,7 @@ namespace brake_assembly {
 	public:
 		/**
 		 * @brief Initialize the brake assembly scene.
-		 * Load both shaders and start in engineering mode with Gooch and orthographic projection.
+		 * Load shading programs and start in engineering mode with Gooch and orthographic projection.
 		 * Disk and Bolt are children of Hub. Caliper is a child of the scene root.
 		 * A current OpenGL context and initialized GLEW are required.
 		 * @throws std::runtime_error If loading meshes, compiling shaders or creating buffers fails.
@@ -41,7 +41,8 @@ namespace brake_assembly {
 		BrakeAssemblyScene(void);
 
 		/**
-		 * @brief Apply the mode shader to all existing objects and select its camera projection.
+		 * @brief Apply mode shaders and select the camera projection.
+		 * Realistic mode assigns procedural machining marks to the disk only.
 		 * Framing at the orbital target, orientation, materials and lighting are preserved.
 		 * Camera distance may change to match the perspective field of view. Shader programs are reused.
 		 * @param mode Engineering for Gooch and orthographic, or Realistic for Blinn-Phong and perspective.
@@ -114,6 +115,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::Shader> goochShader_;
 		/// Cached Blinn-Phong program used by realistic mode.
 		std::shared_ptr<graphics::Shader> blinnPhongShader_;
+		/// Blinn-Phong with procedural machining grooves, used only by the realistic disk.
+		std::shared_ptr<graphics::Shader> diskShader_;
 		/// Generic orbital controller around the assembly center, without pan support.
 		std::shared_ptr<graphics::OrbitCameraController> cameraController_;
 		/// Per-object animations, destroyed before the base scene releases their objects.

@@ -68,13 +68,16 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	caliper.setRotationEuler(glm::vec3(0.0f, 0.0f, 180.0f));
 	this->caliperID_ = caliper.getID();
 
-	// Compile both programs once so mode changes only select existing resources.
+	// Compile programs once so mode changes only select existing resources.
 	this->goochShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/gooch-vs.glsl", "assets/shaders/gooch-fs.glsl");
 	this->goochShader_->bindUniformBlock("Camera", 0);
 	this->blinnPhongShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
 	this->blinnPhongShader_->bindUniformBlock("Camera", 0);
+	this->diskShader_ = std::make_shared<graphics::Shader>(
+		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/disk-fs.glsl");
+	this->diskShader_->bindUniformBlock("Camera", 0);
 
 	// White directional light shining from above and in front of the assembly.
 	const std::shared_ptr<graphics::Light> light = std::make_shared<graphics::Light>(
@@ -109,6 +112,7 @@ void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
 	} else {
 		this->cameraController_->setProjectionType(graphics::ProjectionType::Perspective);
 		this->setShaderForAll(this->blinnPhongShader_);
+		this->findNodeByID(this->diskID_)->setShader(this->diskShader_);
 	}
 	this->renderMode_ = mode;
 	logging::Logger::info(mode == RenderMode::Engineering ?
