@@ -53,7 +53,7 @@ target_link_libraries(brake_assembly PRIVATE
 )
 
 foreach(shader IN ITEMS
-	mesh-vs.glsl mesh-fs.glsl
+	base-vs.glsl base-fs.glsl
 	blinn-phong-vs.glsl blinn-phong-fs.glsl
 	disk-fs.glsl
 	gooch-vs.glsl gooch-fs.glsl

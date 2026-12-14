@@ -42,7 +42,7 @@ namespace brake_assembly {
 
 		/**
 		 * @brief Apply mode shaders and select the camera projection.
-		 * Realistic mode assigns procedural machining marks to the disk only.
+		 * With lighting enabled, Realistic mode assigns procedural machining marks to the disk only.
 		 * Framing at the orbital target, orientation, materials and lighting are preserved.
 		 * Camera distance may change to match the perspective field of view. Shader programs are reused.
 		 * @param mode Engineering for Gooch and orthographic, or Realistic for Blinn-Phong and perspective.
@@ -56,6 +56,12 @@ namespace brake_assembly {
 		 * @return Active rendering mode.
 		 */
 		RenderMode getRenderMode(void) const;
+
+		/// Switch between the active lighting model and base material colors.
+		void toggleLighting(void);
+
+		/// Switch between the default and grazing directional light angles.
+		void toggleLightDirection(void);
 
 		/**
 		 * @brief Get the generic controller used for orbit, zoom and projection switching.
@@ -103,14 +109,23 @@ namespace brake_assembly {
 		const physics::BrakeDiskDynamics& getDiskDynamics(void) const;
 
 	private:
+		inline static const glm::vec3 defaultLightDirection_{-0.3f, -0.6f, -1.0f};
+		inline static const glm::vec3 grazingLightDirection_{-1.0f, -0.2f, -0.25f};
+
+		void applySurfaceShaders(void);
+
 		/// Active combination of shading and camera projection.
 		RenderMode renderMode_;
+		bool lightingEnabled_ = true;
+		bool grazingLight_ = false;
 		/// ID of the visible disk surface accepting scroll impulses.
 		std::uint32_t diskID_;
 		/// ID of the caliper accepting a held left-button press.
 		std::uint32_t caliperID_;
 		/// Maximum-force brake contributing resisting torque to the disk animation.
 		CP5119BrakeCaliperDynamics caliperDynamics_;
+		/// Cached program for unlit base material colors.
+		std::shared_ptr<graphics::Shader> baseShader_;
 		/// Cached Gooch program used by engineering mode.
 		std::shared_ptr<graphics::Shader> goochShader_;
 		/// Cached Blinn-Phong program used by realistic mode.

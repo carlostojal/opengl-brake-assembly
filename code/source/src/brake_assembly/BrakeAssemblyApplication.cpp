@@ -46,6 +46,10 @@ void BrakeAssemblyApplication::keyCallback(int key, int scancode, int action, in
 		this->brakeScene_->setRenderMode(RenderMode::Engineering);
 	} else if(key == GLFW_KEY_2) {
 		this->brakeScene_->setRenderMode(RenderMode::Realistic);
+	} else if(key == GLFW_KEY_L) {
+		this->brakeScene_->toggleLighting();
+	} else if(key == GLFW_KEY_K) {
+		this->brakeScene_->toggleLightDirection();
 	}
 }
 

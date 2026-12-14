@@ -1,7 +1,7 @@
 #version 410 core
 
 ///
-/// mesh-vs.glsl
+/// base-vs.glsl
 /// Carlos Tojal (c) 2026
 ///
 

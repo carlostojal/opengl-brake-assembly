@@ -69,6 +69,9 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	this->caliperID_ = caliper.getID();
 
 	// Compile programs once so mode changes only select existing resources.
+	this->baseShader_ = std::make_shared<graphics::Shader>(
+		"assets/shaders/base-vs.glsl", "assets/shaders/base-fs.glsl");
+	this->baseShader_->bindUniformBlock("Camera", 0);
 	this->goochShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/gooch-vs.glsl", "assets/shaders/gooch-fs.glsl");
 	this->goochShader_->bindUniformBlock("Camera", 0);
@@ -81,7 +84,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 
 	// White directional light shining from above and in front of the assembly.
 	const std::shared_ptr<graphics::Light> light = std::make_shared<graphics::Light>(
-		glm::vec3(-0.3f, -0.6f, -1.0f), glm::vec3(1.0f), 0.9f);
+		defaultLightDirection_, glm::vec3(1.0f), 0.9f);
 	this->setLight(light);
 	this->setAmbientLightColor(glm::vec3(1.0f));
 
@@ -106,18 +109,42 @@ void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
 		this->cameraController_->getCamera() != this->getCamera()) {
 		throw std::logic_error("The scene camera must match its orbital controller.");
 	}
-	if(mode == RenderMode::Engineering) {
-		this->cameraController_->setProjectionType(graphics::ProjectionType::Orthographic);
-		this->setShaderForAll(this->goochShader_);
-	} else {
-		this->cameraController_->setProjectionType(graphics::ProjectionType::Perspective);
-		this->setShaderForAll(this->blinnPhongShader_);
-		this->findNodeByID(this->diskID_)->setShader(this->diskShader_);
-	}
+	this->cameraController_->setProjectionType(mode == RenderMode::Engineering ?
+		graphics::ProjectionType::Orthographic : graphics::ProjectionType::Perspective);
 	this->renderMode_ = mode;
+	this->applySurfaceShaders();
 	logging::Logger::info(mode == RenderMode::Engineering ?
-		"Engineering mode: Gooch shading and orthographic projection." :
-		"Realistic mode: Blinn-Phong shading and perspective projection.");
+		"Engineering mode: orthographic projection." :
+		"Realistic mode: perspective projection.");
+}
+
+void BrakeAssemblyScene::toggleLighting(void) {
+	this->lightingEnabled_ = !this->lightingEnabled_;
+	this->applySurfaceShaders();
+	logging::Logger::info(this->lightingEnabled_ ? "Lighting enabled." : "Lighting disabled.");
+}
+
+void BrakeAssemblyScene::toggleLightDirection(void) {
+	const std::shared_ptr<graphics::Light>& light = this->getLight();
+	if(!light) {
+		return;
+	}
+	this->grazingLight_ = !this->grazingLight_;
+	light->setDirection(this->grazingLight_ ? grazingLightDirection_ : defaultLightDirection_);
+	logging::Logger::info(this->grazingLight_ ? "Grazing light direction." : "Default light direction.");
+}
+
+void BrakeAssemblyScene::applySurfaceShaders(void) {
+	if(!this->lightingEnabled_) {
+		this->setShaderForAll(this->baseShader_);
+		return;
+	}
+	if(this->renderMode_ == RenderMode::Engineering) {
+		this->setShaderForAll(this->goochShader_);
+		return;
+	}
+	this->setShaderForAll(this->blinnPhongShader_);
+	this->findNodeByID(this->diskID_)->setShader(this->diskShader_);
 }
 
 RenderMode BrakeAssemblyScene::getRenderMode(void) const {
