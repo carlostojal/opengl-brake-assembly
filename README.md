@@ -1,41 +1,14 @@
 # OpenGL Brake Assembly
 
-## Dependencies and build
+A5 submission branch. The project is arranged in the required submission layout.
 
-- CMake 3.20+
-- C++17 compiler
-- OpenGL 4.1
-- GLEW
-- GLFW 3
-- GLM
-- Assimp
-- spdlog (bundled in `thirdparty`, header-only)
+- `code/source/`: C++ sources, assets, CMake and build.md.
+- `code/release/`: install.md; the CI-generated executable and assets are delivered in the A5B ZIP.
+- `media/`: user manual and AI declaration; references draft and final demo still need completion.
+- `submission/package.py`: generates individual Fénix archives without development-only material.
 
-```sh
-cmake -S . -B build
-cmake --build build
-```
+Build from repository root with `cmake -S code/source -B build -DBRAKE_ASSEMBLY_USE_SPDLOG=OFF` and `cmake --build build --config Release`. See [build guide](code/source/build.md) for dependencies.
 
-## Demo
+Install Python ReportLab and run `python submission/package.py --output dist --release-dir build/Release` for Windows archives. Use `--final-media` only after all A5D files are ready. See the [submission notes](submission/README.md).
 
-![Bolt animation, disk rotation, braking and camera orbit](docs/screenshots/demo.gif)
-
-## Modes
-
-| Engineering (`1`, default) | Realistic (`2`) |
-| --- | --- |
-| Gooch shading, orthographic camera | Blinn–Phong shading, perspective camera |
-| ![Engineering mode](docs/screenshots/engineering.png) | ![Realistic mode](docs/screenshots/realistic.png) |
-
-## Controls
-
-- **Right-button drag:** orbit the camera.
-- **Scroll over the disk:** apply angular impulse. Opposite scroll slows or reverses rotation.
-- **Scroll elsewhere:** zoom.
-- **Click a bolt:** toggle screwing in or out, with rotation and travel linked by thread pitch.
-- **Hold the left button on the caliper:** apply braking pressure. Release anywhere to stop braking.
-- **Esc:** close.
-
-![Close-up of circular disk grooves reflecting the light](docs/screenshots/disk-shader-closeup.png)
-
-Developed in the context of the Computer Graphics for Games 2026/27 course at Instituto Superior Técnico.
+![Demo](docs/screenshots/demo.gif)

@@ -1,6 +1,6 @@
 # Build guide — OpenGL Brake Assembly
 
-Requires CMake 3.20+, a C++17 compiler, a driver supporting OpenGL 4.1 core, GLEW, GLFW 3, GLM and Assimp. The default submission build uses the standard logger (no spdlog submodule or Git access required).
+Requires CMake 3.20+, a C++17 compiler, a driver supporting OpenGL 4.1 core, GLEW, GLFW 3, GLM and Assimp. The default submission build uses the standard logger (no spdlog submodule or Git access required). To use spdlog optionally, install its CMake package and enable BRAKE_ASSEMBLY_USE_SPDLOG.
 
 ## Windows (64-bit)
 
@@ -12,7 +12,7 @@ cmake -S . -B build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/build
 cmake --build build --config Release
 ```
 
-Copy build/Release/brake_assembly.exe and build/Release/assets to an empty code/release directory. Include install.md from the release package (or recreate it with the requirements and launch instructions below).
+Copy build/Release/brake_assembly.exe and build/Release/assets to an empty code/release directory. Include code/release/install.md from the repository.
 
 ## macOS (optional developer build)
 

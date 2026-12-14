@@ -1,12 +1,5 @@
-# A5 submission preparation
+# A5 submission
 
-This branch leaves the graphics implementation untouched. The scripts assemble the required archive layout; the repository itself retains its development layout.
+The branch now follows the A5 layout directly. CI builds the Windows executable and assembles the A5A and A5B ZIPs. The release executable is an Actions artifact, not tracked in Git. The source archive includes code/source and media/user.pdf; the release archive includes code/release and install.md. The A5D archive requires media/demo.mp4, media/references.pdf and media/ai_declaration.pdf. Review the declaration, including any official course template, and complete the references before submission. The video report link is submitted separately to Fénix.
 
-- A5A: code/source/ with build.md and media/user.pdf.
-- A5B: code/release/ with executable, assets, install.md.
-- A5C: submit the institutional Drive link separately (istID.mp4, 720p30, H.264, AAC stereo, <=20 min).
-- A5D: media/demo.mp4 (1080p30, H.264, AAC stereo, <=30 s), media/references.pdf and media/ai_declaration.pdf.
-
-Run `python -m pip install reportlab`, then `python submission/package.py --output dist --release-dir <directory containing brake_assembly.exe and assets>` from the repository root. Omit --release-dir to generate only A5A and the reference draft. A5D is generated only when all three final files exist in submission/final-media/ and --final-media is passed. The script does not check video duration/encoding or PDF contents; verify those before uploading. The official AI declaration must be completed by the author. Never submit the reference draft as final.
-
-The Windows workflow, if enabled, produces downloadable A5A and A5B archive artifacts. A GitHub Release is not required by the assignment; upload the appropriate ZIP files to Fenix. Test the Windows executable on a real machine with a suitable graphics driver before submission. No grading or approval is implied.
+To regenerate PDF documents locally use ReportLab and the pdf() helper in package.py with the corresponding Markdown sources. To package run `python submission/package.py --output dist --release-dir build/Release`. The `--final-media` flag additionally packages A5D and fails if a required file is absent. Test the Windows application on actual supported hardware.

@@ -7,7 +7,7 @@ find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 
-option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" ON)
+option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" OFF)
 
 set(SOURCES
 	src/main.cpp
@@ -37,7 +37,7 @@ add_executable(brake_assembly ${SOURCES})
 target_compile_features(brake_assembly PRIVATE cxx_std_17)
 target_include_directories(brake_assembly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(BRAKE_ASSEMBLY_USE_SPDLOG)
-	add_subdirectory(thirdparty/spdlog EXCLUDE_FROM_ALL)
+	find_package(spdlog CONFIG REQUIRED)
 	target_sources(brake_assembly PRIVATE src/logging/LoggerSpdlog.cpp)
 	target_link_libraries(brake_assembly PRIVATE spdlog::spdlog_header_only)
 else()

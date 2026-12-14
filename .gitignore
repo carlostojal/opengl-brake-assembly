@@ -1,2 +1,8 @@
-build
+build/
+build-*/
+dist/
+__pycache__/
 .DS_Store
+code/release/*.exe
+code/release/*.dll
+code/release/assets/
