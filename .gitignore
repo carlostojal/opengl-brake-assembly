@@ -6,3 +6,10 @@ __pycache__/
 code/release/*.exe
 code/release/*.dll
 code/release/assets/
+
+media/*.aux
+media/*.log
+media/*.out
+media/*.synctex.gz
+media/*.fls
+media/*.fdb_latexmk

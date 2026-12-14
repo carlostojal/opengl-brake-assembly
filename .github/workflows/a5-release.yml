@@ -13,8 +13,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install packaging dependency
-        run: python -m pip install reportlab
       - name: Install C++ dependencies
         shell: pwsh
         run: |

@@ -1,0 +1,34 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{times}
+\usepackage{url}
+\urlstyle{same}
+\pdfmapline{=ptmr8r Times-Roman " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\pdfmapline{=ptmb8r Times-Bold " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries References and tools --- DRAFT}
+\end{center}
+This list is based on the committed source. Author must verify and complete it before submission; do not submit this draft as references.pdf.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Dizdar et al. (2020), \url{https://doi.org/10.3390/atmos11060621} --- Table 1, GCI sample, nominal groove spacing and roughness calibration in disk-fs.glsl.
+\item Carlos Martinho, Computer Graphics for Games (IST, 2026--27), lecture handouts on lighting, mapping, viewing and geometry management --- course theory relevant to the implementation; confirm actual handouts consulted.
+\item OpenGL and GLSL, \url{https://www.khronos.org/opengl/} --- rendering API and shader language.
+\item GLFW, \url{https://www.glfw.org/} --- window and input callbacks.
+\item GLEW, \url{https://glew.sourceforge.net/} --- OpenGL function loading.
+\item GLM, \url{https://github.com/g-truc/glm} --- transformations, vectors and quaternions.
+\item Assimp, \url{https://github.com/assimp/assimp} --- importing OBJ mesh files.
+\item spdlog, \url{https://github.com/gabime/spdlog} --- optional logging backend in development.
+\item CMake, \url{https://cmake.org/} --- build configuration.
+\item Git and GitHub, \url{https://git-scm.com/} and \url{https://github.com/} --- version control and repository hosting.
+\item vcpkg, \url{https://github.com/microsoft/vcpkg} --- dependencies for the Windows release.
+\item GitHub Actions, \url{https://github.com/features/actions} --- automated build and packaging.
+\item Python, \url{https://www.python.org/} --- submission packaging. ReportLab, \url{https://www.reportlab.com/} --- initial PDF generation. LaTeX --- final document preparation.
+\item ChatGPT / OpenAI --- assistance auditing assignment requirements, drafting documentation and release packaging; author must complete the account of actual AI use.
+\end{itemize}
+\section*{Author review required}
+Add all sources used during implementation (including any mesh provenance, physics references, visual references and third-party snippets), precise bibliographic details, actual development tools, and all sources/tools used for video production. Verify each item's description and remove tools not actually used. Complete the official AI declaration separately, truthfully.
+\end{document}

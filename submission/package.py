@@ -4,36 +4,10 @@ import shutil
 import tempfile
 import zipfile
 from pathlib import Path
-from xml.sax.saxutils import escape
-
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "media"
 SOURCE = ROOT / "code/source"
-
-def pdf(src, dest):
-    styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="ManualBody", parent=styles["BodyText"],
-        fontSize=11, leading=15, spaceAfter=8, textColor=colors.HexColor("#253347")))
-    story = []
-    for line in src.read_text(encoding="utf-8").splitlines():
-        if line.startswith("# "):
-            story.append(Paragraph(escape(line[2:]), styles["Title"]))
-        elif line.startswith("## "):
-            story.append(Paragraph(escape(line[3:]), styles["Heading2"]))
-        elif line.startswith("- "):
-            story.append(Paragraph(escape(line[2:]), styles["ManualBody"], bulletText="•"))
-        elif line.strip():
-            story.append(Paragraph(escape(line), styles["ManualBody"]))
-        else:
-            story.append(Spacer(1, 4))
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    SimpleDocTemplate(str(dest), pagesize=A4, leftMargin=48, rightMargin=48,
-        topMargin=46, bottomMargin=46).build(story)
 
 def archive(folder, target):
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
@@ -58,7 +32,7 @@ def main():
         (a / "media").mkdir()
         shutil.copy2(DOCS / "user.pdf", a / "media/user.pdf")
         archive(a, output / "A5A-project-code.zip")
-        pdf(DOCS / "references-draft.md", output / "references-draft.pdf")
+        shutil.copy2(DOCS / "references-draft.pdf", output / "references-draft.pdf")
 
         if args.release_dir:
             b = stage / "b"

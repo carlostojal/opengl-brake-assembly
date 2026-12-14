@@ -1,0 +1,28 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{times}
+\pdfmapline{=ptmr8r Times-Roman " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\pdfmapline{=ptmb8r Times-Bold " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+\begin{document}
+\begin{center}
+{\Large\bfseries OpenGL Brake Assembly}\\[0.4em]
+{\large User manual}
+\end{center}
+Start the application from the release directory. Keep assets next to the executable.
+
+\begin{itemize}
+\item \textbf{1:} Engineering mode (Gooch shading, orthographic projection; default).
+\item \textbf{2:} Realistic mode (Blinn--Phong shading, perspective projection and procedural disk grooves).
+\item \textbf{Right mouse button + drag:} Orbit the assembly.
+\item \textbf{Mouse wheel outside disk:} Zoom in or out.
+\item \textbf{Mouse wheel over disk:} Apply angular impulse; opposite scroll slows or reverses rotation.
+\item \textbf{Left click on a bolt:} Toggle screwing in or out.
+\item \textbf{Hold left mouse button on caliper:} Apply braking pressure; release anywhere to stop braking.
+\item \textbf{Esc:} Close application.
+\end{itemize}
+
+Inspect the surface from different angles in realistic mode. Rotate the disk, apply braking and operate individual bolts to demonstrate the interactive assembly.
+\end{document}
