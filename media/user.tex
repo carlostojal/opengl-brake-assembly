@@ -1,12 +1,18 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{times}
-\pdfmapline{=ptmr8r Times-Roman " TeXBase1Encoding ReEncodeFont " <8r.enc}
-\pdfmapline{=ptmb8r Times-Bold " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\setlength{\textwidth}{160mm}
+\setlength{\textheight}{247mm}
+\setlength{\oddsidemargin}{-0.4mm}
+\setlength{\topmargin}{-0.4mm}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.7em}
 \begin{document}
+\special{papersize=210mm,297mm}
+\fontsize{11}{14}\selectfont
 \begin{center}
 {\Large\bfseries OpenGL Brake Assembly}\\[0.4em]
 {\large User manual}
@@ -14,8 +20,10 @@
 Start the application from the release directory. Keep assets next to the executable.
 
 \begin{itemize}
-\item \textbf{1:} Engineering mode (Gooch shading, orthographic projection; default).
-\item \textbf{2:} Realistic mode (Blinn--Phong shading, perspective projection and procedural disk grooves).
+\item \textbf{1:} Select Engineering mode (default). Uses orthographic projection and Gooch shading when lit.
+\item \textbf{2:} Select Realistic mode. Uses perspective projection and uses Blinn--Phong shading, procedural disk grooves and a caliper normal map when lit.
+\item \textbf{L:} Toggle between the selected mode's lighting and flat material colors. Lighting starts enabled.
+\item \textbf{K:} Switch between the default and grazing light directions. The change is visible with lighting enabled.
 \item \textbf{Right mouse button + drag:} Orbit the assembly.
 \item \textbf{Mouse wheel outside disk:} Zoom in or out.
 \item \textbf{Mouse wheel over disk:} Apply angular impulse; opposite scroll slows or reverses rotation.
@@ -24,5 +32,5 @@ Start the application from the release directory. Keep assets next to the execut
 \item \textbf{Esc:} Close application.
 \end{itemize}
 
-Inspect the surface from different angles in realistic mode. Rotate the disk, apply braking and operate individual bolts to demonstrate the interactive assembly.
+To inspect the machining grooves, select Realistic mode and switch to grazing light. Scroll over the disk to spin it, then hold the left mouse button on the caliper to slow it down.
 \end{document}

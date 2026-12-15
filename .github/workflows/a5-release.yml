@@ -12,9 +12,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Install C++ dependencies
         shell: pwsh
         run: |
@@ -27,21 +24,33 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Package
-        run: python submission/package.py --output dist --release-dir code/release
-      - name: Bundle stb in source archive
         shell: pwsh
         run: |
+          $staging = Join-Path $env:RUNNER_TEMP a5b
+          $release = Join-Path $staging code/release
+          New-Item -ItemType Directory -Force -Path dist, $release | Out-Null
+
+          git archive --format=zip --output=dist/A5A-project-code.zip HEAD code/source media/user.pdf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # git archive does not include submodule contents; include the stb files needed to build.
           $sourceStaging = Join-Path $env:RUNNER_TEMP a5a
           Expand-Archive dist/A5A-project-code.zip -DestinationPath $sourceStaging
           $stbSource = Join-Path $sourceStaging code/source/thirdparty/stb
           New-Item -ItemType Directory -Force -Path $stbSource | Out-Null
           Copy-Item thirdparty/stb/stb_image.h, thirdparty/stb/LICENSE -Destination $stbSource
           Compress-Archive -Path "$sourceStaging/code", "$sourceStaging/media" -DestinationPath dist/A5A-project-code.zip -Force
+
+          Copy-Item code/release/brake_assembly.exe, code/release/install.md -Destination $release
+          Copy-Item code/release/assets -Destination $release -Recurse
+          Get-ChildItem code/release -Filter *.dll -File | Copy-Item -Destination $release
+          Copy-Item media/references.pdf -Destination dist
+          tar -a -cf dist/A5B-project-release.zip -C $staging code/release
       - uses: actions/upload-artifact@v4
         with:
           name: A5-submission-windows
           path: |
             dist/A5A-project-code.zip
             dist/A5B-project-release.zip
-            dist/references-draft.pdf
+            dist/references.pdf
           if-no-files-found: error

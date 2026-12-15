@@ -1,0 +1,52 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{url}
+\urlstyle{same}
+\Urlmuskip=0mu plus 2mu
+\setlength{\textwidth}{170mm}
+\setlength{\textheight}{257mm}
+\setlength{\oddsidemargin}{-5.4mm}
+\setlength{\topmargin}{-5.4mm}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\special{papersize=210mm,297mm}
+\begin{center}
+{\Large\bfseries References and tools}
+\end{center}
+\section*{Technical references}
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item Amy Gooch, Bruce Gooch, Peter Shirley and Elaine Cohen. ``A Non-Photorealistic Lighting Model for Automatic Technical Illustration.'' \emph{SIGGRAPH}, 1998, pp.~447--452. The cool-to-warm shading model used in Engineering mode.\newline \url{https://doi.org/10.1145/280814.280950}
+\item James F. Blinn. ``Models of Light Reflection for Computer Synthesized Pictures.'' \emph{SIGGRAPH}, 1977, pp.~192--198. The halfway vector used for specular highlights in Realistic mode.\newline \url{https://doi.org/10.1145/563858.563893}
+\item Senad Dizdar, Yezhe Lyu, Conny Lampa and Ulf Olofsson. ``Grey Cast Iron Brake Discs Laser Cladded with Nickel-Tungsten Carbide---Friction, Wear and Airborne Wear Particle Emission.'' \emph{Atmosphere} 11(6), 621, 2020. The grey cast iron measurements in Table~1 ($R_{\mathrm{sm}}=210\,\mu\mathrm{m}$ and $R_{\mathrm{a}}=1.76\,\mu\mathrm{m}$) informed the nominal groove spacing and roughness in the disk shader.\newline \url{https://doi.org/10.3390/atmos11060621}
+\item AP Racing. \emph{2 Piston -- FIA F4 -- CP5119}. The caliper specifications supplied the piston count and diameter for the hydraulic model.\newline \url{https://apracing.com/race-car/brake-calipers/formula-car-range/2-piston-fia-f4-cp5119}
+\item Ferodo Racing. \emph{DS2500 (H)}. The published average friction coefficient of 0.41 was used in the brake torque model.\newline \url{https://www.ferodoracing.com/products/car-racing/brake-pads/DS2500}
+\end{itemize}
+
+\section*{Course lecture handouts}
+Carlos Martinho, \emph{Computer Graphics for Games}, Instituto Superior T\'ecnico, 2026/27.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \emph{Mathematics for Computer Graphics I} and \emph{Quaternions}. Coordinate frames, vector operations and 3D rotations for the assembly and the orbit camera.
+\item \emph{Modern OpenGL Rendering Pipeline}. Vertex attributes, uniforms, shader stages and framebuffer output during rendering.
+\item \emph{Viewing in Modern OpenGL}. Model, view and projection transforms and the switch between orthographic and perspective views.
+\item \emph{Managing Geometry in Modern OpenGL}. OBJ mesh export and hierarchical transformations in the scene graph.
+\item \emph{Lighting}. Gooch shading in Engineering mode and Blinn--Phong highlights in Realistic mode.
+\item \emph{Mapping II} and \emph{Mapping III}. Normal mapping, procedural texturing, filtering and noise as background for the caliper normal map and the disk's filtered grooves and value noise.
+\item \emph{Advanced Topics II}. Stencil-buffer operations used for object picking during normal scene rendering.
+\end{itemize}
+
+\section*{Development tools and libraries}
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\setlength{\itemsep}{1pt}
+\item \textbf{Rendering.} Khronos OpenGL and GLSL for rendering and shaders, GLFW for windowing and input, GLEW for loading OpenGL functions, and GLM for transformations and quaternion camera controls.
+\item \textbf{Meshes.} Carlos Tojal modelled the disk, hub, caliper and bolts in Blender and exported them as Wavefront OBJ. Assimp loads the OBJ meshes and calculates tangents. The caliper normal map was baked in Blender; stb\_image decodes its PNG image and is included as a Git submodule.
+\item \textbf{Build and release.} CMake configures the C++17 build. Git and GitHub track the source. GitHub Actions builds the Windows release with MSVC and vcpkg dependencies, and PowerShell assembles the submission archives. spdlog provides an optional development logger.
+\item \textbf{Documents.} ReportLab generated early PDFs. LaTeX with Tectonic produces the final PDFs. OpenAI ChatGPT and Codex assisted with development, documentation and the CI/CD workflow for Windows releases, as described in the AI declaration.
+\end{itemize}
+\end{document}

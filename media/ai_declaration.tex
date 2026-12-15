@@ -1,23 +1,31 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{times}
-\pdfmapline{=ptmr8r Times-Roman " TeXBase1Encoding ReEncodeFont " <8r.enc}
-\pdfmapline{=ptmb8r Times-Bold " TeXBase1Encoding ReEncodeFont " <8r.enc}
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf]
+\setlength{\textwidth}{154mm}
+\setlength{\textheight}{241mm}
+\setlength{\oddsidemargin}{2.6mm}
+\setlength{\topmargin}{2.6mm}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.7em}
+\setlength{\parskip}{9pt}
 \begin{document}
-\begin{center}
-{\Large\bfseries Declaration Regarding the Use of Artificial Intelligence}
-\end{center}
-\textbf{Project:} OpenGL Brake Assembly\\
-\textbf{Course:} Computer Graphics for Games, Instituto Superior T\'ecnico, 2026--27\\
-\textbf{Student:} Carlos Tojal
+\special{papersize=210mm,297mm}
+\fontsize{11}{13.6}\selectfont
+{\large\bfseries Instituto Superior T\'ecnico\par}
+Computer Graphics for Games --- 2026/2027\\
+Assignment 5: OpenGL Brake Assembly \quad\textbar\quad Carlos Caba\c{c}o Tojal (116387)\par
+\vspace{10pt}
+\hrule
 
-I used generative artificial intelligence as a development and learning aid in this project. In particular, OpenAI ChatGPT was used to discuss computer graphics concepts, compare implementation approaches, review source code and the scene graph architecture, interpret the assignment requirements, and identify gaps in the implementation. AI assistance also included proposing C++ and GLSL snippets and improvements, drafting build and installation instructions, the user manual, the reference list and this declaration, and generating and committing Python packaging code and a GitHub Actions workflow for the Windows release.
+\vspace{36pt}
+{\LARGE\bfseries Declaration of Artificial Intelligence Use\par}
+\vspace{14pt}
 
-AI assistance was not restricted to spelling or grammar: it included technical suggestions and generated code for the submission tooling. Any additional AI-assisted implementation, debugging, assets, or other tools used during development must be accounted for before submitting this declaration. I am responsible for reviewing the resulting work, verifying the technical correctness of the project and its documentation, understanding the submitted code, and ensuring compliance with the course requirements.
+I used OpenAI's GPT-6.2 Sol through ChatGPT and Codex to compare technical approaches, assist with the development, review and debugging of C++ and GLSL code, and draft the submission documentation.
 
-\vspace{1em}
-Signature and date: to be completed by the student if required.
+AI assistance was also used to develop the GitHub Actions CI/CD workflow, with the aim of supporting automated Windows release builds and packaging using MSVC and vcpkg.
+
+The project architecture was defined by me. I retained responsibility for defining the project requirements, making technical decisions, and validating the submitted work.
 \end{document}

@@ -3,6 +3,7 @@ build-*/
 dist/
 __pycache__/
 .DS_Store
+.vscode/
 code/release/brake_assembly
 code/release/*.dSYM/
 code/release/*.pdb

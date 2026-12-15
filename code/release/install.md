@@ -4,4 +4,4 @@ Windows 64-bit release. Requires a graphics adapter and driver supporting OpenGL
 
 If initialization fails, update the graphics driver and verify that the assets folder is present. No compiler or vcpkg installation should be required for the static Windows build.
 
-Controls: 1 engineering mode; 2 realistic mode; right mouse drag to orbit; scroll outside disk to zoom; scroll over disk to spin; click a bolt to screw/unscrew; hold left mouse button on caliper to brake; Esc to quit.
+Press `1` for Engineering mode or `2` for Realistic mode. Press `L` to toggle lighting and `K` to switch the light direction. Drag with the right mouse button to orbit. Scroll over the disk to spin it or elsewhere to zoom. Left-click a bolt to screw or unscrew it. Hold the left mouse button on the caliper to brake. Press `Esc` to quit.
