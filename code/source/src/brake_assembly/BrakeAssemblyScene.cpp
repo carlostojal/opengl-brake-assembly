@@ -5,6 +5,7 @@
 
 #include "BrakeAssemblyScene.hpp"
 #include "graphics/AssimpMeshLoader.hpp"
+#include "graphics/StbImageTextureLoader.hpp"
 #include "materials/HubMaterial.hpp"
 #include "materials/BrakeDiskMaterial.hpp"
 #include "materials/BoltMaterial.hpp"
@@ -19,13 +20,14 @@ using namespace brake_assembly;
 BrakeAssemblyScene::BrakeAssemblyScene(void)
 	: renderMode_(RenderMode::Engineering) {
 	graphics::AssimpMeshLoader meshLoader;
+	graphics::StbImageTextureLoader textureLoader;
 	this->getRoot().setName("BrakeAssembly");
 
 	// Share each component's specialized material across its scene nodes.
 	const std::shared_ptr<HubMaterial> hubMaterial = std::make_shared<HubMaterial>();
 	const std::shared_ptr<BrakeDiskMaterial> diskMaterial = std::make_shared<BrakeDiskMaterial>();
 	const std::shared_ptr<BoltMaterial> boltMaterial = std::make_shared<BoltMaterial>();
-	const std::shared_ptr<CaliperMaterial> caliperMaterial = std::make_shared<CaliperMaterial>();
+	const std::shared_ptr<CaliperMaterial> caliperMaterial = std::make_shared<CaliperMaterial>(textureLoader);
 
 	// create hub
 	graphics::SceneObject& hub = this->createNode("Hub");

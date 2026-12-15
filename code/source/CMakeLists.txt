@@ -31,6 +31,8 @@ set(SOURCES
 	src/graphics/Material.cpp
 	src/graphics/Light.cpp
 	src/graphics/Texture.cpp
+	src/graphics/ITextureLoader.cpp
+	src/graphics/StbImageTextureLoader.cpp
 	src/graphics/Sampler.cpp
 )
 
