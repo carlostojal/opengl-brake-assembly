@@ -75,6 +75,9 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	this->goochShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/gooch-vs.glsl", "assets/shaders/gooch-fs.glsl");
 	this->goochShader_->bindUniformBlock("Camera", 0);
+	this->goochShader_->bind();
+	this->goochShader_->setFloat("SilhouetteThreshold", 0.35f);
+	graphics::Shader::unbind();
 	this->blinnPhongShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
 	this->blinnPhongShader_->bindUniformBlock("Camera", 0);
