@@ -102,6 +102,14 @@ namespace brake_assembly::graphics {
 		void setUInt(const std::string& name, std::uint32_t value) const;
 
 		/**
+		 * @brief Set a signed integer or sampler uniform, ignoring missing or inactive uniforms.
+		 * @param name Uniform name.
+		 * @param value Integer value; sampler uniforms receive a texture unit index.
+		 * @throws std::logic_error If this shader program is not active.
+		 */
+		void setInt(const std::string& name, int value) const;
+
+		/**
 		 * @brief Upload active material uniforms, ignoring properties unused by this shader.
 		 * Uniform names are material.baseColor, material.specularColor,
 		 * material.shininess and material.ambientStrength.

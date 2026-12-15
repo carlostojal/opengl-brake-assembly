@@ -70,37 +70,10 @@ namespace brake_assembly {
 		const std::shared_ptr<graphics::OrbitCameraController>& getCameraController(void) const;
 
 		/**
-		 * @brief Update rotor dynamics and independent bolt animations before rendering the scene.
-		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
-		 * @throws std::invalid_argument If elapsed time is negative or non-finite.
-		 */
-		void update(double elapsedSeconds);
-
-		/**
-		 * @brief Apply test pressure on a caliper press, or toggle an animated bolt.
-		 * @param id Pressed scene object identifier. Other components are ignored.
-		 */
-		void handleObjectClick(std::uint32_t id);
-
-		/**
-		 * @brief Release the brake regardless of the current cursor position.
-		 */
-		void releaseBrake(void);
-
-		/**
 		 * @brief Inspect the brake state and fixed friction and contact parameters.
 		 * @return Const reference to the graphics-independent caliper dynamics.
 		 */
 		const physics::BrakeCaliperDynamics& getCaliperDynamics(void) const;
-
-		/**
-		 * @brief Apply angular impulse proportional to scroll when the visible object is the disk.
-		 * @param id Picked scene object identifier.
-		 * @param scrollOffset Signed vertical scroll displacement; its magnitude is preserved.
-		 * @return True if the disk consumed the scroll, or false to allow camera zoom elsewhere.
-		 * @throws std::invalid_argument If the consumed scroll produces a non-finite impulse.
-		 */
-		bool handleObjectScroll(std::uint32_t id, double scrollOffset);
 
 		/**
 		 * @brief Get disk mass properties, angular velocity and accumulated angle.
@@ -109,6 +82,9 @@ namespace brake_assembly {
 		const physics::BrakeDiskDynamics& getDiskDynamics(void) const;
 
 	private:
+		/// Hydraulic pressure applied while the caliper is pressed, in pascals.
+		static constexpr double brakePressure_ = 3000.0;
+
 		inline static const glm::vec3 defaultLightDirection_{-0.3f, -0.6f, -1.0f};
 		inline static const glm::vec3 grazingLightDirection_{-1.0f, -0.2f, -0.25f};
 
@@ -120,8 +96,6 @@ namespace brake_assembly {
 		bool grazingLight_ = false;
 		/// ID of the visible disk surface accepting scroll impulses.
 		std::uint32_t diskID_;
-		/// ID of the caliper accepting a held left-button press.
-		std::uint32_t caliperID_;
 		/// Maximum-force brake contributing resisting torque to the disk animation.
 		CP5119BrakeCaliperDynamics caliperDynamics_;
 		/// Cached program for unlit base material colors.

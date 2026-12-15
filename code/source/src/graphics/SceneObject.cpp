@@ -139,8 +139,11 @@ void SceneObject::render(void) const {
 	this->shader_->bind();
 	this->shader_->setMat4("ModelMatrix", this->getWorldTransform());
 	static const Material defaultMaterial;
-	this->shader_->setMaterial(this->material_ ? *this->material_ : defaultMaterial);
+	const Material& material = this->material_ ? *this->material_ : defaultMaterial;
+	this->shader_->setMaterial(material);
+	material.bindTextures(*this->shader_);
 	this->mesh_->draw();
+	material.unbindTextures();
 }
 
 void SceneObject::setMesh(const std::shared_ptr<Mesh>& mesh) {

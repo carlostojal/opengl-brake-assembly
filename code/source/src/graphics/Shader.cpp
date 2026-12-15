@@ -200,3 +200,8 @@ void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
 	}
 	glUniformBlockBinding(this->program_, index, binding);
 }
+
+void Shader::setInt(const std::string& name, int value) const {
+	this->requireBound();
+	glUniform1i(glGetUniformLocation(this->program_, name.c_str()), value);
+}

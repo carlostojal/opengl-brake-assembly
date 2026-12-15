@@ -6,6 +6,7 @@
 #ifndef __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
 #define __BRAKE_ASSEMBLY_SCENE_OBJECT_HPP__
 
+#include <functional>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -26,6 +27,19 @@ namespace brake_assembly::graphics {
 	class SceneObject {
 
 	public:
+		using ClickCallback = std::function<void()>;
+		using ScrollCallback = std::function<void(double)>;
+		using UpdateCallback = std::function<void(double)>;
+
+		/// Optional left mouse press handler.
+		ClickCallback onClick;
+		/// Optional release handler, called on the object that received the press.
+		ClickCallback onRelease;
+		/// Optional vertical scroll handler. Its presence consumes the scroll.
+		ScrollCallback onScroll;
+		/// Optional per-frame handler, receiving elapsed time in seconds.
+		UpdateCallback onUpdate;
+
 		/**
 		 * @brief Construct an object with the given identifier and identity transform.
 		 * @param id Object identifier. Defaults to 0.
@@ -166,6 +180,7 @@ namespace brake_assembly::graphics {
 
 		/**
 		 * @brief Bind the shader, upload ModelMatrix and material properties and draw the mesh.
+		 * Bind material textures and samplers for this draw, then unbind them and activate texture unit 0.
 		 * Objects without a mesh or an assigned shader draw nothing.
 		 * Child traversal is managed by the scene.
 		 */

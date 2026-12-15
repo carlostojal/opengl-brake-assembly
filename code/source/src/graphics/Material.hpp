@@ -7,12 +7,29 @@
 #define BRAKE_ASSEMBLY_MATERIAL_HPP
 
 #include <glm/glm.hpp>
+#include <memory>
+#include <string>
+#include <vector>
+#include "Texture.hpp"
+#include "Sampler.hpp"
 
 namespace brake_assembly::graphics {
 
+	class Shader;
+
+	/**
+	 * @brief Texture and optional sampler assigned to one shader uniform and texture unit.
+	 */
+	struct TextureBinding {
+		std::shared_ptr<Texture> texture;
+		std::shared_ptr<Sampler> sampler;
+		std::string uniformName;
+		GLuint unit;
+	};
+
 	/**
 	 * @class Material
-	 * @brief Surface properties shared by lighting shaders, independent of OpenGL resources.
+	 * @brief Surface properties and shared texture resources used by rendering shaders.
 	 */
 	class Material {
 	public:
@@ -80,7 +97,46 @@ namespace brake_assembly::graphics {
 		 */
 		void setAmbientStrength(float strength);
 
+		/**
+		 * @brief Add a texture binding, replacing any binding with the same uniform name.
+		 * @param binding Non-null texture, optional sampler, nonempty uniform and unique unit.
+		 * @throws std::invalid_argument If the binding is invalid or another uniform uses its unit.
+		 */
+		void setTexture(const TextureBinding& binding);
+
+		/**
+		 * @brief Remove a texture association, ignoring names that are not assigned.
+		 * @param uniformName Shader sampler uniform name.
+		 */
+		void removeTexture(const std::string& uniformName);
+
+		/**
+		 * @brief Get the material's texture associations.
+		 * @return Read-only texture bindings.
+		 */
+		const std::vector<TextureBinding>& getTextureBindings(void) const;
+
+		/**
+		 * @brief Bind textures and samplers and upload active sampler uniforms.
+		 * Missing uniforms are ignored so a material can be shared by different shaders.
+		 * A null sampler binds sampler 0, using the texture's own parameters.
+		 * The caller must call unbindTextures after drawing; SceneObject::render does this automatically.
+		 * @param shader Active shader program.
+		 * @throws std::invalid_argument If a texture unit exceeds the OpenGL limit.
+		 */
+		void bindTextures(const Shader& shader) const;
+
+		/**
+		 * @brief Unbind textures and samplers from the units used by this material.
+		 * Call after bindTextures and drawing. Finish with texture unit 0 active.
+		 * Previous external bindings are not restored.
+		 */
+		void unbindTextures(void) const;
+
 	private:
+		/// Shared textures and samplers, with shader uniform names and texture units.
+		std::vector<TextureBinding> textures_;
+
 		/// Surface base color used by diffuse and Gooch shading.
 		glm::vec3 baseColor_;
 		/// Color and strength of specular reflection.

@@ -111,39 +111,25 @@ void Scene::render(void) const {
 		this->camera_->setAspectRatio(static_cast<float>(viewport[2]) / viewport[3]);
 		this->camera_->bind();
 	}
-	this->renderNode(this->root_);
+	glEnable(GL_STENCIL_TEST);
+	glStencilMask(0xFF);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+	try {
+		this->renderNode(this->root_);
+	} catch(...) {
+		glDisable(GL_STENCIL_TEST);
+		throw;
+	}
+	glDisable(GL_STENCIL_TEST);
 	Shader::unbind();
-}
-
-void Scene::renderPicking(const Shader& pickingShader) const {
-	GLint viewport[4];
-	glGetIntegerv(GL_VIEWPORT, viewport);
-	if(viewport[2] <= 0 || viewport[3] <= 0) {
-		return;
-	}
-	if(this->camera_) {
-		this->camera_->setAspectRatio(static_cast<float>(viewport[2]) / viewport[3]);
-		this->camera_->bind();
-	}
-	pickingShader.bind();
-	this->renderPickingNode(this->root_, pickingShader);
-}
-
-void Scene::renderPickingNode(const SceneObject& node, const Shader& pickingShader) const {
-	if(node.getMesh() && node.getShader()) {
-		pickingShader.setMat4("ModelMatrix", node.getWorldTransform());
-		pickingShader.setUInt("objectID", node.getID());
-		node.getMesh()->draw();
-	}
-	for(const SceneObject* child : node.getConstChildren()) {
-		if(child) {
-			this->renderPickingNode(*child, pickingShader);
-		}
-	}
 }
 
 void Scene::renderNode(const SceneObject& node) const {
 	if(node.getMesh() && node.getShader()) {
+		if(node.getID() > 255) {
+			throw std::overflow_error("Stencil picking supports drawable node IDs up to 255.");
+		}
+		glStencilFunc(GL_ALWAYS, static_cast<GLint>(node.getID()), 0xFF);
 		static const Light disabledLight(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f), 0.0f);
 		node.getShader()->bind();
 		node.getShader()->setLight(this->light_ ? *this->light_ : disabledLight);
@@ -153,6 +139,24 @@ void Scene::renderNode(const SceneObject& node) const {
 	for(const SceneObject* child : node.getConstChildren()) {
 		if(child) {
 			this->renderNode(*child);
+		}
+	}
+}
+
+void Scene::update(double elapsedSeconds) {
+	if(!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
+		throw std::invalid_argument("Frame time must be finite and nonnegative.");
+	}
+	this->updateNode(this->root_, elapsedSeconds);
+}
+
+void Scene::updateNode(SceneObject& node, double elapsedSeconds) {
+	if(node.onUpdate) {
+		node.onUpdate(elapsedSeconds);
+	}
+	for(SceneObject* child : node.getChildren()) {
+		if(child) {
+			this->updateNode(*child, elapsedSeconds);
 		}
 	}
 }

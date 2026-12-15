@@ -8,8 +8,6 @@
 
 #include "interaction/Application.hpp"
 #include "BrakeAssemblyScene.hpp"
-#include "graphics/PickingBuffer.hpp"
-#include "graphics/Shader.hpp"
 
 #include <memory>
 
@@ -39,12 +37,6 @@ namespace brake_assembly {
 		void initCallback() override;
 
 		/**
-		 * @brief Advance rotor dynamics, braking and bolt animations, then render the scene.
-		 * @param elapsed Elapsed frame time in seconds.
-		 */
-		void displayCallback(double elapsed) override;
-
-		/**
 		 * @brief Select engineering with 1 or realistic with 2, preserving the base Escape handler.
 		 * Only press events change modes; releases and key repeats are ignored.
 		 * @param key GLFW key code.
@@ -62,8 +54,7 @@ namespace brake_assembly {
 		void cursorCallback(double xpos, double ypos) override;
 
 		/**
-		 * @brief Pick and log left presses, toggle bolts or hold braking pressure when pressing the caliper.
-		 * Left release stops braking anywhere; the right button controls orbital dragging.
+		 * @brief Forward object events to the base application and control orbital dragging with the right button.
 		 * @param button GLFW mouse button code.
 		 * @param action GLFW press or release action.
 		 * @param mods Active modifier key flags.
@@ -71,7 +62,7 @@ namespace brake_assembly {
 		void mouseButtonCallback(int button, int action, int mods) override;
 
 		/**
-		 * @brief Apply rotor impulse when scrolling over the disk; otherwise zoom the camera.
+		 * @brief Forward scroll to the base application; zoom the camera if no object handles it.
 		 * @param xoffset Horizontal scroll amount, ignored for camera movement.
 		 * @param yoffset Signed vertical scroll amount. Positive accelerates local +Z rotation or zooms in.
 		 */
@@ -80,24 +71,13 @@ namespace brake_assembly {
 	private:
 		/// Owned scene, destroyed before the Application base and its OpenGL context.
 		std::unique_ptr<BrakeAssemblyScene> brakeScene_;
-		/// Dedicated ID shader, independent of the selected surface rendering mode.
-		std::unique_ptr<graphics::Shader> pickingShader_;
-		/// Offscreen ID buffer, allocated on demand and resized to framebuffer resolution.
-		graphics::PickingBuffer pickingBuffer_;
-		/// Whether the right mouse button is currently dragging the camera.
-		bool orbiting_;
+		/// Whether the right mouse button is currently held down.
+		bool rightMouseButtonPressed_;
 		/// Last cursor horizontal position, used to calculate drag movement.
 		double lastCursorX_;
 		/// Last cursor vertical position, used to calculate drag movement.
 		double lastCursorY_;
 
-		/**
-		 * @brief Convert a window-space click to framebuffer pixels and resolve the visible object.
-		 * @param xpos Cursor horizontal position measured from the window's left edge.
-		 * @param ypos Cursor vertical position measured from the window's top edge.
-		 * @return Clicked object, or nullptr for background, outside clicks or a minimized window.
-		 */
-		graphics::SceneObject* pickObject(double xpos, double ypos);
 	};
 }
 

@@ -13,7 +13,7 @@
 using namespace brake_assembly;
 
 BrakeAssemblyScene::BrakeAssemblyScene(void)
-	: renderMode_(RenderMode::Engineering), diskID_(0), caliperID_(0) {
+	: renderMode_(RenderMode::Engineering), diskID_(0) {
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
@@ -41,6 +41,12 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
 	this->diskID_ = disk.getID();
 	this->diskAnimation_ = std::make_unique<BrakeDiskAnimation>(hub);
+	disk.onScroll = [this](double offset) {
+		this->diskAnimation_->applyAngularImpulse(offset * 0.05);
+	};
+	disk.onUpdate = [this](double elapsed) {
+		this->diskAnimation_->update(elapsed, 0.0, this->caliperDynamics_.getBrakingTorque());
+	};
 
 	// create bolts
 	graphics::SceneObject& boltGroup = this->createNode("BoltGroup", &hub);
@@ -57,6 +63,12 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 		bolt.setPosition(glm::vec3(boltCircleRadius * std::cos(angle),
 			boltCircleRadius * std::sin(angle), 0.0f));
 		this->boltAnimations_.try_emplace(bolt.getID(), bolt);
+		bolt.onClick = [this, id = bolt.getID()]() {
+			this->boltAnimations_.at(id).toggle();
+		};
+		bolt.onUpdate = [this, id = bolt.getID()](double elapsed) {
+			this->boltAnimations_.at(id).update(elapsed);
+		};
 	}
 
 	// create caliper
@@ -66,7 +78,12 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	caliper.setMaterial(redPaintedMetal);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 	caliper.setRotationEuler(glm::vec3(0.0f, 0.0f, 180.0f));
-	this->caliperID_ = caliper.getID();
+	caliper.onClick = [this]() {
+		this->caliperDynamics_.engage(brakePressure_);
+	};
+	caliper.onRelease = [this]() {
+		this->caliperDynamics_.release();
+	};
 
 	// Compile programs once so mode changes only select existing resources.
 	this->baseShader_ = std::make_shared<graphics::Shader>(
@@ -158,41 +175,8 @@ const std::shared_ptr<graphics::OrbitCameraController>& BrakeAssemblyScene::getC
 	return this->cameraController_;
 }
 
-void BrakeAssemblyScene::update(double elapsedSeconds) {
-	this->diskAnimation_->update(elapsedSeconds, 0.0, this->caliperDynamics_.getBrakingTorque());
-	for(std::pair<const std::uint32_t, BoltAnimation>& animation : this->boltAnimations_) {
-		animation.second.update(elapsedSeconds);
-	}
-}
-
-void BrakeAssemblyScene::handleObjectClick(std::uint32_t id) {
-	if(id == this->caliperID_) {
-		const double brakePressure = 3000.0; // Pa, reduced for testing the disk alone.
-		this->caliperDynamics_.engage(brakePressure);
-		return;
-	}
-	const std::unordered_map<std::uint32_t, BoltAnimation>::iterator animation = this->boltAnimations_.find(id);
-	if(animation != this->boltAnimations_.end()) {
-		animation->second.toggle();
-	}
-}
-
-bool BrakeAssemblyScene::handleObjectScroll(std::uint32_t id, double scrollOffset) {
-	if(id != this->diskID_) {
-		return false;
-	}
-	// N m s per scroll unit: larger offsets deliver proportionally larger angular impulses.
-	const double impulsePerScrollUnit = 0.05;
-	this->diskAnimation_->applyAngularImpulse(scrollOffset * impulsePerScrollUnit);
-	return true;
-}
-
 const physics::BrakeDiskDynamics& BrakeAssemblyScene::getDiskDynamics(void) const {
 	return this->diskAnimation_->getDynamics();
-}
-
-void BrakeAssemblyScene::releaseBrake(void) {
-	this->caliperDynamics_.release();
 }
 
 const physics::BrakeCaliperDynamics& BrakeAssemblyScene::getCaliperDynamics(void) const {

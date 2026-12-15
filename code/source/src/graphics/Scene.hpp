@@ -104,15 +104,19 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Render the root and its descendants in depth-first order.
 		 * Update the assigned camera aspect ratio from the viewport and bind its buffer.
+		 * Write drawable node IDs (0 to 255) into the framebuffer's 8-bit stencil buffer.
+		 * The caller must clear depth and stencil before rendering; stencil testing ends disabled.
+		 * @throws std::overflow_error If a drawable node ID exceeds 255.
 		 */
 		void render(void) const;
 
 		/**
-		 * @brief Render visible objects as unsigned IDs into the currently bound picking framebuffer.
-		 * Use the scene camera, object transforms and geometry without changing assigned shaders.
-		 * @param pickingShader Program exposing ModelMatrix, objectID and the Camera uniform block.
+		 * @brief Invoke update callbacks in depth-first order, including nodes without meshes.
+		 * Callbacks may change transforms but must not modify the hierarchy during traversal.
+		 * @param elapsedSeconds Finite, nonnegative frame time in seconds.
+		 * @throws std::invalid_argument If the elapsed time is invalid.
 		 */
-		void renderPicking(const Shader& pickingShader) const;
+		void update(double elapsedSeconds);
 
 	private:
 
@@ -140,11 +144,12 @@ namespace brake_assembly::graphics {
 		void renderNode(const SceneObject& node) const;
 
 		/**
-		 * @brief Recursively draw renderable meshes with their IDs using the active picking shader.
-		 * @param node Current scene graph node.
-		 * @param pickingShader Active picking program.
+		 * @brief Invoke a node's update callback and recursively update its children.
+		 * @param node Current scene node.
+		 * @param elapsedSeconds Elapsed frame time in seconds.
 		 */
-		void renderPickingNode(const SceneObject& node, const Shader& pickingShader) const;
+		void updateNode(SceneObject& node, double elapsedSeconds);
+
 	};
 }
 
