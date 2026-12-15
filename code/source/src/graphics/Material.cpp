@@ -131,3 +131,25 @@ void Material::unbindTextures(void) const {
 	}
 	glActiveTexture(GL_TEXTURE0);
 }
+
+void Material::setNormalMode(NormalMode mode) {
+	if(mode != NormalMode::Mesh && mode != NormalMode::NormalMap && mode != NormalMode::ProceduralDisk) {
+		throw std::invalid_argument("Invalid material normal mode.");
+	}
+	this->normalMode_ = mode;
+}
+
+NormalMode Material::getNormalMode(void) const {
+	return this->normalMode_;
+}
+
+void Material::setNormalMapStrength(float strength) {
+	if(!std::isfinite(strength) || strength < 0.0f) {
+		throw std::invalid_argument("Normal map strength must be finite and nonnegative.");
+	}
+	this->normalMapStrength_ = strength;
+}
+
+float Material::getNormalMapStrength(void) const {
+	return this->normalMapStrength_;
+}

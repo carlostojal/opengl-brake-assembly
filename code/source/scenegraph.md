@@ -57,8 +57,14 @@ OpenGL, and normal maps are uploaded as linear RGBA8 data, without sRGB conversi
 In realistic mode, the caliper uses `caliper_normal.png` with its existing UVs.
 Assimp calculates vertex tangents and bitangent handedness; the normal-map shader
 builds a TBN basis in view space and transforms the sampled tangent-space normal
-before applying the existing Blinn-Phong lighting. Engineering and unlit modes
-ignore the map, and the disk keeps its procedural shader.
+before applying Blinn-Phong lighting.
+
+All realistic objects share `blinn-phong-vs.glsl` and `blinn-phong-fs.glsl`.
+Materials select `NormalMode::Mesh`, `NormalMode::NormalMap` or
+`NormalMode::ProceduralDisk`. `Shader::setMaterial` uploads the mode and normal-map
+strength for every draw, including default materials. The procedural disk path
+also preserves its subtle color modulation and broader unresolved highlights.
+Engineering and unlit modes ignore these parameters.
 
 ## Stencil picking
 

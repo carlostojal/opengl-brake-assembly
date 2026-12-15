@@ -3,6 +3,10 @@ build-*/
 dist/
 __pycache__/
 .DS_Store
+code/release/brake_assembly
+code/release/*.dSYM/
+code/release/*.pdb
+code/release/*.ilk
 code/release/*.exe
 code/release/*.dll
 code/release/assets/

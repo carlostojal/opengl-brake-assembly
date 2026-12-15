@@ -27,7 +27,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Package
-        run: python submission/package.py --output dist --release-dir build/Release
+        run: python submission/package.py --output dist --release-dir code/release
       - name: Bundle stb in source archive
         shell: pwsh
         run: |

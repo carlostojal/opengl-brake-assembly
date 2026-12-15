@@ -172,6 +172,8 @@ void Shader::setMaterial(const Material& material) const {
 		1, glm::value_ptr(material.getSpecularColor()));
 	glUniform1f(glGetUniformLocation(this->program_, "material.shininess"), material.getShininess());
 	glUniform1f(glGetUniformLocation(this->program_, "material.ambientStrength"), material.getAmbientStrength());
+	glUniform1i(glGetUniformLocation(this->program_, "material.normalMode"), static_cast<int>(material.getNormalMode()));
+	glUniform1f(glGetUniformLocation(this->program_, "material.normalMapStrength"), material.getNormalMapStrength());
 }
 
 void Shader::setLight(const Light& light) const {

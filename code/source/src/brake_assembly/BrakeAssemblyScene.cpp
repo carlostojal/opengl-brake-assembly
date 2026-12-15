@@ -13,7 +13,7 @@
 using namespace brake_assembly;
 
 BrakeAssemblyScene::BrakeAssemblyScene(void)
-	: renderMode_(RenderMode::Engineering), diskID_(0), caliperID_(0) {
+	: renderMode_(RenderMode::Engineering) {
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
@@ -27,6 +27,8 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	const std::shared_ptr<graphics::Material> redPaintedMetal = std::make_shared<graphics::Material>(
 		glm::vec3(0.65f, 0.015f, 0.020f), glm::vec3(0.35f), 64.0f, 0.12f);
 
+	brushedSteel->setNormalMode(graphics::NormalMode::ProceduralDisk);
+	redPaintedMetal->setNormalMode(graphics::NormalMode::NormalMap);
 	redPaintedMetal->setTexture({
 		graphics::Texture::load("assets/textures/caliper_normal.png"),
 		std::make_shared<graphics::Sampler>(GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE),
@@ -44,7 +46,6 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	disk.setMesh(meshLoader.load("assets/meshes/disk.obj"));
 	disk.setMaterial(brushedSteel);
 	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
-	this->diskID_ = disk.getID();
 	this->diskAnimation_ = std::make_unique<BrakeDiskAnimation>(hub);
 	disk.onScroll = [this](double offset) {
 		this->diskAnimation_->applyAngularImpulse(offset * 0.05);
@@ -81,7 +82,6 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	graphics::SceneObject& caliper = this->createNode("Caliper");
 	caliper.setMesh(meshLoader.load("assets/meshes/caliper.obj"));
 	caliper.setMaterial(redPaintedMetal);
-	this->caliperID_ = caliper.getID();
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 	caliper.setRotationEuler(glm::vec3(0.0f, 0.0f, 180.0f));
 	caliper.onClick = [this]() {
@@ -104,12 +104,6 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	this->blinnPhongShader_ = std::make_shared<graphics::Shader>(
 		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/blinn-phong-fs.glsl");
 	this->blinnPhongShader_->bindUniformBlock("Camera", 0);
-	this->diskShader_ = std::make_shared<graphics::Shader>(
-		"assets/shaders/blinn-phong-vs.glsl", "assets/shaders/disk-fs.glsl");
-	this->diskShader_->bindUniformBlock("Camera", 0);
-	this->caliperShader_ = std::make_shared<graphics::Shader>(
-		"assets/shaders/normal-map-vs.glsl", "assets/shaders/normal-map-fs.glsl");
-	this->caliperShader_->bindUniformBlock("Camera", 0);
 
 	// White directional light shining from above and in front of the assembly.
 	const std::shared_ptr<graphics::Light> light = std::make_shared<graphics::Light>(
@@ -173,8 +167,6 @@ void BrakeAssemblyScene::applySurfaceShaders(void) {
 		return;
 	}
 	this->setShaderForAll(this->blinnPhongShader_);
-	this->findNodeByID(this->diskID_)->setShader(this->diskShader_);
-	this->findNodeByID(this->caliperID_)->setShader(this->caliperShader_);
 }
 
 RenderMode BrakeAssemblyScene::getRenderMode(void) const {

@@ -35,6 +35,17 @@ set(SOURCES
 )
 
 add_executable(brake_assembly ${SOURCES})
+
+# Keep the deliverable separate from CMake's temporary build files, for every configuration.
+get_filename_component(BRAKE_ASSEMBLY_RELEASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../release" ABSOLUTE)
+set_target_properties(brake_assembly PROPERTIES
+	RUNTIME_OUTPUT_DIRECTORY "${BRAKE_ASSEMBLY_RELEASE_DIR}"
+)
+foreach(config IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+	set_target_properties(brake_assembly PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY_${config} "${BRAKE_ASSEMBLY_RELEASE_DIR}"
+	)
+endforeach()
 target_compile_features(brake_assembly PRIVATE cxx_std_17)
 target_include_directories(brake_assembly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 # Git checkout: shared thirdparty directory. Source archive: bundled header under code/source.
@@ -62,19 +73,14 @@ target_link_libraries(brake_assembly PRIVATE
 	assimp::assimp
 )
 
-foreach(shader IN ITEMS
-	base-vs.glsl base-fs.glsl
-	blinn-phong-vs.glsl blinn-phong-fs.glsl
-	disk-fs.glsl
-	normal-map-vs.glsl normal-map-fs.glsl
-	gooch-vs.glsl gooch-fs.glsl
-)
-	configure_file("assets/shaders/${shader}" "assets/shaders/${shader}" COPYONLY)
-endforeach()
-
-add_custom_command(TARGET brake_assembly POST_BUILD
+# Run on every build so shader/texture-only changes also reach the release directory.
+# This directory is generated entirely from source assets; replace it to remove stale files.
+add_custom_target(brake_assembly_assets ALL
+	COMMAND ${CMAKE_COMMAND} -E rm -rf "${BRAKE_ASSEMBLY_RELEASE_DIR}/assets"
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 		"${CMAKE_CURRENT_SOURCE_DIR}/assets"
-		"$<TARGET_FILE_DIR:brake_assembly>/assets"
-	COMMENT "Copying brake assembly assets"
+		"${BRAKE_ASSEMBLY_RELEASE_DIR}/assets"
+	COMMENT "Synchronizing brake assembly release assets"
+	VERBATIM
 )
+add_dependencies(brake_assembly brake_assembly_assets)

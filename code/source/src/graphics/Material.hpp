@@ -18,6 +18,16 @@ namespace brake_assembly::graphics {
 	class Shader;
 
 	/**
+	 * @brief Source of the surface normal used by the Blinn-Phong shader.
+	 * Values match material.normalMode in blinn-phong-fs.glsl.
+	 */
+	enum class NormalMode {
+		Mesh = 0,
+		NormalMap = 1,
+		ProceduralDisk = 2
+	};
+
+	/**
 	 * @brief Texture and optional sampler assigned to one shader uniform and texture unit.
 	 */
 	struct TextureBinding {
@@ -98,6 +108,33 @@ namespace brake_assembly::graphics {
 		void setAmbientStrength(float strength);
 
 		/**
+		 * @brief Select the source of the surface normal. Defaults to the mesh normal.
+		 * NormalMap requires a texture binding named NormalMap and mesh UVs and tangents.
+		 * @param mode Mesh normals, a tangent-space normal map or procedural disk grooves.
+		 * @throws std::invalid_argument If the mode is not recognized.
+		 */
+		void setNormalMode(NormalMode mode);
+
+		/**
+		 * @brief Get the source of the surface normal.
+		 * @return Normal mode used by Blinn-Phong lighting.
+		 */
+		NormalMode getNormalMode(void) const;
+
+		/**
+		 * @brief Set tangent-space normal map strength. Defaults to 1; 0 disables its relief.
+		 * @param strength Finite, nonnegative multiplier for the sampled normal's X and Y components.
+		 * @throws std::invalid_argument If the strength is negative or non-finite.
+		 */
+		void setNormalMapStrength(float strength);
+
+		/**
+		 * @brief Get tangent-space normal map strength.
+		 * @return Nonnegative strength multiplier.
+		 */
+		float getNormalMapStrength(void) const;
+
+		/**
 		 * @brief Add a texture binding, replacing any binding with the same uniform name.
 		 * @param binding Non-null texture, optional sampler, nonempty uniform and unique unit.
 		 * @throws std::invalid_argument If the binding is invalid or another uniform uses its unit.
@@ -145,6 +182,10 @@ namespace brake_assembly::graphics {
 		float shininess_;
 		/// Ambient lighting coefficient.
 		float ambientStrength_;
+		/// Normal source uploaded for every draw to prevent state leaking between materials.
+		NormalMode normalMode_ = NormalMode::Mesh;
+		/// Strength of the tangent-space normal map, used only in NormalMap mode.
+		float normalMapStrength_ = 1.0f;
 
 		/**
 		 * @brief Check whether a color has finite components in [0, 1].

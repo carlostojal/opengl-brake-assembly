@@ -112,7 +112,7 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Upload active material uniforms, ignoring properties unused by this shader.
 		 * Uniform names are material.baseColor, material.specularColor,
-		 * material.shininess and material.ambientStrength.
+		 * material.shininess, material.ambientStrength, material.normalMode and material.normalMapStrength.
 		 * @param material Surface properties to upload.
 		 * @throws std::logic_error If this shader program is not active.
 		 */
