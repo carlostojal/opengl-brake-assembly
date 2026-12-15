@@ -5,6 +5,10 @@
 
 #include "BrakeAssemblyScene.hpp"
 #include "graphics/AssimpMeshLoader.hpp"
+#include "materials/HubMaterial.hpp"
+#include "materials/BrakeDiskMaterial.hpp"
+#include "materials/BoltMaterial.hpp"
+#include "materials/CaliperMaterial.hpp"
 #include "logging/Logger.hpp"
 
 #include <cmath>
@@ -17,34 +21,23 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	graphics::AssimpMeshLoader meshLoader;
 	this->getRoot().setName("BrakeAssembly");
 
-	// define the materials
-	const std::shared_ptr<graphics::Material> darkSteel = std::make_shared<graphics::Material>(
-		glm::vec3(0.055f, 0.070f, 0.085f), glm::vec3(0.45f), 24.0f, 0.12f);
-	const std::shared_ptr<graphics::Material> brushedSteel = std::make_shared<graphics::Material>(
-		glm::vec3(0.60f, 0.65f, 0.70f), glm::vec3(0.75f), 96.0f, 0.12f);
-	const std::shared_ptr<graphics::Material> polishedSteel = std::make_shared<graphics::Material>(
-		glm::vec3(0.72f, 0.77f, 0.82f), glm::vec3(0.95f), 128.0f, 0.10f);
-	const std::shared_ptr<graphics::Material> redPaintedMetal = std::make_shared<graphics::Material>(
-		glm::vec3(0.65f, 0.015f, 0.020f), glm::vec3(0.35f), 64.0f, 0.12f);
-
-	brushedSteel->setNormalMode(graphics::NormalMode::ProceduralDisk);
-	redPaintedMetal->setNormalMode(graphics::NormalMode::NormalMap);
-	redPaintedMetal->setTexture({
-		graphics::Texture::load("assets/textures/caliper_normal.png"),
-		std::make_shared<graphics::Sampler>(GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE),
-		"NormalMap", 0});
+	// Share each component's specialized material across its scene nodes.
+	const std::shared_ptr<HubMaterial> hubMaterial = std::make_shared<HubMaterial>();
+	const std::shared_ptr<BrakeDiskMaterial> diskMaterial = std::make_shared<BrakeDiskMaterial>();
+	const std::shared_ptr<BoltMaterial> boltMaterial = std::make_shared<BoltMaterial>();
+	const std::shared_ptr<CaliperMaterial> caliperMaterial = std::make_shared<CaliperMaterial>();
 
 	// create hub
 	graphics::SceneObject& hub = this->createNode("Hub");
 	hub.setMesh(meshLoader.load("assets/meshes/hub.obj"));
-	hub.setMaterial(darkSteel);
+	hub.setMaterial(hubMaterial);
 
 	// create disk
 	// Hub spans Z [-0.010, 0.010]; disk half-thickness is 0.006.
 	const float diskOffset = -0.016f;
 	graphics::SceneObject& disk = this->createNode("Disk", &hub);
 	disk.setMesh(meshLoader.load("assets/meshes/disk.obj"));
-	disk.setMaterial(brushedSteel);
+	disk.setMaterial(diskMaterial);
 	disk.setPosition(glm::vec3(0.0f, 0.0f, diskOffset));
 	this->diskAnimation_ = std::make_unique<BrakeDiskAnimation>(hub);
 	disk.onScroll = [this](double offset) {
@@ -65,7 +58,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 		const float angle = glm::radians(-90.0f + 72.0f * static_cast<float>(i));
 		graphics::SceneObject& bolt = this->createNode("Bolt_00" + std::to_string(i + 1), &boltGroup);
 		bolt.setMesh(boltMesh);
-		bolt.setMaterial(polishedSteel);
+		bolt.setMaterial(boltMaterial);
 		bolt.setPosition(glm::vec3(boltCircleRadius * std::cos(angle),
 			boltCircleRadius * std::sin(angle), 0.0f));
 		this->boltAnimations_.try_emplace(bolt.getID(), bolt);
@@ -81,7 +74,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 	// The mesh opens towards local +X; turn it inwards at the disk's right rim.
 	graphics::SceneObject& caliper = this->createNode("Caliper");
 	caliper.setMesh(meshLoader.load("assets/meshes/caliper.obj"));
-	caliper.setMaterial(redPaintedMetal);
+	caliper.setMaterial(caliperMaterial);
 	caliper.setPosition(glm::vec3(0.145f, 0.0f, diskOffset));
 	caliper.setRotationEuler(glm::vec3(0.0f, 0.0f, 180.0f));
 	caliper.onClick = [this]() {

@@ -174,6 +174,7 @@ void Shader::setMaterial(const Material& material) const {
 	glUniform1f(glGetUniformLocation(this->program_, "material.ambientStrength"), material.getAmbientStrength());
 	glUniform1i(glGetUniformLocation(this->program_, "material.normalMode"), static_cast<int>(material.getNormalMode()));
 	glUniform1f(glGetUniformLocation(this->program_, "material.normalMapStrength"), material.getNormalMapStrength());
+	material.configureShader(*this);
 }
 
 void Shader::setLight(const Light& light) const {
@@ -206,4 +207,8 @@ void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
 void Shader::setInt(const std::string& name, int value) const {
 	this->requireBound();
 	glUniform1i(glGetUniformLocation(this->program_, name.c_str()), value);
+}
+
+bool Shader::hasUniform(const std::string& name) const {
+	return glGetUniformLocation(this->program_, name.c_str()) >= 0;
 }

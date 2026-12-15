@@ -133,7 +133,7 @@ void Material::unbindTextures(void) const {
 }
 
 void Material::setNormalMode(NormalMode mode) {
-	if(mode != NormalMode::Mesh && mode != NormalMode::NormalMap && mode != NormalMode::ProceduralDisk) {
+	if(mode != NormalMode::Mesh && mode != NormalMode::NormalMap) {
 		throw std::invalid_argument("Invalid material normal mode.");
 	}
 	this->normalMode_ = mode;
@@ -153,3 +153,5 @@ void Material::setNormalMapStrength(float strength) {
 float Material::getNormalMapStrength(void) const {
 	return this->normalMapStrength_;
 }
+
+void Material::configureShader(const Shader&) const {}

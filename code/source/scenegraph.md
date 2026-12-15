@@ -60,11 +60,22 @@ builds a TBN basis in view space and transforms the sampled tangent-space normal
 before applying Blinn-Phong lighting.
 
 All realistic objects share `blinn-phong-vs.glsl` and `blinn-phong-fs.glsl`.
-Materials select `NormalMode::Mesh`, `NormalMode::NormalMap` or
-`NormalMode::ProceduralDisk`. `Shader::setMaterial` uploads the mode and normal-map
-strength for every draw, including default materials. The procedural disk path
-also preserves its subtle color modulation and broader unresolved highlights.
-Engineering and unlit modes ignore these parameters.
+The generic `Material` supports mesh normals and normal maps. After common properties
+are uploaded, `Shader::setMaterial` invokes the virtual `Material::configureShader`
+extension, whose base implementation does nothing.
+
+The application-specific materials live in `brake_assembly/materials`:
+
+- `HubMaterial`: dark steel colors and lighting coefficients.
+- `BoltMaterial`: polished steel colors and lighting coefficients, shared by all bolts.
+- `CaliperMaterial`: red painted finish and its normal-map texture and sampler.
+- `BrakeDiskMaterial`: machined cast iron; overrides `configureShader` to select the
+  procedural mode and upload groove parameters when the shader supports them.
+
+The generic material does not know about brake disks or machining parameters.
+Every draw first uploads the common normal mode, so a procedural override cannot
+leak into the next material. The disk path keeps its color modulation and broadened
+unresolved highlights. Engineering and unlit shaders ignore unsupported effects.
 
 ## Stencil picking
 

@@ -61,6 +61,13 @@ namespace brake_assembly::graphics {
 		void bind(void) const;
 
 		/**
+		 * @brief Check whether this program exposes an active uniform.
+		 * @param name Uniform name.
+		 * @return True if the uniform exists and is active. The program need not be bound.
+		 */
+		bool hasUniform(const std::string& name) const;
+
+		/**
 		 * @brief Deactivate the current shader program.
 		 */
 		static void unbind(void);
@@ -113,6 +120,7 @@ namespace brake_assembly::graphics {
 		 * @brief Upload active material uniforms, ignoring properties unused by this shader.
 		 * Uniform names are material.baseColor, material.specularColor,
 		 * material.shininess, material.ambientStrength, material.normalMode and material.normalMapStrength.
+		 * Invoke the material's configureShader extension after uploading these common properties.
 		 * @param material Surface properties to upload.
 		 * @throws std::logic_error If this shader program is not active.
 		 */

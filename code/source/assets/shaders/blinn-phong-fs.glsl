@@ -40,30 +40,25 @@ layout(std140) uniform Camera {
 	mat4 ProjectionMatrix;
 };
 
-// These values match graphics::NormalMode. All objects share this shader program.
+// Mesh/normal-map values match graphics::NormalMode; the procedural mode belongs to BrakeDiskMaterial.
 const int NORMAL_MESH = 0;
 const int NORMAL_MAP = 1;
 const int NORMAL_PROCEDURAL_DISK = 2;
 
-// Tunable independently, without textures or changes to the mesh.
-// Turned grey cast iron reference: Dizdar et al. (2020), Table 1, GCI sample.
-// https://doi.org/10.3390/atmos11060621 (RSm = 210 um, Ra = 1.76 um).
-// Approximate nominal spacing and roughness, not a reconstruction of the measured surface.
-// For sharpness = 1 without noise or filtering, peak-to-valley depth D gives Ra = D / PI.
-uniform float GrooveFrequency = 4800.0; // cycles/metre, about 0.208 mm apart
-uniform float GrooveDepth = 0.0000055; // 5.5 micrometres peak-to-valley; nominal Ra about 1.75 um
-// Noise parameters below are visual tuning, not measured statistics from the paper.
-uniform float SpacingVariation = 0.20; // phase displacement in cycles
-uniform float SpacingNoiseScale = 1600.0; // noise lattice spacing about 0.625 mm
-uniform float DepthVariation = 0.35; // fractional depth variation, [0, 1]
-uniform float DepthNoiseScale = 2400.0; // noise lattice spacing about 0.417 mm
-uniform float AngularVariation = 0.12; // fractional variation over each face, [0, 1]
-uniform float WearNoiseScale = 95.0;
-uniform float GrooveSharpness = 1.0; // 1 gives a rounded sinusoid; larger values narrow the grooves
-uniform float ContactInnerRadius = 0.085;
-uniform float ContactOuterRadius = 0.148;
-uniform float ContactEdgeWidth = 0.002;
-uniform float NoiseSeed = 17.0;
+// Procedural machining settings are supplied by BrakeDiskMaterial for each draw.
+uniform float GrooveFrequency;
+uniform float GrooveDepth;
+uniform float SpacingVariation;
+uniform float SpacingNoiseScale;
+uniform float DepthVariation;
+uniform float DepthNoiseScale;
+uniform float AngularVariation;
+uniform float WearNoiseScale;
+uniform float GrooveSharpness;
+uniform float ContactInnerRadius;
+uniform float ContactOuterRadius;
+uniform float ContactEdgeWidth;
+uniform float NoiseSeed;
 
 const float TAU = 6.28318530718;
 

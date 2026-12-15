@@ -23,8 +23,7 @@ namespace brake_assembly::graphics {
 	 */
 	enum class NormalMode {
 		Mesh = 0,
-		NormalMap = 1,
-		ProceduralDisk = 2
+		NormalMap = 1
 	};
 
 	/**
@@ -54,6 +53,17 @@ namespace brake_assembly::graphics {
 		Material(const glm::vec3& baseColor = glm::vec3(1.0f),
 			const glm::vec3& specularColor = glm::vec3(0.5f),
 			float shininess = 32.0f, float ambientStrength = 0.1f);
+
+		/// Release derived materials correctly through a base pointer.
+		virtual ~Material() = default;
+
+		/**
+		 * @brief Apply optional shader-specific properties after the common material uniforms.
+		 * The base implementation does nothing. Shader::setMaterial invokes this automatically.
+		 * Overrides must ignore shader programs that do not support their effect.
+		 * @param shader Active shader program receiving material properties.
+		 */
+		virtual void configureShader(const Shader& shader) const;
 
 		/**
 		 * @brief Get the surface base color.
@@ -110,7 +120,7 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Select the source of the surface normal. Defaults to the mesh normal.
 		 * NormalMap requires a texture binding named NormalMap and mesh UVs and tangents.
-		 * @param mode Mesh normals, a tangent-space normal map or procedural disk grooves.
+		 * @param mode Mesh normals or a tangent-space normal map.
 		 * @throws std::invalid_argument If the mode is not recognized.
 		 */
 		void setNormalMode(NormalMode mode);
