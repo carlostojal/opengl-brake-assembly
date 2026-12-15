@@ -50,6 +50,10 @@ Mesh::Mesh(const std::vector<MeshVertex>& vertices, const std::vector<GLuint>& i
 	glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
 		reinterpret_cast<const void*>(offsetof(MeshVertex, texcoord)));
 
+	glEnableVertexAttribArray(4);
+	glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+		reinterpret_cast<const void*>(offsetof(MeshVertex, tangent)));
+
 	const GLenum error = glGetError();
 	glBindVertexArray(previousVao);
 	glBindBuffer(GL_ARRAY_BUFFER, previousBuffer);

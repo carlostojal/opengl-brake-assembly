@@ -50,7 +50,15 @@ and draws the mesh. It then calls `Material::unbindTextures` to clear the textur
 and sampler bindings on the units used by the material and activate texture unit 0.
 Each draw binds its own resources; previous external bindings are not restored. Empty texture lists and the default material need no special
 handling. Existing procedural shaders remain unchanged; no image loader or new
-assets are required.
+assets are required for in-memory textures. `Texture::load` also loads PNG files
+using the stb submodule at `thirdparty/stb`. PNG rows are flipped vertically for
+OpenGL, and normal maps are uploaded as linear RGBA8 data, without sRGB conversion.
+
+In realistic mode, the caliper uses `caliper_normal.png` with its existing UVs.
+Assimp calculates vertex tangents and bitangent handedness; the normal-map shader
+builds a TBN basis in view space and transforms the sampled tangent-space normal
+before applying the existing Blinn-Phong lighting. Engineering and unlit modes
+ignore the map, and the disk keeps its procedural shader.
 
 ## Stencil picking
 

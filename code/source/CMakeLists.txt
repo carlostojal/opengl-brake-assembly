@@ -37,6 +37,15 @@ set(SOURCES
 add_executable(brake_assembly ${SOURCES})
 target_compile_features(brake_assembly PRIVATE cxx_std_17)
 target_include_directories(brake_assembly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+# Git checkout: shared thirdparty directory. Source archive: bundled header under code/source.
+find_path(STB_INCLUDE_DIR stb_image.h PATHS
+	"${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/stb"
+	"${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/stb"
+	NO_DEFAULT_PATH)
+if(NOT STB_INCLUDE_DIR)
+	message(FATAL_ERROR "Missing stb submodule. Run git submodule update --init --recursive from the repository root.")
+endif()
+target_include_directories(brake_assembly SYSTEM PRIVATE "${STB_INCLUDE_DIR}")
 if(BRAKE_ASSEMBLY_USE_SPDLOG)
 	find_package(spdlog CONFIG REQUIRED)
 	target_sources(brake_assembly PRIVATE src/logging/LoggerSpdlog.cpp)
@@ -57,6 +66,7 @@ foreach(shader IN ITEMS
 	base-vs.glsl base-fs.glsl
 	blinn-phong-vs.glsl blinn-phong-fs.glsl
 	disk-fs.glsl
+	normal-map-vs.glsl normal-map-fs.glsl
 	gooch-vs.glsl gooch-fs.glsl
 )
 	configure_file("assets/shaders/${shader}" "assets/shaders/${shader}" COPYONLY)

@@ -18,6 +18,7 @@ namespace brake_assembly::graphics {
 	public:
 		/**
 		 * @brief Import one mesh with Assimp and upload it to the current OpenGL context.
+		 * Calculate tangent directions and handedness when UV coordinates are available.
 		 * @param path Mesh file path.
 		 * @return Shared ownership of the uploaded mesh.
 		 * @throws std::runtime_error If loading fails or the file does not contain one triangle mesh.

@@ -10,6 +10,8 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -26,6 +28,15 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Package
         run: python submission/package.py --output dist --release-dir build/Release
+      - name: Bundle stb in source archive
+        shell: pwsh
+        run: |
+          $sourceStaging = Join-Path $env:RUNNER_TEMP a5a
+          Expand-Archive dist/A5A-project-code.zip -DestinationPath $sourceStaging
+          $stbSource = Join-Path $sourceStaging code/source/thirdparty/stb
+          New-Item -ItemType Directory -Force -Path $stbSource | Out-Null
+          Copy-Item thirdparty/stb/stb_image.h, thirdparty/stb/LICENSE -Destination $stbSource
+          Compress-Archive -Path "$sourceStaging/code", "$sourceStaging/media" -DestinationPath dist/A5A-project-code.zip -Force
       - uses: actions/upload-artifact@v4
         with:
           name: A5-submission-windows

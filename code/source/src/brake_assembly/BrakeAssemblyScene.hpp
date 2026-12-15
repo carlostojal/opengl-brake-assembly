@@ -42,7 +42,7 @@ namespace brake_assembly {
 
 		/**
 		 * @brief Apply mode shaders and select the camera projection.
-		 * With lighting enabled, Realistic mode assigns procedural machining marks to the disk only.
+		 * With lighting enabled, Realistic mode assigns procedural machining marks to the disk and a normal map to the caliper.
 		 * Framing at the orbital target, orientation, materials and lighting are preserved.
 		 * Camera distance may change to match the perspective field of view. Shader programs are reused.
 		 * @param mode Engineering for Gooch and orthographic, or Realistic for Blinn-Phong and perspective.
@@ -96,6 +96,8 @@ namespace brake_assembly {
 		bool grazingLight_ = false;
 		/// ID of the visible disk surface accepting scroll impulses.
 		std::uint32_t diskID_;
+		/// ID of the caliper receiving the normal-mapped shader in realistic mode.
+		std::uint32_t caliperID_;
 		/// Maximum-force brake contributing resisting torque to the disk animation.
 		CP5119BrakeCaliperDynamics caliperDynamics_;
 		/// Cached program for unlit base material colors.
@@ -106,6 +108,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::Shader> blinnPhongShader_;
 		/// Blinn-Phong with procedural machining grooves, used only by the realistic disk.
 		std::shared_ptr<graphics::Shader> diskShader_;
+		/// Blinn-Phong with the baked tangent-space normal map of the realistic caliper.
+		std::shared_ptr<graphics::Shader> caliperShader_;
 		/// Generic orbital controller around the assembly center, without pan support.
 		std::shared_ptr<graphics::OrbitCameraController> cameraController_;
 		/// Per-object animations, destroyed before the base scene releases their objects.

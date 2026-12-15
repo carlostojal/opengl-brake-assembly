@@ -16,7 +16,7 @@ using namespace brake_assembly::graphics;
 std::shared_ptr<Mesh> AssimpMeshLoader::load(const std::string& path) const {
 	Assimp::Importer importer;
 	const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate |
-		aiProcess_JoinIdenticalVertices | aiProcess_GenSmoothNormals |
+		aiProcess_JoinIdenticalVertices | aiProcess_GenSmoothNormals | aiProcess_CalcTangentSpace |
 		aiProcess_ValidateDataStructure);
 	if(!scene || !scene->mRootNode || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE)) {
 		throw std::runtime_error("Failed to load mesh '" + path + "': " + importer.GetErrorString());
@@ -45,6 +45,15 @@ std::shared_ptr<Mesh> AssimpMeshLoader::load(const std::string& path) const {
 		if(mesh->HasTextureCoords(0)) {
 			const aiVector3D& texcoord = mesh->mTextureCoords[0][i];
 			vertex.texcoord = glm::vec2(texcoord.x, texcoord.y);
+		}
+		if(mesh->HasTangentsAndBitangents()) {
+			const aiVector3D& tangent = mesh->mTangents[i];
+			const aiVector3D& bitangent = mesh->mBitangents[i];
+			const glm::vec3 direction(tangent.x, tangent.y, tangent.z);
+			const glm::vec3 bitangentDirection(bitangent.x, bitangent.y, bitangent.z);
+			const float handedness = glm::dot(glm::cross(vertex.normal, direction),
+				bitangentDirection) < 0.0f ? -1.0f : 1.0f;
+			vertex.tangent = glm::vec4(direction, handedness);
 		}
 		vertices.push_back(vertex);
 	}
