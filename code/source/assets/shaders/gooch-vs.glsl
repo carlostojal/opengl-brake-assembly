@@ -9,6 +9,7 @@ layout(location = 1) in vec3 inPosition;
 layout(location = 2) in vec3 inNormal;
 
 uniform mat4 ModelMatrix;
+uniform mat3 NormalMatrix;
 
 layout(std140) uniform Camera {
 	mat4 ViewMatrix;
@@ -22,6 +23,6 @@ void main(void) {
 	mat4 modelView = ViewMatrix * ModelMatrix;
 	vec4 viewPosition = modelView * vec4(inPosition, 1.0);
 	exPosition = viewPosition.xyz;
-	exNormal = transpose(inverse(mat3(modelView))) * inNormal;
+	exNormal = NormalMatrix * inNormal;
 	gl_Position = ProjectionMatrix * viewPosition;
 }

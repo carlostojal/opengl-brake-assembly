@@ -32,7 +32,7 @@ struct DirectionalLight {
 uniform Material material;
 uniform DirectionalLight light;
 uniform vec3 AmbientLightColor;
-uniform mat4 ModelMatrix;
+uniform mat3 NormalMatrix;
 uniform sampler2D NormalMap;
 
 layout(std140) uniform Camera {
@@ -149,11 +149,10 @@ vec3 normalFromDiskGrooves(inout vec3 baseColor, inout float shininess) {
 	vec3 gradient = vec3(heightGradient, 0.0);
 	gradient -= localNormal * dot(localNormal, gradient);
 	vec3 bumpedLocalNormal = normalize(localNormal - mask * resolved * gradient);
-	mat3 normalMatrix = transpose(inverse(mat3(ViewMatrix * ModelMatrix)));
 	// Unresolved machining marks contribute a broader highlight rather than flickering rings.
 	shininess = mix(shininess, shininess * 0.65, mask * (1.0 - resolved));
 	baseColor *= 1.0 - 0.035 * mask * resolved * profile;
-	return normalize(normalMatrix * bumpedLocalNormal);
+	return normalize(NormalMatrix * bumpedLocalNormal);
 
 }
 

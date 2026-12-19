@@ -11,6 +11,7 @@ layout(location = 3) in vec2 inTexcoord;
 layout(location = 4) in vec4 inTangent;
 
 uniform mat4 ModelMatrix;
+uniform mat3 NormalMatrix;
 
 layout(std140) uniform Camera {
 	mat4 ViewMatrix;
@@ -28,7 +29,7 @@ void main(void) {
 	mat4 modelView = ViewMatrix * ModelMatrix;
 	vec4 viewPosition = modelView * vec4(inPosition, 1.0);
 	exPosition = viewPosition.xyz;
-	exNormal = transpose(inverse(mat3(modelView))) * inNormal;
+	exNormal = NormalMatrix * inNormal;
 	exLocalPosition = inPosition;
 	exLocalNormal = inNormal;
 	exTexcoord = inTexcoord;
