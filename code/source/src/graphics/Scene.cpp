@@ -135,7 +135,7 @@ void Scene::renderNode(const SceneObject& node) const {
 		node.getShader()->setLight(this->light_ ? *this->light_ : disabledLight);
 		node.getShader()->setAmbientLightColor(this->ambientLightColor_);
 	}
-	node.render();
+	node.render(this->camera_ ? this->camera_->getViewMatrix() : glm::mat4(1.0f));
 	for(const SceneObject* child : node.getConstChildren()) {
 		if(child) {
 			this->renderNode(*child);

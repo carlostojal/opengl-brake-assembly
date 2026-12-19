@@ -179,12 +179,13 @@ namespace brake_assembly::graphics {
 		glm::mat4 getWorldTransform(void) const;
 
 		/**
-		 * @brief Bind the shader, upload ModelMatrix and material properties and draw the mesh.
+		 * @brief Upload ModelMatrix, optional view-space NormalMatrix, material properties and draw the mesh.
+		 * The scene must bind this object's shader before calling render.
 		 * Bind material textures and samplers for this draw, then unbind them and activate texture unit 0.
 		 * Objects without a mesh or an assigned shader draw nothing.
 		 * Child traversal is managed by the scene.
 		 */
-		virtual void render(void) const;
+		virtual void render(const glm::mat4& viewMatrix = glm::mat4(1.0f)) const;
 
 		/**
 		 * @brief Associate shared mesh geometry with this object.

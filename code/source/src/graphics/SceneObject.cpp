@@ -131,13 +131,17 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 	return this->getLocalTransform();
 }
 
-void SceneObject::render(void) const {
+void SceneObject::render(const glm::mat4& viewMatrix) const {
 	// brake_assembly::logging::Logger::info("Rendering object " + this->name_);
 	if(!this->mesh_ || !this->shader_) {
 		return;
 	}
-	this->shader_->bind();
-	this->shader_->setMat4("ModelMatrix", this->getWorldTransform());
+	const glm::mat4 modelMatrix = this->getWorldTransform();
+	this->shader_->setMat4("ModelMatrix", modelMatrix);
+	if(this->shader_->hasUniform("NormalMatrix")) {
+		const glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(viewMatrix * modelMatrix)));
+		this->shader_->setMat3("NormalMatrix", normalMatrix);
+	}
 	static const Material defaultMaterial;
 	const Material& material = this->material_ ? *this->material_ : defaultMaterial;
 	this->shader_->setMaterial(material);
