@@ -171,7 +171,7 @@ namespace brake_assembly::graphics {
 		ProjectionType getProjectionType(void) const;
 
 		/**
-		 * @brief Set the width-to-height ratio and update the active projection.
+		 * @brief Set the width-to-height ratio; update the projection only when the ratio changes.
 		 * @param aspectRatio Positive framebuffer width divided by height.
 		 * @throws std::invalid_argument If the ratio is non-finite or not positive.
 		 */

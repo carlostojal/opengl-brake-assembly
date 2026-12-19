@@ -185,8 +185,10 @@ void Camera::setAspectRatio(float aspectRatio) {
 	if(!std::isfinite(aspectRatio) || aspectRatio <= 0.0f) {
 		throw std::invalid_argument("Camera aspect ratio must be finite and positive.");
 	}
-	this->aspectRatio_ = aspectRatio;
-	this->updateProjection();
+	if(this->aspectRatio_ != aspectRatio) {
+		this->aspectRatio_ = aspectRatio;
+		this->updateProjection();
+	}
 }
 
 void Camera::bind(void) const {
@@ -197,8 +199,9 @@ void Camera::bind(void) const {
 }
 
 void Camera::updateView(void) {
-	this->viewMatrix_ = glm::mat4_cast(glm::conjugate(this->orientation_)) *
-		glm::translate(glm::mat4(1.0f), -this->position_);
+	const glm::vec3 forward = this->orientation_ * glm::vec3(0.0f, 0.0f, -1.0f);
+	const glm::vec3 up = this->orientation_ * glm::vec3(0.0f, 1.0f, 0.0f);
+	this->viewMatrix_ = glm::lookAt(this->position_, this->position_ + forward, up);
 	this->uploadMatrix(0, this->viewMatrix_);
 }
 
