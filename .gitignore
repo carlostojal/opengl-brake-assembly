@@ -18,3 +18,4 @@ media/*.out
 media/*.synctex.gz
 media/*.fls
 media/*.fdb_latexmk
+media/demo.mp4
