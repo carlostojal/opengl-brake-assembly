@@ -121,24 +121,45 @@ void Shader::unbind(void) {
 
 void Shader::setMat4(const std::string& name, const glm::mat4& matrix) const {
 	this->requireBound();
-	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	const GLint location = this->uniformLocation(name);
 	if(location < 0) {
 		throw std::invalid_argument("Matrix uniform '" + name + "' is missing or inactive.");
 	}
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
+GLint Shader::uniformLocation(const std::string& name) const {
+	const std::unordered_map<std::string, GLint>::const_iterator found = this->uniformLocations_.find(name);
+	if(found != this->uniformLocations_.end()) {
+		return found->second;
+	}
+	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	this->uniformLocations_.emplace(name, location);
+	return location;
+}
+
+void Shader::setMat3(const std::string& name, const glm::mat3& matrix) const {
+	this->requireBound();
+	const GLint location = this->uniformLocation(name);
+	if(location < 0) {
+		throw std::invalid_argument("Matrix uniform '" + name + "' is missing or inactive.");
+	}
+	glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
+}
+
 void Shader::requireBound(void) const {
+#ifndef NDEBUG
 	GLint activeProgram = 0;
 	glGetIntegerv(GL_CURRENT_PROGRAM, &activeProgram);
 	if(static_cast<GLuint>(activeProgram) != this->program_) {
 		throw std::logic_error("Bind the shader program before setting uniforms.");
 	}
+#endif
 }
 
 void Shader::setVec3(const std::string& name, const glm::vec3& vector) const {
 	this->requireBound();
-	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	const GLint location = this->uniformLocation(name);
 	if(location < 0) {
 		throw std::invalid_argument("Vector uniform '" + name + "' is missing or inactive.");
 	}
@@ -147,7 +168,7 @@ void Shader::setVec3(const std::string& name, const glm::vec3& vector) const {
 
 void Shader::setFloat(const std::string& name, float value) const {
 	this->requireBound();
-	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	const GLint location = this->uniformLocation(name);
 	if(location < 0) {
 		throw std::invalid_argument("Scalar uniform '" + name + "' is missing or inactive.");
 	}
@@ -156,7 +177,7 @@ void Shader::setFloat(const std::string& name, float value) const {
 
 void Shader::setUInt(const std::string& name, std::uint32_t value) const {
 	this->requireBound();
-	const GLint location = glGetUniformLocation(this->program_, name.c_str());
+	const GLint location = this->uniformLocation(name);
 	if(location < 0) {
 		throw std::invalid_argument("Unsigned integer uniform '" + name + "' is missing or inactive.");
 	}
@@ -166,29 +187,29 @@ void Shader::setUInt(const std::string& name, std::uint32_t value) const {
 void Shader::setMaterial(const Material& material) const {
 	this->requireBound();
 	// OpenGL ignores location -1, allowing flat or diagnostic shaders to omit material properties.
-	glUniform3fv(glGetUniformLocation(this->program_, "material.baseColor"),
+	glUniform3fv(this->uniformLocation("material.baseColor"),
 		1, glm::value_ptr(material.getBaseColor()));
-	glUniform3fv(glGetUniformLocation(this->program_, "material.specularColor"),
+	glUniform3fv(this->uniformLocation("material.specularColor"),
 		1, glm::value_ptr(material.getSpecularColor()));
-	glUniform1f(glGetUniformLocation(this->program_, "material.shininess"), material.getShininess());
-	glUniform1f(glGetUniformLocation(this->program_, "material.ambientStrength"), material.getAmbientStrength());
-	glUniform1i(glGetUniformLocation(this->program_, "material.normalMode"), static_cast<int>(material.getNormalMode()));
-	glUniform1f(glGetUniformLocation(this->program_, "material.normalMapStrength"), material.getNormalMapStrength());
+	glUniform1f(this->uniformLocation("material.shininess"), material.getShininess());
+	glUniform1f(this->uniformLocation("material.ambientStrength"), material.getAmbientStrength());
+	glUniform1i(this->uniformLocation("material.normalMode"), static_cast<int>(material.getNormalMode()));
+	glUniform1f(this->uniformLocation("material.normalMapStrength"), material.getNormalMapStrength());
 	material.configureShader(*this);
 }
 
 void Shader::setLight(const Light& light) const {
 	this->requireBound();
-	glUniform3fv(glGetUniformLocation(this->program_, "light.direction"),
+	glUniform3fv(this->uniformLocation("light.direction"),
 		1, glm::value_ptr(light.getDirection()));
-	glUniform3fv(glGetUniformLocation(this->program_, "light.color"),
+	glUniform3fv(this->uniformLocation("light.color"),
 		1, glm::value_ptr(light.getColor()));
-	glUniform1f(glGetUniformLocation(this->program_, "light.intensity"), light.getIntensity());
+	glUniform1f(this->uniformLocation("light.intensity"), light.getIntensity());
 }
 
 void Shader::setAmbientLightColor(const glm::vec3& color) const {
 	this->requireBound();
-	glUniform3fv(glGetUniformLocation(this->program_, "AmbientLightColor"), 1, glm::value_ptr(color));
+	glUniform3fv(this->uniformLocation("AmbientLightColor"), 1, glm::value_ptr(color));
 }
 
 void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
@@ -206,9 +227,9 @@ void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
 
 void Shader::setInt(const std::string& name, int value) const {
 	this->requireBound();
-	glUniform1i(glGetUniformLocation(this->program_, name.c_str()), value);
+	glUniform1i(this->uniformLocation(name), value);
 }
 
 bool Shader::hasUniform(const std::string& name) const {
-	return glGetUniformLocation(this->program_, name.c_str()) >= 0;
+	return this->uniformLocation(name) >= 0;
 }
