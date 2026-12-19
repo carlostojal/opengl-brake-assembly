@@ -43,13 +43,14 @@ void OrbitCameraController::orbit(float yawDelta, float pitchDelta) {
 	if(!std::isfinite(distance) || distance <= 0.0f) {
 		throw std::invalid_argument("Camera must be separated from the orbital target.");
 	}
-	const float yaw = std::atan2(offset.x, offset.z) + glm::radians(std::remainder(yawDelta, 360.0f));
-	const float elevation = glm::degrees(std::asin(std::clamp(offset.y / distance, -1.0f, 1.0f)));
-	const float pitch = glm::radians(std::clamp(elevation + pitchDelta, -89.0f, 89.0f));
-	const glm::vec3 position = this->target_ + distance * glm::vec3(
-		std::sin(yaw) * std::cos(pitch), std::sin(pitch), std::cos(yaw) * std::cos(pitch));
-	this->camera_->setPosition(position);
-	this->camera_->lookAt(this->target_);
+	const glm::quat yaw = glm::angleAxis(glm::radians(std::remainder(yawDelta, 360.0f)),
+		glm::vec3(0.0f, 1.0f, 0.0f));
+	const glm::quat pitch = glm::angleAxis(glm::radians(std::remainder(-pitchDelta, 360.0f)),
+		glm::vec3(1.0f, 0.0f, 0.0f));
+	// Left multiplication rotates around world Y; right multiplication around camera-local X.
+	const glm::quat orientation = glm::normalize(yaw * this->camera_->getOrientation() * pitch);
+	this->camera_->setOrientation(orientation);
+	this->camera_->setPosition(this->target_ + orientation * glm::vec3(0.0f, 0.0f, distance));
 }
 
 void OrbitCameraController::zoom(float amount) {

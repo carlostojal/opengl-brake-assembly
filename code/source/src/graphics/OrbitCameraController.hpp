@@ -53,7 +53,7 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Orbit around the target while preserving distance and looking at it.
 		 * @param yawDelta Horizontal rotation in degrees around world +Y.
-		 * @param pitchDelta Elevation change in degrees, clamped to [-89, 89] to avoid pole flips.
+		 * @param pitchDelta Rotation in degrees towards camera-local +Y, with no pole clamp.
 		 * @throws std::invalid_argument If an angle is non-finite or the camera is at the target.
 		 */
 		void orbit(float yawDelta, float pitchDelta);
