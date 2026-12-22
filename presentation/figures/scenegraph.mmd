@@ -1,0 +1,22 @@
+classDiagram
+direction TB
+class BrakeAssemblyScene
+class Scene
+class SceneObject
+class Camera
+class Light
+class Mesh
+class Shader
+class Material
+class Texture
+class Sampler
+Scene <|-- BrakeAssemblyScene
+Scene "1" *-- "1..*" SceneObject
+Scene "1" o-- "0..1" Camera
+Scene "1" o-- "0..1" Light
+SceneObject "0..1" -- "0..*" SceneObject : parent / children
+SceneObject "0..*" o-- "0..1" Mesh
+SceneObject "0..*" o-- "0..1" Shader
+SceneObject "0..*" o-- "0..1" Material
+Material "0..*" o-- "0..*" Texture
+Material "0..*" o-- "0..*" Sampler

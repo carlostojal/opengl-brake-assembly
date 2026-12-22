@@ -1,0 +1,17 @@
+digraph UML {
+ graph [rankdir=TB, bgcolor="transparent", nodesep=.35, ranksep=.55, splines=polyline]
+ node [shape=box, style=filled, fillcolor="#f5f5f5", color="#555555", fontname="Helvetica", fontsize=12, margin=".12,.08"]
+ edge [fontname="Helvetica",fontsize=9,color="#555555",arrowsize=.8]
+ BrakeAssemblyScene -> Scene [arrowhead=empty]
+ Scene -> SceneObject [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="1..*"]
+ Scene -> Camera [dir=both,arrowtail=odiamond,arrowhead=none]
+ Scene -> Light [dir=both,arrowtail=odiamond,arrowhead=none]
+ SceneObject -> SceneObject [arrowhead=none,label="parent / children"]
+ SceneObject -> Mesh [dir=both,arrowtail=odiamond,arrowhead=none]
+ SceneObject -> Shader [dir=both,arrowtail=odiamond,arrowhead=none]
+ SceneObject -> Material [dir=both,arrowtail=odiamond,arrowhead=none]
+ Material -> Texture [dir=both,arrowtail=odiamond,arrowhead=none]
+ Material -> Sampler [dir=both,arrowtail=odiamond,arrowhead=none]
+ {rank=same; Camera; SceneObject; Light}
+ {rank=same; Mesh; Shader; Material}
+}

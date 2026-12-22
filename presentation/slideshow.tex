@@ -1,0 +1,365 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage{amsmath,graphicx,listings,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\lstset{basicstyle=\ttfamily\small,keywordstyle=\color{blue},commentstyle=\color{gray},showstringspaces=false,breaklines=true,columns=fullflexible}
+\graphicspath{{../docs/screenshots/}{figures/}}
+\title[OpenGL Brake Assembly]{OpenGL Brake Assembly}
+\subtitle{Computer Graphics for Games -- Video Report}
+\author[Carlos Tojal]{Carlos Caba\c{c}o Tojal (116387)\\\texttt{carlos.c.tojal@gmail.com}}
+\institute{Instituto Superior T\'ecnico\\MEIC}
+\date{2026/27}
+\begin{document}
+\section{Introduction}
+\begin{frame}
+  \titlepage
+\end{frame}
+\begin{frame}{Project overview}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{itemize}
+\item Interactive visualization of an automotive brake assembly.
+\item Engineering and realistic rendering modes.
+\item Physically motivated mechanical interactions.
+\item Custom OpenGL graphics engine.
+\end{itemize}
+\column{.49\textwidth}
+\includegraphics[width=\linewidth]{realistic.png}
+\end{columns}
+\note{Show a roughly ten-second montage of live footage.}
+\end{frame}
+\section{Mandatory Challenges}
+\subsection{Generic Scenegraph}
+\begin{frame}{Generic Scenegraph}
+\framesubtitle{Mandatory Challenges}
+\centering
+\includegraphics[width=.94\linewidth,height=.82\textheight,keepaspectratio]{scenegraph.pdf}
+\end{frame}
+\begin{frame}{Generic Scenegraph: brake assembly hierarchy}
+\centering
+\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{hierarchy.pdf}
+\[
+M_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{BoltGroup}}M_{\mathrm{Bolt\_001,local}}
+\]
+\small
+\begin{itemize}
+\item Hub rotation carries the disk and all five bolts.
+\item Each bolt has an independent axial translation and rotation. The caliper remains fixed.
+\end{itemize}
+\note{Demonstrate spinning the assembly while toggling an individual bolt.}
+\end{frame}
+\begin{frame}[fragile]{Generic Scenegraph: rendering}
+\begin{columns}[T]
+\column{.35\textwidth}
+\begin{itemize}
+\item Depth-first traversal.
+\item Model and normal matrices per object.
+\item Shared mesh, shader and material resources.
+\item Camera matrices in a UBO.
+\end{itemize}
+\column{.63\textwidth}
+\small\texttt{SceneObject::render()} (excerpt)
+\begin{lstlisting}[language=C++]
+const glm::mat4 modelMatrix =
+    this->getWorldTransform();
+this->shader_->setMat4("ModelMatrix",
+    modelMatrix);
+// ...
+this->shader_->setMaterial(material);
+material.bindTextures(*this->shader_);
+this->mesh_->draw();
+material.unbindTextures();
+\end{lstlisting}
+\end{columns}
+\end{frame}
+\subsection{Illumination Model}
+\begin{frame}[fragile]{Non physically-based "photorealistic" lighting model}
+\framesubtitle{Blinn--Phong (Realistic Mode)}
+\begin{columns}[T]
+\column{.39\textwidth}
+\[
+\mathbf H=\frac{\mathbf L+\mathbf V}{\|\mathbf L+\mathbf V\|}
+\]
+\[
+d=\max(\mathbf N\cdot\mathbf L,0)
+\]
+\[
+s=\max(\mathbf N\cdot\mathbf H,0)^n
+\]
+\small Material-specific diffuse color, specular color and shininess.
+\column{.59\textwidth}
+\small\texttt{blinn-phong-fs.glsl} (excerpt)
+\begin{lstlisting}
+float diffuseFactor =
+    max(dot(normal, lightDirection), 0.0);
+vec3 halfVector = lightDirection
+    + viewDirection;
+// When lit and H is nonzero:
+specularFactor = pow(max(dot(normal,
+    normalize(halfVector)), 0.0), shininess);
+vec3 diffuse = baseColor * diffuseFactor;
+vec3 specular = material.specularColor
+    * specularFactor;
+\end{lstlisting}
+\end{columns}
+\vfill\scriptsize Reference: J. F. Blinn, SIGGRAPH 1977.
+\end{frame}
+\begin{frame}[fragile]{Non-photorealistic lighting/shading model with silhouette}
+\framesubtitle{Gooch shading (Engineering Mode)}
+\begin{columns}[T]
+\column{.40\textwidth}
+\[
+t=\frac{1+\mathbf N\cdot\mathbf L}{2}
+\]
+\[
+C=(1-t)C_{\mathrm{cool}}+tC_{\mathrm{warm}}
+\]
+\begin{itemize}
+\item Cool and warm tones retain surface detail.
+\item View-dependent black silhouettes.
+\end{itemize}
+\column{.58\textwidth}
+\small\texttt{gooch-fs.glsl} (excerpt)
+\begin{lstlisting}
+float facingLight = dot(normal,
+    lightDirection);
+float tone = clamp(0.5 *
+    (facingLight + 1.0), 0.0, 1.0);
+vec3 cool = CoolColor +
+    CoolMix * material.baseColor;
+vec3 warm = WarmColor +
+    WarmMix * material.baseColor;
+vec3 surface = mix(cool, warm, tone);
+\end{lstlisting}
+\end{columns}
+\vfill\scriptsize Reference: Gooch et al., SIGGRAPH 1998.
+\end{frame}
+\begin{frame}{Illumination Model: comparison}
+\begin{columns}[T]
+\column{.49\textwidth}
+\centering Engineering Mode\\
+\includegraphics[width=\linewidth]{engineering.png}
+\column{.49\textwidth}
+\centering Realistic Mode\\
+\includegraphics[width=\linewidth]{realistic.png}
+\end{columns}
+\small\centering Live comparison: lighting on/off (L) and default/grazing light (K).
+\note{Show both modes lit and unlit, then change light direction without moving the camera. Repository captures illustrate the modes; use the current build for the live comparison.}
+\end{frame}
+\section{Selected Challenges}
+\subsection{Real-time manipulation of objects with the mouse}
+\begin{frame}{Real-time manipulation of objects with the mouse}
+\framesubtitle{Selected Challenges}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{itemize}
+\item Right drag: orbit the camera.
+\item Scroll over disk: angular impulse.
+\item Scroll elsewhere: zoom.
+\item Click bolt: screw in/out.
+\item Hold caliper: braking pressure.
+\end{itemize}
+\column{.50\textwidth}
+\includegraphics[width=\linewidth]{bolt-animation.png}
+\end{columns}
+\end{frame}
+\begin{frame}[fragile]{Object picking}
+\framesubtitle{Real-time manipulation of objects with the mouse}
+\begin{columns}[T]
+\column{.43\textwidth}
+\begin{itemize}
+\item Write object IDs to the stencil buffer during normal rendering.
+\item Depth test retains the visible object's ID.
+\item Read the clicked pixel and invoke its callback.
+\end{itemize}
+\column{.55\textwidth}
+\small\texttt{Scene::render()} / \texttt{renderNode()}
+\begin{lstlisting}[language=C++]
+glStencilOp(GL_KEEP, GL_KEEP,
+    GL_REPLACE);
+glStencilFunc(GL_ALWAYS,
+    node.getID(), 0xFF);
+\end{lstlisting}
+\small\texttt{Application::pickObject()}
+\begin{lstlisting}[language=C++]
+glReadPixels(x, y, 1, 1,
+    GL_STENCIL_INDEX,
+    GL_UNSIGNED_INT, &id);
+\end{lstlisting}
+\end{columns}
+\note{Explain that IDs are limited to 255 drawable nodes. The application reads before buffer swapping, scales cursor coordinates to framebuffer pixels and dispatches the selected node's callback.}
+\end{frame}
+\begin{frame}{Mechanical interaction: brake model}
+\framesubtitle{Real-time manipulation of objects with the mouse}
+\begin{columns}[T]
+\column{.60\textwidth}
+\centering
+\begin{tikzpicture}[x=.82cm,y=.82cm,>=Latex,semithick,font=\scriptsize]
+% pressure boundary and branches, ideal hydraulic network
+\node[above] at (0,3.8) {Input $P=3\,\mathrm{kPa}$ (mouse hold)};
+\draw[blue,thick] (0,3.8)--(0,3.25)--(-3.1,3.25)--(-3.1,2.1);
+\draw[blue,thick] (0,3.25)--(3.1,3.25)--(3.1,2.1);
+\fill[blue] (0,3.25) circle (.055);
+% opposed single acting piston schematic
+\draw (-3.5,1.3) rectangle (-1.6,2.1);
+\draw[fill=gray!30] (-2.25,1.3) rectangle (-2.08,2.1);
+\draw (-2.08,1.65)--(-.87,1.65) (-2.08,1.75)--(-.87,1.75);
+\draw (1.6,1.3) rectangle (3.5,2.1);
+\draw[fill=gray!30] (2.08,1.3) rectangle (2.25,2.1);
+\draw (2.08,1.65)--(.87,1.65) (2.08,1.75)--(.87,1.75);
+\draw[fill=gray!50] (-.87,1.05) rectangle (-.6,2.35);
+\draw[fill=gray!50] (.6,1.05) rectangle (.87,2.35);
+\draw[fill=gray!15] (-.54,.6) rectangle (.54,2.8);
+\draw[->,red!75!black,thick] (-1.5,2.5)--(-.62,2.5) node[midway,above] {$F=PA$};
+\draw[->,red!75!black,thick] (1.5,2.5)--(.62,2.5) node[midway,above] {$F=PA$};
+\node at (-2.55,1.0) {Piston 1};
+\node at (2.55,1.0) {Piston 2};
+\node at (0,.25) {Disk};
+\draw[->,red!75!black] (0,.05)--(0,-.55) node[midway,right] {$\tau_b$};
+\node[draw,minimum width=1.5cm,minimum height=.65cm] (j) at (0,-1.0) {Rotor $J$};
+\draw[->] (-3.1,-1)--(j.west) node[midway,above] {Scroll impulse $I$};
+\draw[->] (j.east)--(3.1,-1) node[midway,above] {$\omega,\theta$};
+\node[below] at (0,-1.5) {Resisting torque $\tau_b=2\mu PA r_{\mathrm{eff}}$};
+\end{tikzpicture}
+\column{.38\textwidth}
+\begin{itemize}
+\item 2 opposed pistons, 44.5 mm diameter (CP5119).
+\item Pad friction coefficient $\mu=0.41$ (DS2500).
+\item Annular disk inertia: $J=\frac12m(R_o^2+R_i^2)$.
+\item Scroll: $\Delta\omega=I/J$.
+\end{itemize}
+\end{columns}
+\vfill\scriptsize Sources: AP Racing CP5119, Ferodo DS2500. Hydraulic symbol conventions based on ISO 1219-1. Rotor shown as a mechanical model block.
+\note{Pressure is an imposed input, not a simulated hydraulic circuit. No fluid dynamics or piston displacement is integrated. Scroll directly changes angular velocity through impulse divided by inertia.}
+\end{frame}
+\begin{frame}{Mechanical interaction: bolt motion}
+\framesubtitle{Real-time manipulation of objects with the mouse}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{itemize}
+\item Screw rotation follows axial motion using the thread pitch.
+\item Click toggles the target offset.
+\item Frame-based update can reverse direction during motion.
+\end{itemize}
+\[
+\theta=2\pi\frac{z}{p},\qquad p=2\ \mathrm{mm}
+\]
+\column{.49\textwidth}
+\includegraphics[width=\linewidth]{bolt-animation.png}
+\end{columns}
+\note{Demonstrate rotation, braking, screw in/out and reversal.}
+\end{frame}
+\subsection{Shader-based special effects}
+\begin{frame}[fragile]{Shader-based special effects}
+\framesubtitle{Caliper normal mapping}
+\begin{columns}[T]
+\column{.40\textwidth}
+\begin{itemize}
+\item Normal map baked in Blender.
+\item Assimp supplies tangents and UVs.
+\item TBN basis transforms sampled normals into view space.
+\end{itemize}
+\[
+\mathbf N'=\operatorname{normalize}(\mathrm{TBN}(2\mathbf c-1))
+\]
+\column{.58\textwidth}
+\small\texttt{normalFromMap()} (excerpt)
+\begin{lstlisting}
+vec3 tangent = normalize(exTangent.xyz
+    - normal * dot(normal, exTangent.xyz));
+vec3 bitangent = cross(normal, tangent)
+    * exTangent.w;
+mat3 tangentToView =
+    mat3(tangent, bitangent, normal);
+vec3 mappedNormal =
+    texture(NormalMap, exTexcoord).xyz
+    * 2.0 - 1.0;
+// ...
+return normalize(tangentToView *
+    normalize(mappedNormal));
+\end{lstlisting}
+\end{columns}
+\note{Show the caliper's normal-map PNG in Blender or the file viewer, then the live close-up under the two light directions.}
+\end{frame}
+\subsection{Realistic or stylised solid material using procedural noise}
+\begin{frame}{Realistic or stylised solid material using procedural noise}
+\framesubtitle{Machined cast iron disk}
+\begin{columns}[T]
+\column{.48\textwidth}
+\small Idealized groove profile
+\[
+h(r)=-\frac D2[1+\cos(2\pi fr)]
+\]
+\begin{itemize}
+\item $f=4800\ \mathrm{m}^{-1}$ (208 $\mu$m spacing).
+\item $D=5.5\ \mu$m peak-to-valley.
+\item Value noise varies spacing, depth and wear.
+\item Surface normal follows the height gradient.
+\end{itemize}
+\column{.50\textwidth}
+\includegraphics[width=\linewidth]{disk-shader-closeup.png}
+\end{columns}
+\vfill\scriptsize Dizdar et al. (2020), grey cast iron: $R_{sm}=210\ \mu$m, $R_a=1.76\ \mu$m. Nominal values informed by the paper; noise is visual tuning.
+\end{frame}
+\begin{frame}[fragile]{Procedural disk surface: filtering}
+\framesubtitle{Realistic or stylised solid material using procedural noise}
+\begin{columns}[T]
+\column{.43\textwidth}
+\begin{itemize}
+\item Radial and face-normal masks restrict grooves to the contact surface.
+\item Fragment footprint estimates whether rings are resolvable.
+\item Unresolved rings fade into a broader specular highlight.
+\end{itemize}
+\column{.55\textwidth}
+\small\texttt{normalFromDiskGrooves()} (excerpt)
+\begin{lstlisting}
+float footprint = fwidth(phase)
+    * max(1.0, sharpness);
+float resolved = 1.0 -
+    smoothstep(0.15, 0.75, footprint);
+// ...
+shininess = mix(shininess,
+    shininess * 0.65,
+    mask * (1.0 - resolved));
+\end{lstlisting}
+\end{columns}
+\note{Show grazing light, zoom and orbit. Explain that local coordinates keep grooves attached to the rotating mesh.}
+\end{frame}
+\section{Post-mortem}
+\begin{frame}{Post-mortem}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{What went well}
+\begin{itemize}
+\item Reusable graphics resources.
+\item Separation of graphics and mechanical models.
+\item One-pass object identification.
+\end{itemize}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{What did not go so well}
+\begin{itemize}
+\item Mesh export artifacts.
+\item Subpixel surface detail and aliasing.
+\item Cross-platform release packaging.
+\end{itemize}
+\end{block}
+\end{columns}
+\begin{block}{Lessons learned}
+Validate assets and shading incrementally. Test release packaging early.
+\end{block}
+\end{frame}
+\begin{frame}{Conclusion}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{itemize}
+\item Generic scenegraph.
+\item Two complementary illumination models.
+\item Interactive mechanical behavior.
+\item Procedural and texture-based surface detail.
+\end{itemize}
+\column{.50\textwidth}
+\includegraphics[width=\linewidth]{realistic.png}
+\end{columns}
+\end{frame}
+\end{document}

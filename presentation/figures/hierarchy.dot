@@ -1,0 +1,9 @@
+digraph Tree {
+ graph [rankdir=TB, bgcolor="transparent", nodesep=.15, ranksep=.33, ordering=out]
+ node [shape=box, style=filled, fillcolor="#f5f5f5", color="#777777",fontname="Helvetica",fontsize=12,margin=".10,.06"]
+ edge [arrowhead=none,color="#777777"]
+ BrakeAssembly [fillcolor="#e6edf9",color="#344e86"]; Hub [fillcolor="#e6edf9",color="#344e86"]; BoltGroup [fillcolor="#e6edf9",color="#344e86"]; Bolt_001 [fillcolor="#e6edf9",color="#344e86"]
+ BrakeAssembly -> Hub [color="#344e86",penwidth=2]; BrakeAssembly -> Caliper
+ Hub -> Disk; Hub -> BoltGroup [color="#344e86",penwidth=2]
+ BoltGroup -> Bolt_001 [color="#344e86",penwidth=2]; BoltGroup -> Bolt_002; BoltGroup -> Bolt_003; BoltGroup -> Bolt_004; BoltGroup -> Bolt_005
+}

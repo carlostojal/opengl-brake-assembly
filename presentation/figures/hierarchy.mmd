@@ -1,0 +1,12 @@
+flowchart TD
+    Root[BrakeAssembly] --- Hub
+    Root --- Caliper
+    Hub --- Disk
+    Hub --- Group[BoltGroup]
+    Group --- B1[Bolt_001]
+    Group --- B2[Bolt_002]
+    Group --- B3[Bolt_003]
+    Group --- B4[Bolt_004]
+    Group --- B5[Bolt_005]
+    classDef path fill:#e6edf9,stroke:#344e86,stroke-width:2px
+    class Root,Hub,Group,B1 path
