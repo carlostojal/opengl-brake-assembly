@@ -1,7 +1,7 @@
 name: A5 Windows release and source archives
 on:
   push:
-    branches: [a5-submission]
+    branches: [a5-submission, a5-simplification]
   workflow_dispatch:
 permissions:
   contents: read
