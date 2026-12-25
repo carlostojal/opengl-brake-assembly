@@ -17,7 +17,6 @@ namespace brake_assembly::physics {
 		/**
 		 * @brief Construct a rotor at rest with zero angular position.
 		 * @param momentOfInertia Finite, positive axial moment of inertia in kg m².
-		 * @throws std::invalid_argument If the moment of inertia is non-finite or not positive.
 		 */
 		explicit RigidRotorDynamics(double momentOfInertia);
 
@@ -27,23 +26,18 @@ namespace brake_assembly::physics {
 		virtual ~RigidRotorDynamics();
 
 		/**
-		 * @brief Integrate angular position and velocity under constant torque during this interval.
-		 * Braking opposes motion and holds at rest against torque up to its magnitude.
+		 * @brief Integrate angular position and velocity under constant braking torque.
+		 * Braking opposes motion and stops at zero angular velocity.
 		 * A stop within the interval is integrated at its actual time, without braking-induced reversal.
 		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
-		 * @param netTorque Finite signed net torque in N m. Defaults to zero.
 		 * @param brakingTorque Finite, nonnegative resisting torque magnitude in N m. Defaults to zero.
-		 * @throws std::invalid_argument If elapsed time or torque is invalid.
-		 * @throws std::overflow_error If the resulting state cannot be represented.
 		 */
-		void update(double elapsedSeconds, double netTorque = 0.0, double brakingTorque = 0.0);
+		void update(double elapsedSeconds, double brakingTorque = 0.0);
 
 		/**
 		 * @brief Change angular velocity instantaneously by impulse divided by inertia.
 		 * Angular position is unchanged. Signed impulses may accelerate, slow or reverse rotation.
 		 * @param impulse Finite signed angular impulse in N m s.
-		 * @throws std::invalid_argument If the impulse is non-finite.
-		 * @throws std::overflow_error If the resulting velocity cannot be represented.
 		 */
 		void applyAngularImpulse(double impulse);
 

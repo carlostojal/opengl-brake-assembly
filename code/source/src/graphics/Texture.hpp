@@ -25,7 +25,6 @@ namespace brake_assembly::graphics {
 		 * @param height Positive image height in pixels.
 		 * @param rgba Four bytes per pixel, with rows starting at the bottom of the image.
 		 * @throws std::invalid_argument If dimensions or data size are invalid.
-		 * @throws std::logic_error If no OpenGL context is current.
 		 * @throws std::runtime_error If texture allocation fails.
 		 */
 		Texture(int width, int height, const std::vector<std::uint8_t>& rgba);

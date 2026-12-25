@@ -4,7 +4,6 @@
 ///
 
 #include "Mesh.hpp"
-#include <GLFW/glfw3.h>
 
 #include <cstddef>
 #include <limits>
@@ -23,14 +22,7 @@ Mesh::Mesh(const std::vector<MeshVertex>& vertices, const std::vector<GLuint>& i
 			throw std::invalid_argument("Mesh index is outside the vertex array.");
 		}
 	}
-	if(!glfwGetCurrentContext() || !glGenVertexArrays) {
-		throw std::logic_error("Mesh upload requires a current OpenGL context and initialized GLEW.");
-	}
 
-	GLint previousVao = 0;
-	GLint previousBuffer = 0;
-	glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &previousVao);
-	glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previousBuffer);
 	glGenVertexArrays(1, &this->vao_);
 	glGenBuffers(1, &this->vbo_);
 	glGenBuffers(1, &this->ebo_);
@@ -55,8 +47,8 @@ Mesh::Mesh(const std::vector<MeshVertex>& vertices, const std::vector<GLuint>& i
 		reinterpret_cast<const void*>(offsetof(MeshVertex, tangent)));
 
 	const GLenum error = glGetError();
-	glBindVertexArray(previousVao);
-	glBindBuffer(GL_ARRAY_BUFFER, previousBuffer);
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	if(error != GL_NO_ERROR || !this->vao_ || !this->vbo_ || !this->ebo_) {
 		this->cleanup();
 		throw std::runtime_error("Failed to upload mesh buffers to OpenGL.");
@@ -84,13 +76,7 @@ void Mesh::cleanup(void) noexcept {
 }
 
 void Mesh::draw(void) const {
-	GLint previousVao = 0;
-	glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &previousVao);
 	glBindVertexArray(this->vao_);
 	glDrawElements(GL_TRIANGLES, this->indexCount_, GL_UNSIGNED_INT, nullptr);
-	glBindVertexArray(previousVao);
-}
-
-GLsizei Mesh::getIndexCount(void) const {
-	return this->indexCount_;
+	glBindVertexArray(0);
 }

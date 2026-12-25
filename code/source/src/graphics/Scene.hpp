@@ -38,7 +38,6 @@ namespace brake_assembly::graphics {
 		 * @param name Node name.
 		 * @param parent Parent node belonging to this scene, or nullptr for the root.
 		 * @return Created scene node. Its lifetime is managed by the scene.
-		 * @throws std::invalid_argument If the parent does not belong to this scene.
 		 * @throws std::overflow_error If no more node identifiers are available.
 		 */
 		SceneObject& createNode(const std::string& name, SceneObject* parent = nullptr);
@@ -49,13 +48,6 @@ namespace brake_assembly::graphics {
 		 * @return Pointer to node, including the root, or nullptr if not found.
 		 */
 		SceneObject* findNodeByID(std::uint32_t id);
-
-		/**
-		 * @brief Find a node by its name.
-		 * @param name Node name.
-		 * @return Pointer to the first matching node, including the root, or nullptr.
-		 */
-		SceneObject* findNodeByName(const std::string& name);
 
 		/**
 		 * @brief Replace the shader of the root and all currently owned scene nodes.
@@ -91,7 +83,6 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Set ambient illumination independently of the directional light.
 		 * @param color Finite, nonnegative RGB illumination. Defaults to white.
-		 * @throws std::invalid_argument If a component is negative or non-finite.
 		 */
 		void setAmbientLightColor(const glm::vec3& color);
 
@@ -104,9 +95,8 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Render the root and its descendants in depth-first order.
 		 * Update the assigned camera aspect ratio from the viewport and bind its buffer.
-		 * Write drawable node IDs (0 to 255) into the framebuffer's 8-bit stencil buffer.
+		 * Write drawable node IDs (1 to 255) into the framebuffer's 8-bit stencil buffer.
 		 * The caller must clear depth and stencil before rendering; stencil testing ends disabled.
-		 * @throws std::overflow_error If a drawable node ID exceeds 255.
 		 */
 		void render(void) const;
 
@@ -114,7 +104,6 @@ namespace brake_assembly::graphics {
 		 * @brief Invoke update callbacks in depth-first order, including nodes without meshes.
 		 * Callbacks may change transforms but must not modify the hierarchy during traversal.
 		 * @param elapsedSeconds Finite, nonnegative frame time in seconds.
-		 * @throws std::invalid_argument If the elapsed time is invalid.
 		 */
 		void update(double elapsedSeconds);
 

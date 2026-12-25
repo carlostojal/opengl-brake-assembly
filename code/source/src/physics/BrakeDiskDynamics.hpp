@@ -22,7 +22,6 @@ namespace brake_assembly::physics {
 		 * @param outerRadius Outer radius in meters, greater than the inner radius.
 		 * @param innerRadius Nonnegative bore radius in meters.
 		 * @param thickness Disk thickness in meters.
-		 * @throws std::invalid_argument If the parameters do not define a finite, positive inertia.
 		 */
 		BrakeDiskDynamics(double density, double outerRadius, double innerRadius, double thickness);
 
@@ -73,7 +72,6 @@ namespace brake_assembly::physics {
 		 * @param innerRadius Bore radius in meters.
 		 * @param thickness Thickness in meters.
 		 * @return Mass in kilograms.
-		 * @throws std::invalid_argument If mass or geometry is invalid.
 		 */
 		static double calculateMass(double density, double outerRadius, double innerRadius, double thickness);
 
@@ -84,7 +82,6 @@ namespace brake_assembly::physics {
 		 * @param innerRadius Bore radius in meters.
 		 * @param thickness Thickness in meters.
 		 * @return Moment of inertia in kg m².
-		 * @throws std::invalid_argument If mass or geometry is invalid.
 		 */
 		static double calculateMomentOfInertia(double density, double outerRadius,
 			double innerRadius, double thickness);

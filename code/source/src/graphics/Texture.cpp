@@ -4,7 +4,6 @@
 ///
 
 #include "Texture.hpp"
-#include <GLFW/glfw3.h>
 
 #include <limits>
 #include <stdexcept>
@@ -17,14 +16,6 @@ Texture::Texture(int width, int height, const std::vector<std::uint8_t>& rgba) :
 			static_cast<std::size_t>(height) / 4 ||
 		rgba.size() != static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4) {
 		throw std::invalid_argument("Texture requires positive dimensions and four bytes per pixel.");
-	}
-	if(!glfwGetCurrentContext()) {
-		throw std::logic_error("Texture upload requires a current OpenGL context.");
-	}
-	GLint maxSize = 0;
-	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
-	if(width > maxSize || height > maxSize) {
-		throw std::invalid_argument("Texture dimensions exceed the OpenGL limit.");
 	}
 
 	glGenTextures(1, &this->id_);

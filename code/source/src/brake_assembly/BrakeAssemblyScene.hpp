@@ -43,19 +43,11 @@ namespace brake_assembly {
 		/**
 		 * @brief Apply mode shaders and select the camera projection.
 		 * With lighting enabled, Realistic mode uses one Blinn-Phong shader, with per-material normal sources.
-		 * Framing at the orbital target, orientation, materials and lighting are preserved.
-		 * Camera distance may change to match the perspective field of view. Shader programs are reused.
+		 * Orientation, materials and lighting are preserved.
+		 * Each projection retains its own zoom. Shader programs are reused.
 		 * @param mode Engineering for Gooch and orthographic, or Realistic for Blinn-Phong and perspective.
-		 * @throws std::invalid_argument If the rendering mode is invalid.
-		 * @throws std::logic_error If the scene camera does not match the orbital controller.
 		 */
 		void setRenderMode(RenderMode mode);
-
-		/**
-		 * @brief Get the active rendering mode.
-		 * @return Active rendering mode.
-		 */
-		RenderMode getRenderMode(void) const;
 
 		/// Switch between the active lighting model and base material colors.
 		void toggleLighting(void);

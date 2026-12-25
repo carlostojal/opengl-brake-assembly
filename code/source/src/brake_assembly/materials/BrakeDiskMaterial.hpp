@@ -34,22 +34,12 @@ namespace brake_assembly {
 			}
 			shader.setInt("material.normalMode", proceduralNormalMode_);
 
-			// Turned grey cast iron reference: Dizdar et al. (2020), Table 1, GCI sample.
-			// https://doi.org/10.3390/atmos11060621 (RSm = 210 um, Ra = 1.76 um).
-			// Nominal spacing and roughness only; noise parameters are visual tuning.
-			shader.setFloat("GrooveFrequency", 4800.0f); // About 0.208 mm between rings.
+			// nominal groove geometry: dizdar et al. (2020), table 1.
+			// https://doi.org/10.3390/atmos11060621
+			// noise scale is visual tuning.
+			shader.setFloat("GrooveFrequency", 4800.0f); // about 0.208 mm between rings.
 			shader.setFloat("GrooveDepth", 0.0000055f); // 5.5 micrometres peak-to-valley.
-			shader.setFloat("SpacingVariation", 0.20f);
-			shader.setFloat("SpacingNoiseScale", 1600.0f);
-			shader.setFloat("DepthVariation", 0.35f);
-			shader.setFloat("DepthNoiseScale", 2400.0f);
-			shader.setFloat("AngularVariation", 0.12f);
-			shader.setFloat("WearNoiseScale", 95.0f);
-			shader.setFloat("GrooveSharpness", 1.0f);
-			shader.setFloat("ContactInnerRadius", 0.085f);
-			shader.setFloat("ContactOuterRadius", 0.148f);
-			shader.setFloat("ContactEdgeWidth", 0.002f);
-			shader.setFloat("NoiseSeed", 17.0f);
+			shader.setFloat("NoiseScale", 1600.0f);
 		}
 
 	private:

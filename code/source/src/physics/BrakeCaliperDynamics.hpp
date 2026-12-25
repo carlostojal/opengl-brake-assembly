@@ -21,7 +21,6 @@ namespace brake_assembly::physics {
 		 * @param contactRadius Effective contact radius in meters.
 		 * @param pistonDiameter Piston diameter in meters.
 		 * @param pistonCount Total piston count, positive and even.
-		 * @throws std::invalid_argument If the parameters do not define a finite brake model.
 		 */
 		BrakeCaliperDynamics(double frictionCoefficient, double contactRadius,
 			double pistonDiameter, unsigned int pistonCount);
@@ -34,7 +33,6 @@ namespace brake_assembly::physics {
 		/**
 		 * @brief Apply the specified hydraulic pressure to the pistons.
 		 * @param pressure Finite, nonnegative hydraulic pressure in pascals.
-		 * @throws std::invalid_argument If pressure is negative, non-finite or produces non-finite force or torque.
 		 */
 		void engage(double pressure);
 

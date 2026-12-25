@@ -6,10 +6,8 @@
 #include "SceneObject.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <glm/gtc/matrix_transform.hpp>
-#include "logging/Logger.hpp"
 
 using namespace brake_assembly::graphics;
 
@@ -97,18 +95,10 @@ const glm::quat& SceneObject::getRotation(void) const {
 }
 
 void SceneObject::setRotationQuat(const glm::quat& rotation) {
-	const float length = glm::length(rotation);
-	if(!std::isfinite(length) || length <= 0.0f) {
-		throw std::invalid_argument("Rotation must be a finite, nonzero quaternion.");
-	}
 	this->rotation_ = glm::normalize(rotation);
 }
 
 void SceneObject::setRotationEuler(const glm::vec3& rotationDegrees) {
-	if(!std::isfinite(rotationDegrees.x) || !std::isfinite(rotationDegrees.y) ||
-		!std::isfinite(rotationDegrees.z)) {
-		throw std::invalid_argument("Euler rotation angles must be finite.");
-	}
 	this->setRotationQuat(glm::quat(glm::radians(rotationDegrees)));
 }
 
@@ -132,7 +122,6 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 }
 
 void SceneObject::render(const glm::mat4& viewMatrix) const {
-	// brake_assembly::logging::Logger::info("Rendering object " + this->name_);
 	if(!this->mesh_ || !this->shader_) {
 		return;
 	}

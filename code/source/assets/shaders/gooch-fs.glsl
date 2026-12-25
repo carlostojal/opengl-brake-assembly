@@ -49,6 +49,7 @@ void main(void) {
 	vec3 surface = mix(cool, warm, tone);
 
 	vec3 viewDirection = vec3(0.0, 0.0, 1.0);
+	// the perspective matrix has a zero bottom-right entry.
 	if(ProjectionMatrix[3][3] == 0.0) {
 		viewDirection = normalize(-exPosition);
 	}

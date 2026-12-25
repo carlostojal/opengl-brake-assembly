@@ -19,7 +19,6 @@ namespace brake_assembly::physics {
 		 * @param threadPitch Axial travel per revolution, in the same units as maximumTravel.
 		 * @param maximumTravel Positive outward travel from the mounted position.
 		 * @param turnsPerSecond Positive rotational speed in revolutions per second.
-		 * @throws std::invalid_argument If parameters are non-finite, nonpositive or produce unsupported motion values.
 		 */
 		BoltKinematics(double threadPitch, double maximumTravel, double turnsPerSecond);
 
@@ -46,7 +45,6 @@ namespace brake_assembly::physics {
 		/**
 		 * @brief Advance motion by elapsed time, stopping exactly at the selected endpoint.
 		 * @param elapsedSeconds Finite, nonnegative elapsed time in seconds.
-		 * @throws std::invalid_argument If elapsed time is negative or non-finite.
 		 */
 		void update(double elapsedSeconds);
 

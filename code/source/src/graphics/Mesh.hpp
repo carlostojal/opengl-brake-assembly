@@ -31,7 +31,6 @@ namespace brake_assembly::graphics {
 		 * @param vertices Vertex positions, normals, texture coordinates and optional tangents.
 		 * @param indices Triangle vertex indices.
 		 * @throws std::invalid_argument If the mesh data is empty or invalid.
-		 * @throws std::logic_error If no initialized OpenGL context is current.
 		 * @throws std::runtime_error If buffer creation fails.
 		 */
 		Mesh(const std::vector<MeshVertex>& vertices, const std::vector<GLuint>& indices);
@@ -65,12 +64,6 @@ namespace brake_assembly::graphics {
 		 * @brief Draw the mesh using the active shader and its current uniforms.
 		 */
 		void draw(void) const;
-
-		/**
-		 * @brief Get the number of indices uploaded to the GPU.
-		 * @return Index count.
-		 */
-		GLsizei getIndexCount(void) const;
 
 	private:
 		/// Vertex array object storing vertex attributes and the index buffer binding.

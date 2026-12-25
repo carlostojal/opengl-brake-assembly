@@ -6,7 +6,6 @@
 #include "Shader.hpp"
 #include "logging/Logger.hpp"
 
-#include <GLFW/glfw3.h>
 #include <glm/gtc/type_ptr.hpp>
 #include <fstream>
 #include <iterator>
@@ -16,9 +15,6 @@ using namespace brake_assembly::graphics;
 
 Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath)
 	: program_(0) {
-	if(!glfwGetCurrentContext() || !glCreateShader) {
-		throw std::logic_error("Shader creation requires a current OpenGL context and initialized GLEW.");
-	}
 
 	GLuint vertex = 0;
 	GLuint fragment = 0;
@@ -120,11 +116,7 @@ void Shader::unbind(void) {
 }
 
 void Shader::setMat4(const std::string& name, const glm::mat4& matrix) const {
-	this->requireBound();
 	const GLint location = this->uniformLocation(name);
-	if(location < 0) {
-		throw std::invalid_argument("Matrix uniform '" + name + "' is missing or inactive.");
-	}
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
@@ -139,54 +131,17 @@ GLint Shader::uniformLocation(const std::string& name) const {
 }
 
 void Shader::setMat3(const std::string& name, const glm::mat3& matrix) const {
-	this->requireBound();
 	const GLint location = this->uniformLocation(name);
-	if(location < 0) {
-		throw std::invalid_argument("Matrix uniform '" + name + "' is missing or inactive.");
-	}
 	glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
-void Shader::requireBound(void) const {
-#ifndef NDEBUG
-	GLint activeProgram = 0;
-	glGetIntegerv(GL_CURRENT_PROGRAM, &activeProgram);
-	if(static_cast<GLuint>(activeProgram) != this->program_) {
-		throw std::logic_error("Bind the shader program before setting uniforms.");
-	}
-#endif
-}
-
-void Shader::setVec3(const std::string& name, const glm::vec3& vector) const {
-	this->requireBound();
-	const GLint location = this->uniformLocation(name);
-	if(location < 0) {
-		throw std::invalid_argument("Vector uniform '" + name + "' is missing or inactive.");
-	}
-	glUniform3fv(location, 1, glm::value_ptr(vector));
-}
-
 void Shader::setFloat(const std::string& name, float value) const {
-	this->requireBound();
 	const GLint location = this->uniformLocation(name);
-	if(location < 0) {
-		throw std::invalid_argument("Scalar uniform '" + name + "' is missing or inactive.");
-	}
 	glUniform1f(location, value);
 }
 
-void Shader::setUInt(const std::string& name, std::uint32_t value) const {
-	this->requireBound();
-	const GLint location = this->uniformLocation(name);
-	if(location < 0) {
-		throw std::invalid_argument("Unsigned integer uniform '" + name + "' is missing or inactive.");
-	}
-	glUniform1ui(location, value);
-}
-
 void Shader::setMaterial(const Material& material) const {
-	this->requireBound();
-	// OpenGL ignores location -1, allowing flat or diagnostic shaders to omit material properties.
+	// opengl ignores location -1 for uniforms unused by this shader.
 	glUniform3fv(this->uniformLocation("material.baseColor"),
 		1, glm::value_ptr(material.getBaseColor()));
 	glUniform3fv(this->uniformLocation("material.specularColor"),
@@ -194,12 +149,10 @@ void Shader::setMaterial(const Material& material) const {
 	glUniform1f(this->uniformLocation("material.shininess"), material.getShininess());
 	glUniform1f(this->uniformLocation("material.ambientStrength"), material.getAmbientStrength());
 	glUniform1i(this->uniformLocation("material.normalMode"), static_cast<int>(material.getNormalMode()));
-	glUniform1f(this->uniformLocation("material.normalMapStrength"), material.getNormalMapStrength());
 	material.configureShader(*this);
 }
 
 void Shader::setLight(const Light& light) const {
-	this->requireBound();
 	glUniform3fv(this->uniformLocation("light.direction"),
 		1, glm::value_ptr(light.getDirection()));
 	glUniform3fv(this->uniformLocation("light.color"),
@@ -208,7 +161,6 @@ void Shader::setLight(const Light& light) const {
 }
 
 void Shader::setAmbientLightColor(const glm::vec3& color) const {
-	this->requireBound();
 	glUniform3fv(this->uniformLocation("AmbientLightColor"), 1, glm::value_ptr(color));
 }
 
@@ -217,16 +169,10 @@ void Shader::bindUniformBlock(const std::string& name, GLuint binding) const {
 	if(index == GL_INVALID_INDEX) {
 		throw std::invalid_argument("Uniform block '" + name + "' is missing or inactive.");
 	}
-	GLint maxBindings = 0;
-	glGetIntegerv(GL_MAX_UNIFORM_BUFFER_BINDINGS, &maxBindings);
-	if(binding >= static_cast<GLuint>(maxBindings)) {
-		throw std::invalid_argument("Uniform buffer binding point is outside the supported range.");
-	}
 	glUniformBlockBinding(this->program_, index, binding);
 }
 
 void Shader::setInt(const std::string& name, int value) const {
-	this->requireBound();
 	glUniform1i(this->uniformLocation(name), value);
 }
 

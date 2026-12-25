@@ -65,18 +65,6 @@ namespace brake_assembly::interaction {
 		 */
 		GLFWwindow *getWindow() const;
 
-		/**
-		 * @brief Get framebuffer width.
-		 * @return Framebuffer width.
-		 */
-		int getFramebufferWidth() const;
-
-		/**
-		 * @brief Get framebuffer height.
-		 * @return Framebuffer height.
-		 */
-		int getFramebufferHeight() const;
-
 	protected:
 		virtual void initCallback();
 		virtual void displayCallback(double elapsed);

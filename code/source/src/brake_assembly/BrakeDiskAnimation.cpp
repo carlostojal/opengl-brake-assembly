@@ -16,9 +16,9 @@ void BrakeDiskAnimation::applyAngularImpulse(double impulse) {
 	this->dynamics_.applyAngularImpulse(impulse);
 }
 
-void BrakeDiskAnimation::update(double elapsedSeconds, double netTorque, double brakingTorque) {
+void BrakeDiskAnimation::update(double elapsedSeconds, double brakingTorque) {
 	const double previousAngle = this->dynamics_.getAngularPosition();
-	this->dynamics_.update(elapsedSeconds, netTorque, brakingTorque);
+	this->dynamics_.update(elapsedSeconds, brakingTorque);
 	if(this->dynamics_.getAngularPosition() == previousAngle) {
 		return;
 	}

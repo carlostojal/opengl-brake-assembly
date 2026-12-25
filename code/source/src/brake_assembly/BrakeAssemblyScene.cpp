@@ -13,7 +13,6 @@
 #include "logging/Logger.hpp"
 
 #include <cmath>
-#include <stdexcept>
 
 using namespace brake_assembly;
 
@@ -46,7 +45,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 		this->diskAnimation_->applyAngularImpulse(offset * 0.05);
 	};
 	disk.onUpdate = [this](double elapsed) {
-		this->diskAnimation_->update(elapsed, 0.0, this->caliperDynamics_.getBrakingTorque());
+		this->diskAnimation_->update(elapsed, this->caliperDynamics_.getBrakingTorque());
 	};
 
 	// create bolts
@@ -120,14 +119,7 @@ BrakeAssemblyScene::BrakeAssemblyScene(void)
 }
 
 void BrakeAssemblyScene::setRenderMode(RenderMode mode) {
-	if(mode != RenderMode::Engineering && mode != RenderMode::Realistic) {
-		throw std::invalid_argument("Invalid brake assembly rendering mode.");
-	}
-	if(!this->getCamera() || !this->cameraController_ ||
-		this->cameraController_->getCamera() != this->getCamera()) {
-		throw std::logic_error("The scene camera must match its orbital controller.");
-	}
-	this->cameraController_->setProjectionType(mode == RenderMode::Engineering ?
+	this->getCamera()->setProjectionType(mode == RenderMode::Engineering ?
 		graphics::ProjectionType::Orthographic : graphics::ProjectionType::Perspective);
 	this->renderMode_ = mode;
 	this->applySurfaceShaders();
@@ -162,10 +154,6 @@ void BrakeAssemblyScene::applySurfaceShaders(void) {
 		return;
 	}
 	this->setShaderForAll(this->blinnPhongShader_);
-}
-
-RenderMode BrakeAssemblyScene::getRenderMode(void) const {
-	return this->renderMode_;
 }
 
 const std::shared_ptr<graphics::OrbitCameraController>& BrakeAssemblyScene::getCameraController(void) const {

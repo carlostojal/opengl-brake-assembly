@@ -20,7 +20,6 @@ struct Material {
 	float shininess;
 	float ambientStrength;
 	int normalMode;
-	float normalMapStrength;
 };
 
 struct DirectionalLight {
@@ -41,119 +40,55 @@ layout(std140) uniform Camera {
 };
 
 // Mesh/normal-map values match graphics::NormalMode; the procedural mode belongs to BrakeDiskMaterial.
-const int NORMAL_MESH = 0;
 const int NORMAL_MAP = 1;
 const int NORMAL_PROCEDURAL_DISK = 2;
 
 // Procedural machining settings are supplied by BrakeDiskMaterial for each draw.
 uniform float GrooveFrequency;
 uniform float GrooveDepth;
-uniform float SpacingVariation;
-uniform float SpacingNoiseScale;
-uniform float DepthVariation;
-uniform float DepthNoiseScale;
-uniform float AngularVariation;
-uniform float WearNoiseScale;
-uniform float GrooveSharpness;
-uniform float ContactInnerRadius;
-uniform float ContactOuterRadius;
-uniform float ContactEdgeWidth;
-uniform float NoiseSeed;
+uniform float NoiseScale;
 
 const float TAU = 6.28318530718;
 
-float hash(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
+// one-dimensional gradient noise, as in mapping iii.
+float gradient(float i) {
+	return fract(sin(i * 127.1) * 43758.5453) < 0.5 ? -1.0 : 1.0;
 }
 
-// Smooth value noise in [-1, 1], followed by its analytic derivative.
-vec2 valueNoise1D(float x) {
-	float cell = floor(x);
+float perlin(float x) {
+	float i = floor(x);
 	float t = fract(x);
-	float a = hash(vec2(cell, NoiseSeed));
-	float b = hash(vec2(cell + 1.0, NoiseSeed));
-	float u = t * t * (3.0 - 2.0 * t);
-	return vec2(2.0 * mix(a, b, u) - 1.0,
-		12.0 * (b - a) * t * (1.0 - t));
+	float a = gradient(i) * t;
+	float b = gradient(i + 1.0) * (t - 1.0);
+	return mix(a, b, smoothstep(0.0, 1.0, t));
 }
 
-// Value, derivative in X, derivative in Y. Cartesian sampling avoids an angular seam.
-vec3 valueNoise2D(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 t = fract(p);
-	vec2 u = t * t * (3.0 - 2.0 * t);
-	vec2 du = 6.0 * t * (1.0 - t);
-	vec2 seed = vec2(NoiseSeed, NoiseSeed * 0.73);
-	float a = hash(cell + seed);
-	float b = hash(cell + vec2(1.0, 0.0) + seed);
-	float c = hash(cell + vec2(0.0, 1.0) + seed);
-	float d = hash(cell + vec2(1.0) + seed);
-	return vec3(2.0 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y) - 1.0,
-		2.0 * mix(b - a, d - c, u.y) * du.x,
-		2.0 * mix(c - a, d - b, u.x) * du.y);
+float grooveHeight(float r) {
+	// perturb the sinusoidal phase to vary the groove spacing.
+	float phase = GrooveFrequency * r + 0.2 * perlin(r * NoiseScale);
+	return -GrooveDepth * (0.5 + 0.5 * cos(TAU * phase));
 }
 
 vec3 normalFromMap(void) {
 	vec3 normal = normalize(exNormal);
-	// Re-orthogonalize the interpolated tangent and account for mirrored UV islands.
+	// re-orthogonalize the tangent after interpolation.
 	vec3 tangent = normalize(exTangent.xyz - normal * dot(normal, exTangent.xyz));
+	// tangent.w preserves the handedness of the uv basis.
 	vec3 bitangent = cross(normal, tangent) * exTangent.w;
 	mat3 tangentToView = mat3(tangent, bitangent, normal);
 	vec3 mappedNormal = texture(NormalMap, exTexcoord).xyz * 2.0 - 1.0;
-	mappedNormal.xy *= material.normalMapStrength;
 	return normalize(tangentToView * normalize(mappedNormal));
 }
 
-vec3 normalFromDiskGrooves(inout vec3 baseColor, inout float shininess) {
+vec3 normalFromDiskGrooves() {
 	vec2 p = exLocalPosition.xy;
 	float r = length(p);
-	vec2 radial = p / max(r, 0.000001);
-	vec3 localNormal = normalize(exLocalNormal);
-	float edge = max(ContactEdgeWidth, 0.000001);
-	float mask = smoothstep(ContactInnerRadius, ContactInnerRadius + edge, r)
-		* (1.0 - smoothstep(ContactOuterRadius - edge, ContactOuterRadius, r))
-		* smoothstep(0.95, 0.995, abs(localNormal.z));
-
-	float frequency = max(GrooveFrequency, 0.0);
-	float spacingScale = max(SpacingNoiseScale, 0.000001);
-	// |valueNoise1D'| <= 3. Keep the phase increasing even with strong spacing noise.
-	float warp = clamp(SpacingVariation, 0.0, 0.8 * frequency / (3.0 * spacingScale));
-	vec2 spacing = valueNoise1D(r * spacingScale);
-	float phase = frequency * r + warp * spacing.x;
-	vec2 phaseGradient = (frequency + warp * spacing.y * spacingScale) * radial;
-
-	vec2 depthNoise = valueNoise1D(r * DepthNoiseScale + 31.7);
-	float depthVariation = clamp(DepthVariation, 0.0, 1.0);
-	float amplitude = 1.0 + depthVariation * depthNoise.x;
-	vec2 amplitudeGradient = depthVariation * depthNoise.y * DepthNoiseScale * radial;
-	vec3 wear = valueNoise2D(p * WearNoiseScale);
-	float angularVariation = clamp(AngularVariation, 0.0, 1.0);
-	float modulation = 1.0 + angularVariation * wear.x;
-	vec2 modulationGradient = angularVariation * wear.yz * WearNoiseScale;
-
-	float wave = 0.5 + 0.5 * cos(TAU * phase);
-	float sharpness = max(GrooveSharpness, 1.0);
-	float profile = pow(wave, sharpness);
-	vec2 profileGradient = -0.5 * TAU * sharpness
-		* pow(max(wave, 0.000001), sharpness - 1.0) * sin(TAU * phase) * phaseGradient;
-	// Height is -depth * amplitude * modulation * profile. Differentiate before filtering.
-	vec2 heightGradient = -max(GrooveDepth, 0.0) * (
-		amplitude * modulation * profileGradient
-		+ profile * (modulation * amplitudeGradient + amplitude * modulationGradient));
-
-	// Remove unresolved rings before they alias. Narrow profiles contain higher harmonics.
-	float footprint = fwidth(phase) * max(1.0, sharpness);
-	float resolved = 1.0 - smoothstep(0.15, 0.75, footprint);
-	vec3 gradient = vec3(heightGradient, 0.0);
-	gradient -= localNormal * dot(localNormal, gradient);
-	vec3 bumpedLocalNormal = normalize(localNormal - mask * resolved * gradient);
-	// Unresolved machining marks contribute a broader highlight rather than flickering rings.
-	shininess = mix(shininess, shininess * 0.65, mask * (1.0 - resolved));
-	baseColor *= 1.0 - 0.035 * mask * resolved * profile;
-	return normalize(NormalMatrix * bumpedLocalNormal);
-
+	vec3 n = normalize(exLocalNormal);
+	// central difference estimates the radial height derivative.
+	float eps = 0.01 / GrooveFrequency;
+	float dhdr = (grooveHeight(r + eps) - grooveHeight(r - eps)) / (2.0 * eps);
+	vec3 heightGradient = vec3(dhdr * p / max(r, 0.000001), 0.0);
+	return normalize(NormalMatrix * (n - heightGradient));
 }
 
 void main(void) {
@@ -164,10 +99,11 @@ void main(void) {
 	if(material.normalMode == NORMAL_MAP) {
 		normal = normalFromMap();
 	} else if(material.normalMode == NORMAL_PROCEDURAL_DISK) {
-		normal = normalFromDiskGrooves(baseColor, shininess);
+		normal = normalFromDiskGrooves();
 	}
 	vec3 lightDirection = normalize(mat3(ViewMatrix) * -light.direction);
 	vec3 viewDirection = vec3(0.0, 0.0, 1.0);
+	// the perspective matrix has a zero bottom-right entry.
 	if(ProjectionMatrix[3][3] == 0.0) {
 		viewDirection = normalize(-exPosition);
 	}

@@ -6,9 +6,6 @@
 #include "Material.hpp"
 #include "Shader.hpp"
 
-#include <algorithm>
-
-#include <cmath>
 #include <stdexcept>
 
 using namespace brake_assembly::graphics;
@@ -26,9 +23,6 @@ const glm::vec3& Material::getBaseColor(void) const {
 }
 
 void Material::setBaseColor(const glm::vec3& color) {
-	if(!Material::isValidColor(color)) {
-		throw std::invalid_argument("Material base color must contain finite values in [0, 1].");
-	}
 	this->baseColor_ = color;
 }
 
@@ -37,9 +31,6 @@ const glm::vec3& Material::getSpecularColor(void) const {
 }
 
 void Material::setSpecularColor(const glm::vec3& color) {
-	if(!Material::isValidColor(color)) {
-		throw std::invalid_argument("Material specular color must contain finite values in [0, 1].");
-	}
 	this->specularColor_ = color;
 }
 
@@ -48,9 +39,6 @@ float Material::getShininess(void) const {
 }
 
 void Material::setShininess(float shininess) {
-	if(!std::isfinite(shininess) || shininess <= 0.0f) {
-		throw std::invalid_argument("Material shininess must be finite and positive.");
-	}
 	this->shininess_ = shininess;
 }
 
@@ -59,19 +47,7 @@ float Material::getAmbientStrength(void) const {
 }
 
 void Material::setAmbientStrength(float strength) {
-	if(!std::isfinite(strength) || strength < 0.0f || strength > 1.0f) {
-		throw std::invalid_argument("Material ambient strength must be finite and in [0, 1].");
-	}
 	this->ambientStrength_ = strength;
-}
-
-bool Material::isValidColor(const glm::vec3& color) {
-	for(int i = 0; i < 3; ++i) {
-		if(!std::isfinite(color[i]) || color[i] < 0.0f || color[i] > 1.0f) {
-			return false;
-		}
-	}
-	return true;
 }
 
 void Material::setTexture(const TextureBinding& binding) {
@@ -92,28 +68,9 @@ void Material::setTexture(const TextureBinding& binding) {
 	this->textures_.push_back(binding);
 }
 
-void Material::removeTexture(const std::string& uniformName) {
-	this->textures_.erase(std::remove_if(this->textures_.begin(), this->textures_.end(),
-		[&uniformName](const TextureBinding& binding) {
-			return binding.uniformName == uniformName;
-		}), this->textures_.end());
-}
-
-const std::vector<TextureBinding>& Material::getTextureBindings(void) const {
-	return this->textures_;
-}
-
 void Material::bindTextures(const Shader& shader) const {
 	if(this->textures_.empty()) {
 		return;
-	}
-	GLint maxUnits = 0;
-	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxUnits);
-	// Validate all units before changing any bindings.
-	for(const TextureBinding& binding : this->textures_) {
-		if(binding.unit >= static_cast<GLuint>(maxUnits)) {
-			throw std::invalid_argument("Texture unit exceeds the OpenGL limit.");
-		}
 	}
 	for(const TextureBinding& binding : this->textures_) {
 		glActiveTexture(GL_TEXTURE0 + binding.unit);
@@ -133,25 +90,11 @@ void Material::unbindTextures(void) const {
 }
 
 void Material::setNormalMode(NormalMode mode) {
-	if(mode != NormalMode::Mesh && mode != NormalMode::NormalMap) {
-		throw std::invalid_argument("Invalid material normal mode.");
-	}
 	this->normalMode_ = mode;
 }
 
 NormalMode Material::getNormalMode(void) const {
 	return this->normalMode_;
-}
-
-void Material::setNormalMapStrength(float strength) {
-	if(!std::isfinite(strength) || strength < 0.0f) {
-		throw std::invalid_argument("Normal map strength must be finite and nonnegative.");
-	}
-	this->normalMapStrength_ = strength;
-}
-
-float Material::getNormalMapStrength(void) const {
-	return this->normalMapStrength_;
 }
 
 void Material::configureShader(const Shader&) const {}

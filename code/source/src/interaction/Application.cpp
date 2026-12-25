@@ -78,7 +78,8 @@ void Application::init() {
 		if(stencilBits < 8) {
 			throw std::runtime_error("Picking requires an 8-bit stencil buffer.");
 		}
-		glClearStencil(0);
+		// zero marks pixels with no object.
+	glClearStencil(0);
 		glStencilMask(0xFF);
 		// GLEW may leave GL_INVALID_ENUM after probing a core context.
 		while(glGetError() != GL_NO_ERROR) {}
@@ -146,7 +147,7 @@ void Application::run() {
 		glStencilMask(0xFF);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 		this->displayCallback(elapsed);
-		// Handle picking while the freshly rendered back buffer is still available.
+		// handle picking before swapping the rendered frame.
 		glfwPollEvents();
 		glfwSwapBuffers(this->window_);
 	}
@@ -172,14 +173,6 @@ void Application::keyCallback(int key, int scancode, int action, int mods) {
 
 GLFWwindow *Application::getWindow() const {
 	return this->window_;
-}
-
-int Application::getFramebufferWidth() const {
-	return this->framebufferWidth_;
-}
-
-int Application::getFramebufferHeight() const {
-	return this->framebufferHeight_;
 }
 
 void Application::initCallback() {
@@ -273,20 +266,18 @@ brake_assembly::graphics::SceneObject* Application::pickObject(double xpos, doub
 		xpos < 0.0 || ypos < 0.0 || xpos >= windowWidth || ypos >= windowHeight) {
 		return nullptr;
 	}
+	// scale window coordinates to framebuffer pixels (e.g. retina).
 	const int x = static_cast<int>(xpos * framebufferWidth / windowWidth);
+	// glfw uses a top-left origin; opengl uses a bottom-left origin.
 	const int y = framebufferHeight - 1 - static_cast<int>(ypos * framebufferHeight / windowHeight);
-	// Resize events can arrive before another frame has been rendered at the new size.
+	// skip picking until a frame has been rendered at the new size.
 	GLint viewport[4];
 	glGetIntegerv(GL_VIEWPORT, viewport);
 	if(viewport[2] != framebufferWidth || viewport[3] != framebufferHeight) {
 		return nullptr;
 	}
-	// Events are processed before swapping, so read the freshly rendered back buffer.
-	GLint previousReadBuffer = 0;
-	glGetIntegerv(GL_READ_BUFFER, &previousReadBuffer);
-	glReadBuffer(GL_BACK);
+	// read one stencil pixel as an unsigned object id.
 	std::uint32_t id = 0;
 	glReadPixels(x, y, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &id);
-	glReadBuffer(previousReadBuffer);
 	return id == 0 ? nullptr : this->scene_->findNodeByID(id);
 }

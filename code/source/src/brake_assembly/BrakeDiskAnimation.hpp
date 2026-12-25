@@ -26,20 +26,15 @@ namespace brake_assembly {
 		/**
 		 * @brief Apply an instantaneous signed angular impulse to the rotor.
 		 * @param impulse Angular impulse in N m s.
-		 * @throws std::invalid_argument If the impulse is non-finite.
-		 * @throws std::overflow_error If the resulting velocity cannot be represented.
 		 */
 		void applyAngularImpulse(double impulse);
 
 		/**
 		 * @brief Integrate rotor dynamics and derive its local orientation from the initial pose.
 		 * @param elapsedSeconds Finite, nonnegative frame time in seconds.
-		 * @param netTorque Signed torque in N m, constant during this interval. Defaults to zero.
 		 * @param brakingTorque Nonnegative opposing torque magnitude in N m. Defaults to zero.
-		 * @throws std::invalid_argument If time or torque is invalid.
-		 * @throws std::overflow_error If the resulting state cannot be represented.
 		 */
-		void update(double elapsedSeconds, double netTorque = 0.0, double brakingTorque = 0.0);
+		void update(double elapsedSeconds, double brakingTorque = 0.0);
 
 		/**
 		 * @brief Inspect disk properties and scalar rotor state.

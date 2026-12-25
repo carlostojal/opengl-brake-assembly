@@ -7,19 +7,12 @@
 
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
 
 using namespace brake_assembly::physics;
 
 BoltKinematics::BoltKinematics(double threadPitch, double maximumTravel, double turnsPerSecond)
 	: threadPitch_(threadPitch), maximumTravel_(maximumTravel), turnsPerSecond_(turnsPerSecond),
 	  axialOffset_(0.0), targetOffset_(0.0) {
-	if(!std::isfinite(threadPitch) || !std::isfinite(maximumTravel) || !std::isfinite(turnsPerSecond) ||
-		threadPitch <= 0.0 || maximumTravel <= 0.0 || turnsPerSecond <= 0.0 ||
-		!std::isfinite(threadPitch * turnsPerSecond) || threadPitch * turnsPerSecond <= 0.0 ||
-		!std::isfinite(2.0 * std::acos(-1.0) * (maximumTravel / threadPitch))) {
-		throw std::invalid_argument("Screw pitch, travel and speed must define finite, positive motion.");
-	}
 }
 
 BoltKinematics::~BoltKinematics() = default;
@@ -41,15 +34,12 @@ void BoltKinematics::toggle(void) {
 }
 
 void BoltKinematics::update(double elapsedSeconds) {
-	if(!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
-		throw std::invalid_argument("Elapsed time must be finite and nonnegative.");
-	}
 	if(!this->isMoving() || elapsedSeconds == 0.0) {
 		return;
 	}
 	const double speed = this->threadPitch_ * this->turnsPerSecond_;
 	const double remaining = std::abs(this->targetOffset_ - this->axialOffset_);
-	// Compare time before multiplying so very large frame intervals cannot overflow the step.
+	// stop at the target, even if the frame step is larger than the remaining travel.
 	if(elapsedSeconds >= remaining / speed) {
 		this->axialOffset_ = this->targetOffset_;
 		return;

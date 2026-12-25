@@ -22,8 +22,6 @@ namespace brake_assembly::graphics {
 		 * @param magFilter GL_NEAREST or GL_LINEAR.
 		 * @param wrapS Horizontal wrapping: repeat, mirrored repeat, edge or border clamp.
 		 * @param wrapT Vertical wrapping, with the same supported values as wrapS.
-		 * @throws std::invalid_argument If a parameter is unsupported.
-		 * @throws std::logic_error If no initialized OpenGL context is current.
 		 * @throws std::runtime_error If sampler creation fails.
 		 */
 		Sampler(GLenum minFilter = GL_LINEAR, GLenum magFilter = GL_LINEAR,

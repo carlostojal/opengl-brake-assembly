@@ -21,7 +21,6 @@ namespace brake_assembly::graphics {
 		 * @param direction Nonzero world-space ray direction. Defaults to -Z.
 		 * @param color Light color with components in [0, 1]. Defaults to white.
 		 * @param intensity Nonnegative light intensity. Defaults to 1.
-		 * @throws std::invalid_argument If any property is non-finite or outside its range.
 		 */
 		explicit Light(const glm::vec3& direction = glm::vec3(0.0f, 0.0f, -1.0f),
 			const glm::vec3& color = glm::vec3(1.0f), float intensity = 1.0f);
@@ -35,7 +34,6 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Set and normalize the world-space ray direction.
 		 * @param direction Finite, nonzero direction vector.
-		 * @throws std::invalid_argument If the direction is zero or non-finite.
 		 */
 		void setDirection(const glm::vec3& direction);
 
@@ -48,7 +46,6 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Set the light color.
 		 * @param color Finite color with components in [0, 1].
-		 * @throws std::invalid_argument If the color is non-finite or outside its range.
 		 */
 		void setColor(const glm::vec3& color);
 
@@ -61,7 +58,6 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Set the light intensity. Zero disables direct lighting.
 		 * @param intensity Finite, nonnegative intensity.
-		 * @throws std::invalid_argument If the intensity is negative or non-finite.
 		 */
 		void setIntensity(float intensity);
 

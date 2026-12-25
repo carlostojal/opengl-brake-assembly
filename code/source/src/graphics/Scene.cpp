@@ -5,10 +5,7 @@
 
 #include "Scene.hpp"
 
-#include <algorithm>
-#include <limits>
 #include <stdexcept>
-#include <cmath>
 
 using namespace brake_assembly::graphics;
 
@@ -21,8 +18,8 @@ SceneObject& Scene::getRoot(void) {
 }
 
 SceneObject& Scene::createNode(const std::string& name, SceneObject* parent) {
-	if(this->last_node_id_ == std::numeric_limits<std::uint32_t>::max()) {
-		throw std::overflow_error("No more scene node identifiers are available.");
+	if(this->last_node_id_ == 255) {
+		throw std::overflow_error("Stencil picking supports at most 255 scene node IDs.");
 	}
 	if(!parent) {
 		parent = &this->root_;
@@ -53,18 +50,6 @@ SceneObject* Scene::findNodeByID(std::uint32_t id) {
 	return nullptr;
 }
 
-SceneObject* Scene::findNodeByName(const std::string& name) {
-	if(this->root_.getName() == name) {
-		return &this->root_;
-	}
-	for(const std::unique_ptr<SceneObject>& node : this->nodes_) {
-		if(node->getName() == name) {
-			return node.get();
-		}
-	}
-	return nullptr;
-}
-
 void Scene::setShaderForAll(const std::shared_ptr<Shader>& shader) {
 	this->root_.setShader(shader);
 	for(const std::unique_ptr<SceneObject>& node : this->nodes_) {
@@ -89,11 +74,6 @@ const std::shared_ptr<Light>& Scene::getLight(void) const {
 }
 
 void Scene::setAmbientLightColor(const glm::vec3& color) {
-	for(int i = 0; i < 3; ++i) {
-		if(!std::isfinite(color[i]) || color[i] < 0.0f) {
-			throw std::invalid_argument("Ambient light color must contain finite, nonnegative values.");
-		}
-	}
 	this->ambientLightColor_ = color;
 }
 
@@ -112,7 +92,10 @@ void Scene::render(void) const {
 		this->camera_->bind();
 	}
 	glEnable(GL_STENCIL_TEST);
+	// https://vis.uni-jena.de/Lecture/ComputerGraphics2/Lec1_DepthStencilTesting.pdf#page=97
+	// allow writes to all eight stencil bits.
 	glStencilMask(0xFF);
+	// keep on stencil or depth failure; replace when both pass.
 	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 	try {
 		this->renderNode(this->root_);
@@ -126,9 +109,7 @@ void Scene::render(void) const {
 
 void Scene::renderNode(const SceneObject& node) const {
 	if(node.getMesh() && node.getShader()) {
-		if(node.getID() > 255) {
-			throw std::overflow_error("Stencil picking supports drawable node IDs up to 255.");
-		}
+		// always pass; compare all bits and use the object id as reference.
 		glStencilFunc(GL_ALWAYS, static_cast<GLint>(node.getID()), 0xFF);
 		static const Light disabledLight(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f), 0.0f);
 		node.getShader()->bind();
@@ -144,9 +125,6 @@ void Scene::renderNode(const SceneObject& node) const {
 }
 
 void Scene::update(double elapsedSeconds) {
-	if(!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
-		throw std::invalid_argument("Frame time must be finite and nonnegative.");
-	}
 	this->updateNode(this->root_, elapsedSeconds);
 }
 

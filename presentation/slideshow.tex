@@ -187,7 +187,7 @@ glReadPixels(x, y, 1, 1,
     GL_UNSIGNED_INT, &id);
 \end{lstlisting}
 \end{columns}
-\note{Explain that IDs are limited to 255 drawable nodes. The application reads before buffer swapping, scales cursor coordinates to framebuffer pixels and dispatches the selected node's callback.}
+\note{Reference: Advanced Topics II, slide 4, and University of Jena, Depth \& Stencil Testing, slide 97. Explain that IDs are limited to 255 nodes. The application reads before buffer swapping, scales cursor coordinates to framebuffer pixels and dispatches the selected node's callback.}
 \end{frame}
 \begin{frame}{Mechanical interaction: brake model}
 \framesubtitle{Real-time manipulation of objects with the mouse}
@@ -226,7 +226,7 @@ glReadPixels(x, y, 1, 1,
 \item 2 opposed pistons, 44.5 mm diameter (CP5119).
 \item Pad friction coefficient $\mu=0.41$ (DS2500).
 \item Annular disk inertia: $J=\frac12m(R_o^2+R_i^2)$.
-\item Scroll: $\Delta\omega=I/J$.
+\item Scroll: $\Delta\omega=I/J$.\item Braking: $\dot\omega=-\operatorname{sgn}(\omega)\tau_b/J$ until rest.
 \end{itemize}
 \end{columns}
 \vfill\scriptsize Sources: AP Racing CP5119, Ferodo DS2500. Hydraulic symbol conventions based on ISO 1219-1. Rotor shown as a mechanical model block.
@@ -288,42 +288,53 @@ return normalize(tangentToView *
 \column{.48\textwidth}
 \small Idealized groove profile
 \[
-h(r)=-\frac D2[1+\cos(2\pi fr)]
+h(r)=-\frac D2[1+\cos(2\pi\phi(r))]
 \]
 \begin{itemize}
 \item $f=4800\ \mathrm{m}^{-1}$ (208 $\mu$m spacing).
 \item $D=5.5\ \mu$m peak-to-valley.
-\item Value noise varies spacing, depth and wear.
+\item Perlin noise perturbs the phase: $\phi(r)=fr+0.2\,n(1600r)$.
 \item Surface normal follows the height gradient.
 \end{itemize}
 \column{.50\textwidth}
-\includegraphics[width=\linewidth]{disk-shader-closeup.png}
+\centering
+\begin{tikzpicture}[x=0.60cm,y=0.68cm]
+\draw[->] (0,0.2)--(8.2,0.2) node[right] {$r$};
+\draw[->] (0,-1.7)--(0,0.7) node[above] {$h$};
+\draw[blue,thick,domain=0:8,samples=180,smooth] plot (\x,{-0.65*(1+cos(360*\x+35*sin(100*\x)))});
+\node[below] at (4,-1.55) {\scriptsize Illustrative radial height profile};
+\end{tikzpicture}
 \end{columns}
 \vfill\scriptsize Dizdar et al. (2020), grey cast iron: $R_{sm}=210\ \mu$m, $R_a=1.76\ \mu$m. Nominal values informed by the paper; noise is visual tuning.
 \end{frame}
-\begin{frame}[fragile]{Procedural disk surface: filtering}
+\begin{frame}[fragile]{Procedural disk surface: Perlin noise}
 \framesubtitle{Realistic or stylised solid material using procedural noise}
 \begin{columns}[T]
 \column{.43\textwidth}
 \begin{itemize}
-\item Radial and face-normal masks restrict grooves to the contact surface.
-\item Fragment footprint estimates whether rings are resolvable.
-\item Unresolved rings fade into a broader specular highlight.
+\item Pseudo-random gradients at integer positions.
+\item Interpolate their influences with \texttt{smoothstep}.
+\item Estimate the radial height gradient by central difference.
 \end{itemize}
+\[
+h'(r)\approx\frac{h(r+\varepsilon)-h(r-\varepsilon)}{2\varepsilon}
+\]
 \column{.55\textwidth}
+\small\texttt{perlin()} (excerpt)
+\begin{lstlisting}
+float i = floor(x);
+float t = fract(x);
+float a = gradient(i) * t;
+float b = gradient(i + 1.0) * (t - 1.0);
+return mix(a, b, smoothstep(0.0, 1.0, t));
+\end{lstlisting}
 \small\texttt{normalFromDiskGrooves()} (excerpt)
 \begin{lstlisting}
-float footprint = fwidth(phase)
-    * max(1.0, sharpness);
-float resolved = 1.0 -
-    smoothstep(0.15, 0.75, footprint);
-// ...
-shininess = mix(shininess,
-    shininess * 0.65,
-    mask * (1.0 - resolved));
+return normalize(NormalMatrix *
+    (n - heightGradient));
 \end{lstlisting}
 \end{columns}
-\note{Show grazing light, zoom and orbit. Explain that local coordinates keep grooves attached to the rotating mesh.}
+\note{Mapping III: Perlin gradient noise and the marble example. Show the live result with grazing light and zoom. The simplified shader omits masking and filtering.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}

@@ -142,7 +142,6 @@ namespace brake_assembly::graphics {
 		/**
 		 * @brief Set and normalize the object rotation relative to its parent.
 		 * @param rotation Finite, nonzero rotation quaternion.
-		 * @throws std::invalid_argument If the quaternion is zero or non-finite.
 		 */
 		void setRotationQuat(const glm::quat& rotation);
 
@@ -150,7 +149,6 @@ namespace brake_assembly::graphics {
 		 * @brief Set the object rotation relative to its parent using Euler angles.
 		 * @param rotationDegrees Rotation angles around X, Y and Z in degrees.
 		 * Rotations are composed as Rz * Ry * Rx, matching the A3 convention.
-		 * @throws std::invalid_argument If any angle is non-finite.
 		 */
 		void setRotationEuler(const glm::vec3& rotationDegrees);
 
@@ -237,7 +235,6 @@ namespace brake_assembly::graphics {
 
 		/// Array of children nodes.
 		std::vector<SceneObject*> children_;
-
 
 		/// Object rotation relative to parent.
 		glm::quat rotation_;
