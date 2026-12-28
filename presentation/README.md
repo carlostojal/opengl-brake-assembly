@@ -63,13 +63,35 @@ flowchart TD
 
 ## Recording
 
-Target duration: 19 minutes.
+Target duration: **18 minutes including all live demos and the opening montage**. Keep the remaining two minutes below the 20-minute limit as a margin for transitions and narration.
 
-- Introduction: 1 min, including a ten-second montage.
-- Mandatory Challenges: 6 min. Demonstrate hierarchical transformations, both shading models with and without lighting, and the light directions.
-- Selected Challenges: 9:30 min. Demonstrate mouse interaction and object picking, explain the simplified mechanical models, show the caliper normal map and groove details with oblique light and zoom.
-- Post-mortem: 2:30 min.
+| Section | Total budget | Included footage |
+| --- | --- | --- |
+| Introduction | 1:00 | 0:10 opening montage |
+| Scenegraph | 3:00 | 0:25 live demo |
+| Illumination | 4:00 | 0:30 mode/lighting comparison + 0:25 light and silhouette demo |
+| Mouse interaction and animations | 2:40 | 0:40 live demo |
+| Caliper normal mapping | 2:30 | 0:25 live close-up |
+| Procedural disk surface | 2:50 | 0:35 live close-up |
+| Post-mortem and conclusion | 2:00 | No additional live demo |
+| **Total** | **18:00** | **3:00 live demos + 0:10 montage, already included** |
 
-The brake slide uses a simplified hydraulic schematic based on ISO 1219-1 symbol conventions and a separate mechanical block for rotational inertia. It does not claim that the rotor block is an ISO 1219 symbol or that the simulation integrates piston travel or fluid dynamics. The imposed brake pressure and angular impulse are the modeled inputs.
+Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch to the application. The opening montage is described only in the recording guide and speaker notes, without an on-slide cue. Detailed narration and actions are in the corresponding LaTeX `\note{...}` entries. Consecutive explanation slides share one demo at the end of their topic; avoid repeating the same footage after every code slide.
 
-Before submission, check the identification email and update the separate references and AI declaration as appropriate to the final video production. Diagram tools: Mermaid sources, Graphviz PDF exports, and TikZ.
+### Demo sequence
+
+| Slide | Cue | Actions and result to show |
+| --- | --- | --- |
+| 2 — Project overview (notes only) | Montage, 10 s | Show recorded highlights of rotation, braking, bolt movement and surface detail. |
+| 5 — Scenegraph rendering | Live, 25 s | In mode `2`, click one bolt and scroll gently over the disk. Show the hub, disk and bolts rotating together while the caliper stays fixed and the selected bolt also moves locally. Brake and return the bolt before continuing. |
+| 9 — Illumination comparison | Live, 30 s | Press `1`, toggle `L` off/on; press `2` and repeat. Compare flat colors, Gooch tones/contours and Blinn–Phong highlights. Finish with lighting on. |
+| 10 — Light directions | Live, 25 s | In mode `2`, toggle `K` twice while keeping the camera still. Then press `1` and orbit with right-drag to show the black silhouette changing with the view. This covers the earlier silhouette slide. |
+| 13 — Physical interaction rules | Live, 40 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
+| 14 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
+| 16 — Procedural disk surface | Live, 35 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves, constant depth and irregular radial spacing. |
+
+Start with lighting enabled. Return it to the enabled state after each `L` comparison. Stop the disk before the surface-detail close-ups. Scroll over the **background** to zoom: scrolling over the disk changes its rotation instead.
+
+The manipulation section has three slides: picking (40 s), callbacks and per-frame animation updates (60 s), and conceptual physical rules (20 s), followed by its 40-second demo. Physics specifications and equations are omitted. For a bolt click, follow `Application::mouseButtonCallback()` → `pickObject()` → the selected node’s `onClick` → its stored lambda → `BoltAnimation::toggle()`. Each lambda captures the ID of its own bolt, so the selected callback changes the matching animation. Input callbacks change animation state. `SceneObject::onUpdate` is a stored per-frame callback, bound by `BrakeAssemblyScene` to the corresponding animation method. `Scene::updateNode()` invokes that callback, which calls `BoltAnimation::update(dt)` to advance motion and apply transforms before rendering.
+
+The shader details and complete lighting equations remain in the speaker notes. The notes also distinguish the actual shader code from the simplified snippets shown on slides.
