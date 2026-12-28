@@ -60,7 +60,7 @@ float perlin(float x) {
 
 float grooveHeight(float r) {
 	// perturb the sinusoidal phase to vary the groove spacing.
-	float phase = GrooveFrequency * r + 0.2 * perlin(r * NoiseScale);
+	float phase = GrooveFrequency * r + 0.6 * perlin(r * NoiseScale);
 	return -GrooveDepth * (0.5 + 0.5 * cos(TAU * phase));
 }
 
