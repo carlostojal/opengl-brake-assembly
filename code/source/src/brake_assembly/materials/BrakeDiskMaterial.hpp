@@ -34,12 +34,10 @@ namespace brake_assembly {
 			}
 			shader.setInt("material.normalMode", proceduralNormalMode_);
 
-			// nominal groove geometry: dizdar et al. (2020), table 1.
-			// https://doi.org/10.3390/atmos11060621
-			// noise scale is visual tuning.
-			shader.setFloat("GrooveFrequency", 4800.0f); // about 0.208 mm between rings.
-			shader.setFloat("GrooveDepth", 0.0000055f); // 5.5 micrometres peak-to-valley.
-			shader.setFloat("NoiseScale", 1600.0f);
+			// Artistic settings for readable grooves at the default camera distance.
+			shader.setFloat("GrooveFrequency", 200.0f); // 5 mm between rings.
+			shader.setFloat("GrooveDepth", 0.0004f); // 0.4 mm peak-to-valley.
+			shader.setFloat("NoiseScale", 400.0f);
 		}
 
 	private:

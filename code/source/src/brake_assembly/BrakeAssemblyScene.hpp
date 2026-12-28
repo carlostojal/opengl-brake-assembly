@@ -75,10 +75,13 @@ namespace brake_assembly {
 
 	private:
 		/// Hydraulic pressure applied while the caliper is pressed, in pascals.
-		static constexpr double brakePressure_ = 3000.0;
+		static constexpr double brakePressure_ = 9000.0;
 
+		// Mostly frontal light from above and the right (+Z, +Y, +X).
 		inline static const glm::vec3 defaultLightDirection_{-0.3f, -0.6f, -1.0f};
-		inline static const glm::vec3 grazingLightDirection_{-1.0f, -0.2f, -0.25f};
+
+		// More oblique light from the right, retaining frontal illumination to reveal the grooves.
+		inline static const glm::vec3 grazingLightDirection_{-1.0f, -0.35f, -0.85f};
 
 		void applySurfaceShaders(void);
 
