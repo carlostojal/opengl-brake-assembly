@@ -11,14 +11,13 @@ layout(location = 3) in vec2 inTexcoord;
 layout(location = 4) in vec4 inTangent;
 
 uniform mat4 ModelMatrix;
-uniform mat3 NormalMatrix;
 
 layout(std140) uniform Camera {
 	mat4 ViewMatrix;
 	mat4 ProjectionMatrix;
 };
 
-out vec3 exPosition;
+out vec3 exViewDirection;
 out vec3 exNormal;
 out vec3 exLocalPosition;
 out vec3 exLocalNormal;
@@ -26,13 +25,22 @@ out vec2 exTexcoord;
 out vec4 exTangent;
 
 void main(void) {
-	mat4 modelView = ViewMatrix * ModelMatrix;
-	vec4 viewPosition = modelView * vec4(inPosition, 1.0);
-	exPosition = viewPosition.xyz;
-	exNormal = NormalMatrix * inNormal;
+	vec4 worldPosition = ModelMatrix * vec4(inPosition, 1.0);
+	// scene objects only translate and rotate, so the model rotation also transforms normals.
+	exNormal = mat3(ModelMatrix) * inNormal;
 	exLocalPosition = inPosition;
 	exLocalNormal = inNormal;
 	exTexcoord = inTexcoord;
-	exTangent = vec4(mat3(modelView) * inTangent.xyz, inTangent.w);
-	gl_Position = ProjectionMatrix * viewPosition;
+	exTangent = vec4(mat3(ModelMatrix) * inTangent.xyz, inTangent.w);
+	mat4 cameraToWorld = inverse(ViewMatrix);
+	// the fourth column of the inverse view matrix gives the camera position in world space.
+	vec3 cameraPosition = cameraToWorld[3].xyz;
+	// the camera looks along local -z, so negate the third column to get its world forward direction.
+	vec3 cameraForward = -cameraToWorld[2].xyz;
+	// orthographic rays are parallel; perspective rays point from each vertex to the camera.
+	exViewDirection = -cameraForward;
+	if(ProjectionMatrix[3][3] == 0.0) {
+		exViewDirection = cameraPosition - worldPosition.xyz;
+	}
+	gl_Position = ProjectionMatrix * ViewMatrix * worldPosition;
 }

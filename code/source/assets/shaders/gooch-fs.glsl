@@ -5,7 +5,7 @@
 /// Carlos Tojal (c) 2026
 ///
 
-in vec3 exPosition;
+in vec3 exViewDirection;
 in vec3 exNormal;
 
 layout(location = 0) out vec4 FragmentColor;
@@ -34,25 +34,16 @@ uniform float WarmMix = 0.50;
 uniform float SpecularStrength = 0.25;
 uniform float SilhouetteThreshold = 0.35;
 
-layout(std140) uniform Camera {
-	mat4 ViewMatrix;
-	mat4 ProjectionMatrix;
-};
-
 void main(void) {
 	vec3 normal = normalize(exNormal);
-	vec3 lightDirection = normalize(mat3(ViewMatrix) * -light.direction);
+	vec3 lightDirection = normalize(-light.direction);
 	float facingLight = dot(normal, lightDirection);
 	float tone = clamp(0.5 * (facingLight + 1.0), 0.0, 1.0);
 	vec3 cool = CoolColor + CoolMix * material.baseColor;
 	vec3 warm = WarmColor + WarmMix * material.baseColor;
 	vec3 surface = mix(cool, warm, tone);
 
-	vec3 viewDirection = vec3(0.0, 0.0, 1.0);
-	// the perspective matrix has a zero bottom-right entry.
-	if(ProjectionMatrix[3][3] == 0.0) {
-		viewDirection = normalize(-exPosition);
-	}
+	vec3 viewDirection = normalize(exViewDirection);
 	vec3 halfVector = lightDirection + viewDirection;
 	float highlight = 0.0;
 	if(facingLight > 0.0 && dot(halfVector, halfVector) > 0.000001) {

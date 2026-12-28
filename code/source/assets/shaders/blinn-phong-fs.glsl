@@ -5,7 +5,7 @@
 /// Carlos Tojal (c) 2026
 ///
 
-in vec3 exPosition;
+in vec3 exViewDirection;
 in vec3 exNormal;
 in vec3 exLocalPosition;
 in vec3 exLocalNormal;
@@ -31,13 +31,8 @@ struct DirectionalLight {
 uniform Material material;
 uniform DirectionalLight light;
 uniform vec3 AmbientLightColor;
-uniform mat3 NormalMatrix;
+uniform mat4 ModelMatrix;
 uniform sampler2D NormalMap;
-
-layout(std140) uniform Camera {
-	mat4 ViewMatrix;
-	mat4 ProjectionMatrix;
-};
 
 // Mesh/normal-map values match graphics::NormalMode; the procedural mode belongs to BrakeDiskMaterial.
 const int NORMAL_MAP = 1;
@@ -51,8 +46,8 @@ uniform float NoiseScale;
 const float TAU = 6.28318530718;
 
 // one-dimensional gradient noise, as in mapping iii.
-float gradient(float i) {
-	return fract(sin(i * 127.1) * 43758.5453) < 0.5 ? -1.0 : 1.0;
+float gradient(float gridPosition) {
+	return fract(sin(gridPosition * 127.1) * 43758.5453) < 0.5 ? -1.0 : 1.0;
 }
 
 float perlin(float x) {
@@ -70,29 +65,34 @@ float grooveHeight(float r) {
 }
 
 vec3 normalFromMap(void) {
+	// normalize the interpolated normal so the projection below uses a unit vector.
 	vec3 normal = normalize(exNormal);
-	// re-orthogonalize the tangent after interpolation.
+	// interpolation can make the tangent and normal lose perpendicularity.
+	// normal * dot(normal, tangent) is the tangent component along the normal.
+	// subtract that component to keep the tangent perpendicular to the normal, then normalize it to unit length.
 	vec3 tangent = normalize(exTangent.xyz - normal * dot(normal, exTangent.xyz));
 	// tangent.w preserves the handedness of the uv basis.
 	vec3 bitangent = cross(normal, tangent) * exTangent.w;
-	mat3 tangentToView = mat3(tangent, bitangent, normal);
+	mat3 tangentToWorld = mat3(tangent, bitangent, normal);
+	// sampled rgb values lie in [0, 1], while normal components need the range [-1, 1].
+	// multiplying by 2 and subtracting 1 maps 0 to -1, 0.5 to 0, and 1 to 1.
 	vec3 mappedNormal = texture(NormalMap, exTexcoord).xyz * 2.0 - 1.0;
-	return normalize(tangentToView * normalize(mappedNormal));
+	return normalize(tangentToWorld * normalize(mappedNormal));
 }
 
 vec3 normalFromDiskGrooves() {
-	vec2 p = exLocalPosition.xy;
-	float r = length(p);
-	vec3 n = normalize(exLocalNormal);
-	// central difference estimates the radial height derivative.
-	float eps = 0.01 / GrooveFrequency;
-	float dhdr = (grooveHeight(r + eps) - grooveHeight(r - eps)) / (2.0 * eps);
-	vec3 heightGradient = vec3(dhdr * p / max(r, 0.000001), 0.0);
-	return normalize(NormalMatrix * (n - heightGradient));
+	vec2 localPosition = exLocalPosition.xy;
+	float radius = length(localPosition);
+	vec3 originalNormal = normalize(exLocalNormal);
+	// sample the profile a small radial step to either side to estimate its slope.
+	float radialStep = 0.01 / GrooveFrequency;
+	float radialSlope = (grooveHeight(radius + radialStep) - grooveHeight(radius - radialStep)) / (2.0 * radialStep);
+	vec3 heightGradient = vec3(radialSlope * localPosition / max(radius, 0.000001), 0.0);
+	return normalize(mat3(ModelMatrix) * (originalNormal - heightGradient));
 }
 
 void main(void) {
-	// Positions, normals and lighting vectors are evaluated in view coordinates.
+	// positions, normals and lighting vectors are evaluated in world coordinates.
 	vec3 baseColor = material.baseColor;
 	float shininess = material.shininess;
 	vec3 normal = normalize(exNormal);
@@ -101,12 +101,8 @@ void main(void) {
 	} else if(material.normalMode == NORMAL_PROCEDURAL_DISK) {
 		normal = normalFromDiskGrooves();
 	}
-	vec3 lightDirection = normalize(mat3(ViewMatrix) * -light.direction);
-	vec3 viewDirection = vec3(0.0, 0.0, 1.0);
-	// the perspective matrix has a zero bottom-right entry.
-	if(ProjectionMatrix[3][3] == 0.0) {
-		viewDirection = normalize(-exPosition);
-	}
+	vec3 lightDirection = normalize(-light.direction);
+	vec3 viewDirection = normalize(exViewDirection);
 
 	float diffuseFactor = max(dot(normal, lightDirection), 0.0);
 	float specularFactor = 0.0;

@@ -80,11 +80,6 @@ namespace brake_assembly::graphics {
 		void setMat4(const std::string& name, const glm::mat4& matrix) const;
 
 		/**
-		 * @brief Upload a 3x3 matrix to the active program; inactive uniforms are ignored.
-		 */
-		void setMat3(const std::string& name, const glm::mat3& matrix) const;
-
-		/**
 		 * @brief Set a scalar uniform in this shader program, which must be active.
 		 * @param name Uniform name.
 		 * @param value Scalar value.

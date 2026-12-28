@@ -130,11 +130,6 @@ GLint Shader::uniformLocation(const std::string& name) const {
 	return location;
 }
 
-void Shader::setMat3(const std::string& name, const glm::mat3& matrix) const {
-	const GLint location = this->uniformLocation(name);
-	glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
-}
-
 void Shader::setFloat(const std::string& name, float value) const {
 	const GLint location = this->uniformLocation(name);
 	glUniform1f(location, value);
