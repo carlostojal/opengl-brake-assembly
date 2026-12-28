@@ -6,7 +6,7 @@ The slideshow uses the standard Beamer Madrid theme. Build from this directory:
 latexmk -pdf slideshow.tex
 ```
 
-The document uses the screenshots already in `docs/screenshots/`. These are repository captures, not a substitute for the live demonstrations required by A5C. Before recording, verify their appearance against the current build.
+The screenshots in `docs/screenshots/` were rendered from the current scene on 2026-12-28: Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The README GIF also uses the current scene. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
 
 ## Diagram sources
 
@@ -67,7 +67,7 @@ Target duration: 19 minutes.
 
 - Introduction: 1 min, including a ten-second montage.
 - Mandatory Challenges: 6 min. Demonstrate hierarchical transformations, both shading models with and without lighting, and the light directions.
-- Selected Challenges: 9:30 min. Demonstrate mouse interaction and object picking, explain the simplified mechanical models, show the caliper normal map and groove details with grazing light and zoom.
+- Selected Challenges: 9:30 min. Demonstrate mouse interaction and object picking, explain the simplified mechanical models, show the caliper normal map and groove details with oblique light and zoom.
 - Post-mortem: 2:30 min.
 
 The brake slide uses a simplified hydraulic schematic based on ISO 1219-1 symbol conventions and a separate mechanical block for rotational inertia. It does not claim that the rotor block is an ISO 1219 symbol or that the simulation integrates piston travel or fluid dynamics. The imposed brake pressure and angular impulse are the modeled inputs.

@@ -1,13 +1,13 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{Madrid}
-\usepackage{amsmath,graphicx,listings,tikz}
+\usepackage{amsmath,amssymb,graphicx,listings,tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \lstset{basicstyle=\ttfamily\small,keywordstyle=\color{blue},commentstyle=\color{gray},showstringspaces=false,breaklines=true,columns=fullflexible}
 \graphicspath{{../docs/screenshots/}{figures/}}
 \title[OpenGL Brake Assembly]{OpenGL Brake Assembly}
 \subtitle{Computer Graphics for Games -- Video Report}
-\author[Carlos Tojal]{Carlos Caba\c{c}o Tojal (116387)\\\texttt{carlos.c.tojal@gmail.com}}
-\institute{Instituto Superior T\'ecnico\\MEIC}
+\author[Carlos Tojal]{Carlos Caba\c{c}o Tojal (116387)\\\texttt{carlos.tojal@tecnico.ulisboa.pt}}
+\institute[IST -- MEIC]{Instituto Superior T\'ecnico\\MEIC}
 \date{2026/27}
 \begin{document}
 \section{Introduction}
@@ -20,8 +20,7 @@
 \begin{itemize}
 \item Interactive visualization of an automotive brake assembly.
 \item Engineering and realistic rendering modes.
-\item Physically motivated mechanical interactions.
-\item Custom OpenGL graphics engine.
+\item Physical interactions.
 \end{itemize}
 \column{.49\textwidth}
 \includegraphics[width=\linewidth]{realistic.png}
@@ -39,9 +38,10 @@
 \centering
 \includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{hierarchy.pdf}
 \[
-M_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{BoltGroup}}M_{\mathrm{Bolt\_001,local}}
+M^{\mathrm{world}}_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{BoltGroup}}M_{\mathrm{Bolt\_001}}\in\mathbb{R}^{4\times4}
 \]
 \small
+Each factor on the right is a local transform relative to its parent.
 \begin{itemize}
 \item Hub rotation carries the disk and all five bolts.
 \item Each bolt has an independent axial translation and rotation. The caliper remains fixed.
@@ -52,7 +52,6 @@ M_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{Bolt
 \begin{columns}[T]
 \column{.35\textwidth}
 \begin{itemize}
-\item Depth-first traversal.
 \item Model and normal matrices per object.
 \item Shared mesh, shader and material resources.
 \item Camera matrices in a UBO.
@@ -143,8 +142,20 @@ vec3 surface = mix(cool, warm, tone);
 \centering Realistic Mode\\
 \includegraphics[width=\linewidth]{realistic.png}
 \end{columns}
-\small\centering Live comparison: lighting on/off (L) and default/grazing light (K).
+\small\centering Live comparison: lighting on/off (L) and default/oblique light (K).
 \note{Show both modes lit and unlit, then change light direction without moving the camera. Repository captures illustrate the modes; use the current build for the live comparison.}
+\end{frame}
+\begin{frame}{Illumination Model: light directions}
+\begin{columns}[T]
+\column{.49\textwidth}
+\centering Default light\\
+\includegraphics[width=\linewidth]{realistic.png}
+\column{.49\textwidth}
+\centering Oblique light\\
+\includegraphics[width=\linewidth]{realistic-oblique.png}
+\end{columns}
+\small\centering K changes the light direction while retaining the same camera and material settings.
+\note{Compare the ring highlights and caliper normal map. Both directions illuminate the front of the assembly; the alternative has a larger lateral component.}
 \end{frame}
 \section{Selected Challenges}
 \subsection{Real-time manipulation of objects with the mouse}
@@ -196,7 +207,7 @@ glReadPixels(x, y, 1, 1,
 \centering
 \begin{tikzpicture}[x=.82cm,y=.82cm,>=Latex,semithick,font=\scriptsize]
 % pressure boundary and branches, ideal hydraulic network
-\node[above] at (0,3.8) {Input $P=3\,\mathrm{kPa}$ (mouse hold)};
+\node[above] at (0,3.8) {Input $P=9\,\mathrm{kPa}$ (mouse hold)};
 \draw[blue,thick] (0,3.8)--(0,3.25)--(-3.1,3.25)--(-3.1,2.1);
 \draw[blue,thick] (0,3.25)--(3.1,3.25)--(3.1,2.1);
 \fill[blue] (0,3.25) circle (.055);
@@ -298,12 +309,9 @@ h(r)=-\frac D2[1+\cos(2\pi\phi(r))]
 \end{itemize}
 \column{.50\textwidth}
 \centering
-\begin{tikzpicture}[x=0.60cm,y=0.68cm]
-\draw[->] (0,0.2)--(8.2,0.2) node[right] {$r$};
-\draw[->] (0,-1.7)--(0,0.7) node[above] {$h$};
-\draw[blue,thick,domain=0:8,samples=180,smooth] plot (\x,{-0.65*(1+cos(360*\x+35*sin(100*\x)))});
-\node[below] at (4,-1.55) {\scriptsize Illustrative radial height profile};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{disk-shader-closeup.png}
+
+\small Current procedural grooves in Realistic mode.
 \end{columns}
 \vfill\scriptsize Spacing and depth are exaggerated for visibility. Radial noise only varies groove spacing; the rings remain circular and their depth stays constant.
 \end{frame}
@@ -334,7 +342,7 @@ return normalize(NormalMatrix *
     (n - heightGradient));
 \end{lstlisting}
 \end{columns}
-\note{Mapping III: Perlin gradient noise and the marble example. Show the live result with grazing light and zoom. The simplified shader omits masking and filtering.}
+\note{Mapping III: Perlin gradient noise and the marble example. Show the live result with oblique light and zoom. The simplified shader omits masking and filtering.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
