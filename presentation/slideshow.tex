@@ -4,7 +4,8 @@
 \usetikzlibrary{arrows.meta,positioning}
 \lstset{basicstyle=\ttfamily\small,keywordstyle=\color{blue},commentstyle=\color{gray},showstringspaces=false,breaklines=true,columns=fullflexible}
 \graphicspath{{../docs/screenshots/}{figures/}}
-\title[OpenGL Brake Assembly]{OpenGL Brake Assembly}
+\title[Brake Assembly]{Brake Assembly}
+\titlegraphic{\includegraphics[width=.21\textwidth]{tecnico-logo.png}}
 \subtitle{Computer Graphics for Games -- Video Report}
 \author[Carlos Tojal]{Carlos Caba\c{c}o Tojal (116387)\\\texttt{carlos.tojal@tecnico.ulisboa.pt}}
 \institute[IST -- MEIC]{Instituto Superior T\'ecnico\\MEIC}
@@ -21,8 +22,10 @@
 \section{Introduction}
 \begin{frame}
   \titlepage
+\note{Introduce Brake Assembly, your name and student number, and the MEIC degree. Use your own voice and appear on camera in the video report. The opening and overview together have a one-minute budget, including the ten-second montage.}
 \end{frame}
 \begin{frame}{Project overview}
+\framesubtitle{Introduction}
 \begin{columns}[T]
 \column{.48\textwidth}
 \begin{itemize}
@@ -38,101 +41,55 @@
 \section{Mandatory Challenges}
 \subsection{Generic Scenegraph}
 \begin{frame}{Generic Scenegraph}
-\framesubtitle{Architecture}
+\framesubtitle{Mandatory challenges --- Architecture}
 \centering
 \includegraphics[width=.94\linewidth,height=.82\textheight,keepaspectratio]{scenegraph.pdf}
+\note{Verbally announce the mandatory challenges. The scenegraph organizes a hierarchy of objects with local transforms, shared graphics resources and optional callbacks. Explain the design rationale: hierarchy lets the hub carry the disk and bolts while a bolt can also move relative to its parent, and shared resources avoid duplicating the bolt mesh and materials. The next slide shows the concrete assembly hierarchy.}
 \end{frame}
 \begin{frame}{Generic Scenegraph}
 \framesubtitle{Brake assembly hierarchy}
 \centering
-\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{hierarchy.pdf}
+\includegraphics[width=.96\linewidth,height=.44\textheight,keepaspectratio]{hierarchy.pdf}
 \[
 M^{\mathrm{world}}_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{BoltGroup}}M_{\mathrm{Bolt\_001}}\in\mathbb{R}^{4\times4}
 \]
 \small
 Each factor on the right is a local transform relative to its parent.
-\begin{itemize}
-\item Hub rotation carries the disk and all five bolts.
-\item Each bolt has an independent axial translation and rotation. The caliper remains fixed.
-\end{itemize}
-\note{The scenegraph live demo follows the rendering slide. During this diagram, explain the parent-child transforms; avoid switching to the application twice for the same topic.}
-\end{frame}
-\begin{frame}[fragile]{Generic Scenegraph}
-\framesubtitle{Rendering}
-\begin{columns}[T]
-\column{.35\textwidth}
-\begin{itemize}
-\item World model matrix per object.
-\item Meshes, shaders and materials use shared ownership.
-\item Camera matrices in a UBO.
-\end{itemize}
-\column{.63\textwidth}
-\small\texttt{SceneObject::render()} (excerpt)
-\begin{lstlisting}[language=C++]
-const glm::mat4 modelMatrix =
-    this->getWorldTransform();
-this->shader_->setMat4("ModelMatrix",
-    modelMatrix);
-// ...
-this->shader_->setMaterial(material);
-material.bindTextures(*this->shader_);
-this->mesh_->draw();
-material.unbindTextures();
-\end{lstlisting}
-\end{columns}
+\par\smallskip Objects are drawn using the resulting world transform.
 \democue{Live demo}{Spin the hub and show that the disk and bolts follow; the caliper stays fixed. Toggle one bolt.}
-\note{Scenegraph block budget: 3 minutes including this 25-second demo. SceneObject stores shared_ptr handles for meshes, shaders and materials: ownership is shared, and the last owner releases a resource. ModelMatrix maps local positions to world space. ViewMatrix maps world space to camera space; it is a homogeneous 4 by 4 rigid transform, distinct from ProjectionMatrix. The current scene uses rotation and translation only, so normals use mat3(ModelMatrix). Start in Realistic mode with 2 and lighting enabled. Click a bolt to start unscrewing, then scroll gently over the disk. Show that the hub, disk and all bolts rotate together, while the caliper remains fixed; the selected bolt also moves locally. Hold the caliper to stop and click the bolt again to return it. End with the disk stopped.}
+\note{Explain the parent-child transform chain using one bolt. The hub carries the disk and all five bolts; the caliper stays fixed. Each object is drawn with the world transform obtained by composing the local transforms along its ancestry and its own local transform. Scenegraph block budget: 2 minutes 30 seconds including this 25-second demo. SceneObject stores shared\_ptr handles for meshes, shaders and materials: ownership is shared, and the last owner releases a resource. ModelMatrix maps local positions to world space. ViewMatrix maps world space to camera space; it is a homogeneous 4 by 4 rigid transform, distinct from ProjectionMatrix. The current scene uses rotation and translation only, so normals use mat3(ModelMatrix). Start in Realistic mode with 2 and lighting enabled. Click a bolt to start unscrewing, then scroll gently over the disk. Show that the hub, disk and all bolts rotate together, while the caliper remains fixed; the selected bolt also moves locally. Hold the caliper to stop and click the bolt again to return it. End with the disk stopped.}
 \end{frame}
 \subsection{Illumination Model}
-\begin{frame}[fragile]{Illumination Model}
-\framesubtitle{Blinn--Phong lighting --- Realistic mode}
+\begin{frame}{Illumination Model}
+\framesubtitle{Two complementary rendering modes}
 \begin{columns}[T]
-\column{.43\textwidth}
-\begin{itemize}
-\item \textbf{Ambient:} base illumination.
-\item \textbf{Diffuse:} depends on surface orientation towards the light.
-\item \textbf{Specular:} highlights depend on light and viewing directions.
-\end{itemize}
-\column{.55\textwidth}
-\small Shader logic (simplified)
-\begin{lstlisting}
-vec3 H = normalize(L + V);
-
-float diffuse = max(dot(N, L), 0.0);
-float specular = pow(
-    max(dot(N, H), 0.0), shininess);
-\end{lstlisting}
+\column{.49\textwidth}
+\centering\textbf{Realistic --- Blinn--Phong}\par
+\includegraphics[width=\linewidth,height=.29\textheight,keepaspectratio]{realistic.png}
+\par\small Metal highlights reveal surface detail.
+\[
+\small C=C_a+k_d\max(\mathbf N\cdot\mathbf L,0)
++k_s\max(\mathbf N\cdot\mathbf H,0)^s
+\]
+\column{.49\textwidth}
+\centering\textbf{Engineering --- Gooch}\par
+\includegraphics[width=\linewidth,height=.29\textheight,keepaspectratio]{engineering.png}
+\par\small Cool/warm tones and contours clarify shape.
+\[
+\small C=(1-t)C_{\mathrm{cool}}+tC_{\mathrm{warm}},\quad
+ t=\frac{1+\mathbf N\cdot\mathbf L}{2}
+\]
 \end{columns}
-\medskip
-\footnotesize
-$\mathbf N$: surface normal; $\mathbf L$: direction to light; $\mathbf V$: direction to viewer; $\mathbf H$: halfway direction.
-\vfill\scriptsize Reference: J. F. Blinn, SIGGRAPH 1977.
-\note{Non physically-based photorealistic lighting. Explain the three components orally: ambient = AmbientLightColor times baseColor times ambientStrength; diffuse = baseColor times max(N dot L, 0); specular = specularColor times max(N dot H, 0) raised to shininess, where H = normalize(L + V). The final color adds ambient to the light color and intensity times the diffuse and specular terms. The simplified snippet omits the implementation guards: specular is only evaluated on the lit side and when L + V is nonzero. Lighting is evaluated in world coordinates. ModelMatrix transforms positions, normals and tangents; objects only rotate and translate, so mat3(ModelMatrix) suffices for normals. The vertex shader extracts the camera position and forward direction in world space from inverse(ViewMatrix), computes the view direction for the current projection and passes it to the fragment shader. Material colors, ambient strength and shininess are configured per material.}
-\end{frame}
-\begin{frame}[fragile]{Illumination Model}
-\framesubtitle{Gooch shading --- Engineering mode}
-\begin{columns}[T]
-\column{.43\textwidth}
-\begin{itemize}
-\item \textbf{Cool tones:} surfaces facing away from the light.
-\item \textbf{Warm tones:} surfaces facing towards the light.
-\item \textbf{Black silhouettes:} emphasize the object's outline.
-\end{itemize}
-\column{.55\textwidth}
-\small Shader logic (simplified)
-\begin{lstlisting}
-float tone = 0.5 * (dot(N, L) + 1.0);
-vec3 color = mix(cool, warm, tone);
-\end{lstlisting}
-\end{columns}
-\medskip
-\footnotesize
-$\mathbf N$: surface normal; $\mathbf L$: direction to light; $\mathbf V$: direction to viewer.
-\vfill\scriptsize Reference: Gooch et al., SIGGRAPH 1998.
-\note{Non-photorealistic shading with silhouettes. The tone maps N dot L from [-1, 1] to [0, 1]: t = (1 + N dot L) / 2. Interpolation gives C = (1 - t) Ccool + t Cwarm. CoolColor and WarmColor are mixed with the material base color through CoolMix and WarmMix. The implementation clamps the tone and adds ambient illumination and a specular highlight. The simplified overview snippet focuses on the cool-to-warm blend; the following slide explains the silhouette test. Near the visible outline, N is almost perpendicular to V, so abs(N dot V) is small; the shader paints these fragments black using a threshold of 0.35. All lighting vectors are in world space.}
+\smallskip\footnotesize
+Simplified core terms; evaluated in world space.
+$\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess.
+\democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
+\scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
+\note{Lighting block budget: 2 minutes 30 seconds including the comparison demo and the silhouette explanation and orbit demo on the next slide. Spend about 30 seconds stating why each model suits its mode; the models are course material, so do not reteach their derivations. Blinn--Phong gives readable metal highlights with simple material controls; Gooch uses cool and warm tones and dark silhouettes to make shape easier to inspect. Briefly credit Blinn and Gooch and colleagues. The displayed equations summarize the core shading terms, not the complete shader. N, L and V are unit surface normal, direction to light and direction to viewer; H is their halfway vector. Ca is ambient illumination, kd and ks are the diffuse and specular color coefficients, including the light contribution, and s is shininess. The actual shader adds ambient illumination to the Gooch blend and a specular highlight, and performs the silhouette test explained next. All lighting vectors are in world space. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice to compare the light directions and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on. Explain the silhouette slide next, then demonstrate the view-dependent contour; do not repeat the model comparison. Material colors, ambient strength and shininess are configured per material. ModelMatrix transforms positions, normals and tangents; objects only rotate and translate, so mat3(ModelMatrix) suffices for normals. The vertex shader extracts the camera position and forward direction in world space from inverse(ViewMatrix), computes the view direction for the current projection and passes it to the fragment shader.}
 \end{frame}
 \begin{frame}[fragile]{Illumination Model}
 \framesubtitle{Gooch silhouettes --- Engineering mode}
+\small
 \begin{columns}[T]
 \column{.48\textwidth}
 \begin{itemize}
@@ -141,16 +98,15 @@ $\mathbf N$: surface normal; $\mathbf L$: direction to light; $\mathbf V$: direc
 \item A larger threshold widens the black band.
 \end{itemize}
 \small\texttt{gooch-fs.glsl} (excerpt)
-\begin{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt]
 if (abs(dot(normal, viewDirection))
     < SilhouetteThreshold) {
     color = vec3(0.0);
 }
 \end{lstlisting}
-\footnotesize Current threshold: $0.35$.
 \column{.50\textwidth}
 \centering
-\begin{tikzpicture}[x=1.05cm,y=1.05cm,>=Latex,font=\small]
+\begin{tikzpicture}[x=.90cm,y=.85cm,>=Latex,font=\footnotesize]
 \draw[fill=gray!10,draw=gray!70] (0,0) circle (1.0);
 \fill (0,1) circle (.06);
 \draw[->,blue!75!black,thick] (0,1)--(0,2) node[left] {$\mathbf N$};
@@ -164,40 +120,15 @@ if (abs(dot(normal, viewDirection))
 \node[align=center] at (0,-1.55) {Surface cross-section};
 \end{tikzpicture}
 \end{columns}
-\medskip
+\smallskip
 \footnotesize $\mathbf N$: unit surface normal; $\mathbf V$: unit direction towards the viewer.
-\note{Assignment A4, page 3, requests a non-photorealistic lighting/shading model with silhouette, and lists Gooch shading as an example; it does not prescribe a silhouette algorithm. This implementation approximates the silhouette with a per-fragment angular test, not a geometric edge extraction. In Engineering mode the projection is orthographic, so the viewing direction is constant across the object. A surface facing the viewer has N dot V near 1; near the visible outline, N and V are almost perpendicular and the dot product approaches zero. The absolute value treats either normal orientation consistently. SilhouetteThreshold is 0.35. A larger value selects a wider angular band; its width in pixels depends on curvature and framing. The test does not identify every crease or mesh edge. The live orbit demonstration follows on the light-directions slide: the marked fragments change with the camera. Do not interrupt this explanation with a separate demo.}
-\end{frame}
-\begin{frame}{Illumination Model}
-\framesubtitle{Comparison}
-\begin{columns}[T]
-\column{.49\textwidth}
-\centering Engineering Mode\\
-\includegraphics[width=\linewidth,height=.56\textheight,keepaspectratio]{engineering.png}
-\column{.49\textwidth}
-\centering Realistic Mode\\
-\includegraphics[width=\linewidth,height=.56\textheight,keepaspectratio]{realistic.png}
-\end{columns}
-\democue{Live demo}{Press 1, toggle L off/on; press 2 and repeat. Compare Gooch tones and silhouettes with Blinn--Phong highlights.}
-\note{Lighting block budget: 4 minutes including the two lighting demos, 30 and 25 seconds. Keep the disk stopped and retain the same camera orientation. Press 1 for Engineering mode, press L to show flat colors and L again to restore lighting. Press 2 and repeat the L off/on comparison. Point out the disappearance of shading when lighting is disabled and the different appearance of the two models when enabled. End in mode 2 with lighting on.}
-\end{frame}
-\begin{frame}{Illumination Model}
-\framesubtitle{Light directions}
-\begin{columns}[T]
-\column{.49\textwidth}
-\centering Default light\\
-\includegraphics[width=\linewidth,height=.56\textheight,keepaspectratio]{realistic.png}
-\column{.49\textwidth}
-\centering Oblique light\\
-\includegraphics[width=\linewidth,height=.56\textheight,keepaspectratio]{realistic-oblique.png}
-\end{columns}
-\democue{Live demo}{In mode 2, press K to move the highlights. Switch to 1 and orbit to show the view-dependent black contours.}
-\note{Continue the same lighting demonstration. In mode 2, toggle K twice to compare the two directions and restore the default. Keep the camera still while comparing highlights. Then press 1 and right-drag slowly: show that the silhouette band follows the visible outline as the camera moves. This is the live demonstration for the earlier Gooch silhouette explanation; do not repeat it on that slide. Keep close-up normal-map and groove inspection for their own topics.}
+\democue{Live demo}{Switch to mode 1 and orbit with right-drag: the black contour follows the visible outline.}
+\note{Assignment A4, page 3, requests a non-photorealistic lighting/shading model with silhouette, and lists Gooch shading as an example; it does not prescribe a silhouette algorithm. This implementation approximates the silhouette with a per-fragment angular test, not a geometric edge extraction. In Engineering mode the projection is orthographic, so the viewing direction is constant across the object. A surface facing the viewer has N dot V near 1; near the visible outline, N and V are almost perpendicular and the dot product approaches zero. The absolute value treats either normal orientation consistently. SilhouetteThreshold is 0.35. A larger value selects a wider angular band; its width in pixels depends on curvature and framing. The test does not identify every crease or mesh edge. Lighting, slide 16, mentions silhouette shading and illustrates a contour but does not prescribe an algorithm. Present this angular test as the implementation chosen for this project, not as a new algorithm. Spend about 55 seconds on this explanation and 15 seconds on the orbit demonstration. Switch to mode 1 and right-drag slowly: the marked fragments change with the camera. This completes the lighting demonstration; keep the disk stopped and lighting enabled.}
 \end{frame}
 \section{Selected Challenges}
 \subsection{Real-time manipulation of objects with the mouse}
 \begin{frame}[fragile]{Real-time manipulation of objects with the mouse}
-\framesubtitle{Object picking}
+\framesubtitle{Selected challenges --- Object picking}
 \begin{columns}[T]
 \column{.43\textwidth}
 \begin{itemize}
@@ -228,7 +159,7 @@ glReadPixels(x, y, 1, 1,
 \end{columns}
 \smallskip
 \small\centering Cursor pixel $\rightarrow$ stencil ID $\rightarrow$ scene node
-\note{Target 40 seconds. Present only the picking flow: store object IDs, retain the visible one, read the cursor pixel and find the node. The API argument details below are reference material for questions, not part of the spoken explanation. Scene::render enables stencil testing and configures glStencilOp once per frame before traversing the scene. glStencilOp has three arguments in order: sfail is the action when the stencil test fails; dpfail is the action when stencil passes but depth fails; dppass is the action when both pass. GL_KEEP preserves the old stencil value; GL_REPLACE writes the reference set by glStencilFunc. glStencilFunc takes func (comparison), ref (reference value), and mask (bits used in the comparison). Here GL_ALWAYS means the stencil test always passes, so the depth test determines which visible fragments replace the ID. node.getID() is the reference that GL_REPLACE writes. 0xFF selects all eight bits for the comparison, but GL_ALWAYS makes the comparison values irrelevant in this setup. This comparison mask is distinct from the write mask configured by glStencilMask(0xFF). API references: https://wikis.khronos.org/opengl/GLAPI/glStencilOp and https://wikis.khronos.org/opengl/GLAPI/glStencilFunc. Scene::renderNode sets glStencilFunc to the drawable node ID before node.render draws that mesh. Application::pickObject reads the selected stencil pixel when handling a click or scroll event. IDs are stored during the normal rendering pass, with no second picking render. Zero means background; 8-bit IDs range from 1 to 255. In this implementation, all created nodes consume an ID, including groups without meshes. Reading into GL_UNSIGNED_INT does not expand the stencil capacity. Readback can synchronize CPU and GPU, so the application only reads on input events. Picking selects the frontmost rendered object; transparent objects would require a selection policy, and sharing stencil with other effects would require coordinating masks and writes. Before reading, the application scales GLFW window coordinates to framebuffer pixels and flips Y, because GLFW and OpenGL use different origins. Events are polled before swapping buffers so picking reads the rendered frame. The ID is resolved with findNodeByID. Reference: Advanced Topics II, slide 4, and University of Jena, Depth and Stencil Testing, slide 97. The live interaction demo follows the next two slides.}
+\note{Target 40 seconds. Verbally announce the selected challenges. The interaction problem is identifying the visible part under the cursor and applying the appropriate action. Stencil picking reuses the normal rendering pass and its depth result, while callbacks connect selection to component behavior. Present only the picking flow: store object IDs, retain the visible one, read the cursor pixel and find the node. The API argument details below are reference material for questions, not part of the spoken explanation. Scene::render enables stencil testing and configures glStencilOp once per frame before traversing the scene. glStencilOp has three arguments in order: sfail is the action when the stencil test fails; dpfail is the action when stencil passes but depth fails; dppass is the action when both pass. GL\_KEEP preserves the old stencil value; GL\_REPLACE writes the reference set by glStencilFunc. glStencilFunc takes func (comparison), ref (reference value), and mask (bits used in the comparison). Here GL\_ALWAYS means the stencil test always passes, so the depth test determines which visible fragments replace the ID. node.getID() is the reference that GL\_REPLACE writes. 0xFF selects all eight bits for the comparison, but GL\_ALWAYS makes the comparison values irrelevant in this setup. This comparison mask is distinct from the write mask configured by glStencilMask(0xFF). API references: \url{https://wikis.khronos.org/opengl/GLAPI/glStencilOp} and \url{https://wikis.khronos.org/opengl/GLAPI/glStencilFunc}. Scene::renderNode sets glStencilFunc to the drawable node ID before node.render draws that mesh. Application::pickObject reads the selected stencil pixel when handling a click or scroll event. IDs are stored during the normal rendering pass, with no second picking render. Zero means background; 8-bit IDs range from 1 to 255. In this implementation, all created nodes consume an ID, including groups without meshes. Reading into GL\_UNSIGNED\_INT does not expand the stencil capacity. Readback can synchronize CPU and GPU, so the application only reads on input events. Picking selects the frontmost rendered object; transparent objects would require a selection policy, and sharing stencil with other effects would require coordinating masks and writes. Before reading, the application scales GLFW window coordinates to framebuffer pixels and flips Y, because GLFW and OpenGL use different origins. Events are polled before swapping buffers so picking reads the rendered frame. The ID is resolved with findNodeByID. Reference: Advanced Topics II, slide 4, and University of Jena, Depth and Stencil Testing, slide 97. The live interaction demo follows the next two slides.}
 \end{frame}
 \begin{frame}[fragile]{Real-time manipulation of objects with the mouse}
 \framesubtitle{Callbacks and animation updates}
@@ -252,7 +183,7 @@ bolt.onUpdate = [this, id](double dt) {
 \texttt{(button, action, mods)}}
 \begin{lstlisting}[language=C++]
 graphics::SceneObject* object =
-    pickObject(x, y);
+    pickObject(xpos, ypos);
 if (object && object->onClick)
     object->onClick();
 \end{lstlisting}
@@ -268,7 +199,7 @@ if (node.onUpdate)
 \textbf{Frame:} \texttt{onUpdate(dt)} $\rightarrow$ \texttt{BoltAnimation::update(dt)} $\rightarrow$ object transform
 
 \footnotesize \texttt{onClick}/\texttt{onUpdate}: callback fields in \texttt{SceneObject}. Each lambda captures its bolt ID.\\
-$dt$: elapsed seconds. \texttt{Application::displayCallback()} updates the scene before rendering.
+$dt$: elapsed seconds. \texttt{xpos/ypos}: cursor position from \texttt{glfwGetCursorPos()}.
 \note{Target 60 seconds. Follow one particular bolt all the way through. During scene construction, BrakeAssemblyScene creates a BoltAnimation indexed by the bolt node ID and assigns two lambda functions to that node's onClick and onUpdate fields. This is assignment, not execution. The simplified setup extracts id as a local variable before capturing it; the actual source uses the equivalent init-capture id = bolt.getID(). When GLFW reports a left-button press, Application::mouseButtonCallback gets the cursor coordinates and calls pickObject. That function reads the stencil ID and finds the corresponding SceneObject. object therefore points to the exact bolt under the cursor. Calling object.onClick executes the lambda previously stored in that node. Its captured ID selects the matching BoltAnimation from boltAnimations; toggle changes the screw-in/screw-out target through BoltKinematics. It does not execute the whole movement. On subsequent frames, Application::displayCallback calls Scene::update, whose updateNode traversal invokes each stored onUpdate callback. That lambda calls the corresponding BoltAnimation::update(dt), which advances the motion and applies setPosition and setRotationQuat before rendering. onClick and onUpdate are stored std::function fields in SceneObject.hpp; toggle and update are methods of BoltAnimation defined in BoltAnimation.cpp. The live demo follows the physical-rules slide.}
 \end{frame}
 \begin{frame}{Real-time manipulation of objects with the mouse}
@@ -283,35 +214,46 @@ $dt$: elapsed seconds. \texttt{Application::displayCallback()} updates the scene
 \note{Explain the rules in 20 seconds, then switch to the live application for 40 seconds. The full manipulation block is 2 minutes 40 seconds: picking 40, callbacks 60, rules 20, demo 40. Use mode 2 with lighting on. Scroll over the disk to spin it, hold the caliper to stop, then release; releasing outside the caliper still clears braking. Click a bolt and leave time for it to unscrew, then click again to screw it back; this shows the animation continuing after a single click. Right-drag to orbit and scroll over the background to zoom, contrasting background zoom with scrolling over the disk. Keep dimensions, inertia, friction values and equations out of the spoken explanation unless asked. Leave the disk stopped before inspecting surface detail.}
 \end{frame}
 \subsection{Shader-based special effects}
-\begin{frame}[fragile]{Shader-based special effects}
+\begin{frame}{Shader-based special effects}
 \framesubtitle{Caliper normal mapping}
+\small
+A $1024\times1024$ normal map, baked in Blender, stores directions relative to the surface.
+\par\smallskip
 \begin{columns}[T]
-\column{.40\textwidth}
-\begin{itemize}
-\item A $1024\times1024$ normal map, baked in Blender.
-\item Assimp derives tangents from geometry and UVs.
-\item TBN maps texture-space normals to world space.
-\end{itemize}
+\column{.51\textwidth}
+\textbf{1. Build the surface basis}\par\smallskip
+Assimp derives initial tangents from positions and UVs (texture coordinates).
+\begin{align*}
+\mathbf T&=\operatorname{normalize}(\mathbf T_0)\\
+\mathbf B&=w(\mathbf N\times\mathbf T),\qquad w\in\{-1,1\}\\
+\mathrm{TBN}&=[\,\mathbf T\;\mathbf B\;\mathbf N\,]\in\mathbb R^{3\times3}
+\end{align*}
 \footnotesize
-T: U direction; B: V direction; N: surface normal.
-
-RGB $[0,1]\rightarrow[-1,1]$ normal components.
-\column{.58\textwidth}
-\small\texttt{normalFromMap()} (simplified)
-\begin{lstlisting}
-vec3 N = normalize(exNormal);
-vec3 T = normalize(exTangent.xyz
-    - N * dot(N, exTangent.xyz));
-vec3 B = cross(N, T) * exTangent.w;
-mat3 TBN = mat3(T, B, N);
-vec3 mappedNormal =
-    texture(NormalMap, exTexcoord).xyz
-    * 2.0 - 1.0;
-return normalize(TBN * mappedNormal);
-\end{lstlisting}
+$\mathbf N$: unit normal; $\mathbf T_0$: interpolated world-space tangent.\\
+Assume $\mathbf T_0\perp\mathbf N$; interpolation correction omitted.\\
+$w$: UV orientation sign; T and B follow U and V.
+\column{.47\textwidth}
+\textbf{2. Transform the sampled normal}\par\smallskip
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.93cm,>=Latex,font=\footnotesize]
+\filldraw[fill=gray!12,draw=gray!55] (0,-.225)--(1.7,-.225)--(.92,.36)--(-.78,.36)--cycle;
+\fill (0,0) circle (.025);
+\draw[blue!75!black,thick,->] (0,0)--(1.7,0) node[right] {$\mathbf T$ (U)};
+\draw[blue!75!black,thick,->] (0,0)--(-.8,.6) node[left] {$\mathbf B$ (V)};
+\draw[gray!85,thick,dashed,->] (0,0)--(0,1.45) node[above] {$\mathbf N$};
+\draw[red!75!black,very thick,->] (0,0)--(.85,1.2) node[above right] {$\mathbf N'$};
+\end{tikzpicture}
+\vspace{-3pt}
+\begin{align*}
+\mathbf n_t&=2\,\mathrm{RGB}(u,v)-\mathbf 1\\
+\mathbf N'&=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
+\end{align*}
+\footnotesize
+RGB $[0,1]\rightarrow[-1,1]$.\\
+Tangent-space direction $\rightarrow$ world-space normal.
 \end{columns}
 \democue{Live demo}{Press 2, zoom in on the red caliper and toggle K. Show how the small surface bumps affect the highlights.}
-\note{Normal-mapping block budget: 2 minutes 30 seconds including this 25-second demo. Start with lighting on and the disk stopped. Zoom by scrolling over the background, not over the disk. Frame the red caliper, toggle K twice and orbit slightly to show the normal-map detail in its highlights. The normal map is not separately toggleable in the application; L disables all lighting, so do not present it as a normal-map switch. If useful, have caliper_normal.png ready to show briefly before the live close-up. The PNG has 1024 by 1024 texels with 8-bit RGBA channels; the sampler uses RGB as a direction and ignores alpha. The image was baked in Blender and CaliperMaterial loads caliper_normal.png as NormalMap. texture() samples normalized RGB values in [0,1]; multiplying by 2 and subtracting 1 maps them to normal components in [-1,1]. Assimp computes tangents from vertex positions and UVs. The shader transforms N and T to world space using mat3(ModelMatrix), which contains only rotation in this project. After interpolation, subtracting normal * dot(normal, tangent) removes the tangent component along the unit normal; normalizing makes T unit length. B is reconstructed as cross(N,T) times tangent.w. This gives an orthonormal basis while preserving the UV handedness, which can be right- or left-handed. TBN has T, B and N as columns and maps a sampled direction (x,y,z) to xT + yB + zN. This path is used by the caliper; disk grooves derive a normal directly from the procedural height gradient.}
+\note{State the objective: add fine caliper surface detail without adding mesh geometry. Use the diagram and equations rather than reading shader code. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. The diagram shows one illustrative right-handed basis; the UV orientation sign w also supports mirrored, left-handed bases. T0 is the tangent transformed into world space and interpolated across the triangle. For this slide, assume T0 remains perpendicular to N after interpolation, so T is simply normalize(T0). Construct B with the cross product and stored orientation sign. The implementation retains the projection subtraction because interpolating the two vertex fields independently does not preserve their perpendicularity in general. RGB(u,v) is the three-component normal-map sample at the interpolated texture coordinates; the bold 1 is the vector (1,1,1). Decoding maps color components from [0,1] to [-1,1]. Multiplying by TBN forms nx T + ny B + nz N, expressing that tangent-space direction in world space. A flat normal-map value near (0.5,0.5,1) decodes to (0,0,1) and therefore produces N itself. Other values tilt it. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. A Blender-baked normal map provides authored detail, while TBN performs that conversion. Briefly credit the course normal-mapping material. Normal-mapping block budget: 2 minutes 30 seconds including this 25-second demo. Start with lighting on and the disk stopped. Zoom by scrolling over the background, not over the disk. Frame the red caliper, toggle K twice and orbit slightly to show the normal-map detail in its highlights. The normal map is not separately toggleable in the application; L disables all lighting, so do not present it as a normal-map switch. If useful, have caliper\_normal.png ready to show briefly before the live close-up. The PNG has 1024 by 1024 texels with 8-bit RGBA channels; the sampler uses RGB as a direction and ignores alpha. The image was baked in Blender and CaliperMaterial loads caliper\_normal.png as NormalMap. texture() samples normalized RGB values in [0,1]; multiplying by 2 and subtracting 1 maps them to normal components in [-1,1]. Assimp computes tangents from vertex positions and UVs. For a triangle with positions P0, P1, P2, form edges E1 = P1 - P0 and E2 = P2 - P0 and texture differences (delta u1, delta v1) and (delta u2, delta v2). The tangent calculation solves E1 = delta u1 T0 + delta v1 B0 and E2 = delta u2 T0 + delta v2 B0 for the two texture directions, provided the UV mapping is nondegenerate. In this project aiProcess\_CalcTangentSpace requests that processing during import. The loader stores T and the sign of dot(cross(N,T),B); the shader reconstructs B. This triangle derivation is reference material, not additional spoken content. The shader transforms N and T to world space using mat3(ModelMatrix), which contains only rotation in this project. After interpolation, subtracting normal * dot(normal, tangent) removes the tangent component along the unit normal; normalizing makes T unit length. B is reconstructed as cross(N,T) times tangent.w. This gives an orthonormal basis while preserving the UV handedness, which can be right- or left-handed. TBN has T, B and N as columns and maps a sampled direction (x,y,z) to xT + yB + zN. This path is used by the caliper; disk grooves derive a normal directly from the procedural height gradient.}
 \end{frame}
 \subsection{Realistic or stylised solid material using procedural noise}
 \begin{frame}{Realistic or stylised solid material using procedural noise}
@@ -319,15 +261,19 @@ return normalize(TBN * mappedNormal);
 \begin{columns}[T]
 \column{.48\textwidth}
 \small Groove profile
-\[
-h(r)=-\frac D2[1+\cos(2\pi\phi(r))]
-\]
+\begin{align*}
+h(r)&=-\frac D2[1+\cos(2\pi\phi(r))]\\
+\phi(r)&=fr+A\,\operatorname{noise}(sr)
+\end{align*}
 \begin{itemize}
-\item $f=200\ \mathrm{m}^{-1}$ (5 mm spacing).
-\item $D=0.25$ mm peak-to-valley.
-\item Perlin noise perturbs the phase: $\phi(r)=fr+0.6\,n(160r)$.
-\item Surface normal follows the height gradient.
+\item $f=200\ \mathrm{m}^{-1}$: nominal groove frequency.
+\item $D=0.25$ mm: groove depth.
+\item $A=0.6$: noise strength in the phase.
+\item $s=160\ \mathrm{m}^{-1}$: radial noise frequency.
 \end{itemize}
+\smallskip\footnotesize
+$r$: distance to the centre; $\operatorname{noise}$: 1D Perlin noise.
+
 \column{.50\textwidth}
 \centering
 \includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{disk-shader-closeup.png}
@@ -335,40 +281,64 @@ h(r)=-\frac D2[1+\cos(2\pi\phi(r))]
 \small Current procedural grooves in Realistic mode.
 \end{columns}
 \vfill\scriptsize Spacing and depth are exaggerated for visibility. Radial noise only varies groove spacing; the rings remain circular and their depth stays constant.
+\note{State the objective: make machined circular grooves visible without adding geometry. The challenge is introducing irregular spacing while retaining circular rings and constant depth. The solution uses a cosine height profile driven only by radius, with Perlin noise perturbing its phase. Read the height formula as a repeated valley of depth D; the noise changes spacing, not the height range. Explain that the parameters are artistic choices and were tuned for visibility. Use the symbolic phase expression phi(r) = f r + A noise(s r). A = 0.6 multiplies the noise output and controls the phase perturbation strength; it does not change groove depth. s = 160 inverse metres scales the radial input to the noise, controlling how quickly the irregularity varies with radius. Increasing s gives finer radial noise variation. These are tuned parameters, not constants inherent to Perlin noise. f is the nominal groove frequency, D is the peak-to-valley depth, r is radial distance in metres and noise is one-dimensional Perlin noise. The next slide explains how the surface normal follows the height gradient. Relate this explicitly to Mapping III: the wood example on slides 17--19 combines a periodic ring pattern with noise and additional profile shaping. Our implementation shares the periodic-pattern-plus-noise principle, but does not reproduce that complete wood procedure. Slide 16, Marble, gives the closest explicit formula: noise is added inside the argument of a cosine. Here the coordinate is radial distance rather than v.x, the noise depends only on radius so rings remain circular, and the result is a height profile used to perturb normals rather than a blend between two colors. Use the lecture notation noise instead of the abbreviation n. A and s are our explicit amplitude and input-scale parameters; the lecture does not define them with these symbols. Briefly credit Mapping III for gradient noise and its use to perturb periodic patterns. The following slide explains the noise and how the profile gives a surface normal.}
 \end{frame}
 \begin{frame}[fragile]{Realistic or stylised solid material using procedural noise}
-\framesubtitle{Perlin noise and surface normals}
-\lstset{aboveskip=5pt,belowskip=5pt,basicstyle=\ttfamily\footnotesize}
+\framesubtitle{From noise to visible grooves}
+\small
+\centering
+Noise $\rightarrow$ groove spacing $\rightarrow$ height profile $\rightarrow$ surface normal $\rightarrow$ lighting
+\par\smallskip
 \begin{columns}[T]
-\column{.51\textwidth}
-\textbf{Perlin noise}\par
-\small Smoothly interpolate pseudo-random gradients.
+\column{.49\textwidth}
+\textbf{1. Noise changes the spacing}\par\smallskip
+At radius $r$, sample 1D Perlin noise. Add it to the phase of the cosine profile.
 \medskip
 
-\texttt{perlin(x)} (excerpt)
-\begin{lstlisting}
-float i = floor(x);
-float t = fract(x);
-float a = gradient(i) * t;
-float b = gradient(i + 1.0) * (t - 1.0);
-return mix(a, b, smoothstep(0.0, 1.0, t));
+\footnotesize\texttt{grooveHeight(r)} --- shader excerpt
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt]
+float phase = GrooveFrequency * r
+    + 0.6 * perlin(r * NoiseScale);
+return -(GrooveDepth / 2.0) *
+    (1.0 + cos(2.0 * PI * phase));
 \end{lstlisting}
-\column{.47\textwidth}
-\textbf{Surface normal}
-\begin{enumerate}
-\item Sample the profile slightly before and after $r$.
-\item Use the difference to estimate the radial slope.
-\item Tilt the original normal against the slope, then normalize.
-\end{enumerate}
+\small
+Same noise value around each ring: the grooves stay circular.
+\column{.49\textwidth}
+\textbf{2. The profile tilts the normal}\par\smallskip
+Two nearby heights give the radial slope. Tilt the normal against that slope.
+\par\smallskip\centering
+\begin{tikzpicture}[x=1.35cm,y=1.35cm,>=Latex,font=\footnotesize]
+\draw[gray!65,->] (-.15,-.9)--(-.15,.65) node[above] {$h$};
+\draw[gray!65,->] (-.15,-.9)--(3.1,-.9) node[right] {$r$};
+\draw[thick,blue!65!black,domain=0:3,samples=70] plot (\x,{-.4*(1+cos(90*\x))});
+\fill (.8,-.5236) circle (.035);
+\fill (1.2,-.2764) circle (.035);
+\draw[gray,dashed] (.8,-.5236)--(1.2,-.2764);
+\draw[gray,dashed,->] (1,-.4)--(1,.5);
+\draw[red!75!black,thick,->] (1,-.4)--(.45,.48) node[above left] {$\mathbf N'$};
+\node[anchor=west] at (1.15,.48) {Original normal};
+\node[anchor=west] at (1.45,-.58) {Height profile};
+\end{tikzpicture}
 \end{columns}
-\vfill
+\smallskip\centering\footnotesize
+The mesh stays flat; the perturbed normal changes its shading.
 \democue{Live demo}{Zoom in on the disk in mode 2; toggle K to show uneven spacing and changing highlights.}
-\note{Procedural-material block budget: 2 minutes 50 seconds including this 35-second demo. Stop the disk first. In mode 2 with lighting enabled, scroll over the background to zoom until the braking surface is clear. Toggle K twice and move the camera slowly. Point out that the rings stay circular and keep constant depth while radial noise varies their spacing. Highlights reveal the perturbed normals as the view or light changes. The current frequency, depth and noise scale are artistic settings. Derive the normal in local coordinates: because height depends only on radius, its gradient points radially in the disk plane, with magnitude h prime. The radial direction is (x/r, y/r, 0), so the gradient is h prime times that vector. Subtracting the gradient from the original surface normal tilts it against the slope; normalization gives unit length. For the front face this gives normalize(-dh/dx, -dh/dy, 1). The shader then rotates this normal into world space with mat3(ModelMatrix), which contains only rotation in this project. The max guard avoids division by zero. The surface geometry remains unchanged. Mapping III covers gradient noise and phase perturbation. The simplified shader omits masking and filtering.
+\note{Procedural-material block budget: 2 minutes 50 seconds including this 35-second demo. Explain the complete chain, rather than treating noise generation and normal calculation as unrelated topics. Start with the radius r. perlin(r * NoiseScale) returns a smoothly varying scalar; multiplying it by 0.6 and adding it to GrooveFrequency * r varies the spacing of the cosine grooves. grooveHeight returns a virtual height h(r), not a displaced mesh vertex. Then sample grooveHeight just before and after the current radius. Their height difference divided by their radial separation estimates the slope. In the diagram, the two dots are those samples, the dashed upward arrow is the original flat-surface normal, and the red arrow is the normal tilted against the positive slope. The drawing is schematic, not to scale. The lighting shader uses this perturbed normal, making the flat geometry appear grooved. The perlin implementation itself follows the lecture gradient-noise procedure and need not be rederived during this slide. Stop the disk first. In mode 2 with lighting enabled, scroll over the background to zoom until the braking surface is clear. Toggle K twice and move the camera slowly. Point out that the rings stay circular and keep constant depth while radial noise varies their spacing. Highlights reveal the perturbed normals as the view or light changes. The current frequency, depth and noise scale are artistic settings. Derive the normal in local coordinates: because height depends only on radius, its gradient points radially in the disk plane, with magnitude h prime. The radial direction is (x/r, y/r, 0), so the gradient is h prime times that vector. Subtracting the gradient from the original surface normal tilts it against the slope; normalization gives unit length. For the front face this gives normalize(-dh/dx, -dh/dy, 1). The shader then rotates this normal into world space with mat3(ModelMatrix), which contains only rotation in this project. The max guard avoids division by zero. The surface geometry remains unchanged. The Perlin function is a one-dimensional adaptation of the gradient-noise procedure explained in Mapping III, slides 4--7. Briefly credit that handout during the explanation. Mapping III also motivates phase perturbation of periodic patterns. The simplified shader omits masking and filtering.
+\par Perlin implementation, for reference:
+\par\begingroup\scriptsize\ttfamily
+\detokenize{float i = floor(x); }\\
+\detokenize{float t = fract(x); }\\
+\detokenize{float a = gradient(i) * t; }\\
+\detokenize{float b = gradient(i + 1.0) * (t - 1.0); }\\
+\detokenize{return mix(a, b, smoothstep(0.0, 1.0, t));}
+\par\endgroup
 \par Reference details, not part of the spoken explanation:
 \[
 h'(r)\approx\frac{h(r+\varepsilon)-h(r-\varepsilon)}{2\varepsilon}
 \]
-$\varepsilon$ is a small radial sampling step on either side of $r$; it is called \texttt{radialStep} in the shader. The slope is converted to the radial height gradient before perturbing the normal. Full normal calculation from \texttt{normalFromDiskGrooves()}:
+$\varepsilon$ is a small radial sampling step on either side of $r$; it is called \texttt{radialStep} in the shader. The slope is converted to the radial height gradient before perturbing the normal.\par
+Full normal calculation from \texttt{normalFromDiskGrooves()}:
 \par\begingroup\scriptsize\ttfamily
 \detokenize{vec2 localPosition = exLocalPosition.xy;}\\
 \detokenize{float radius = length(localPosition); }\\
@@ -403,6 +373,7 @@ $\varepsilon$ is a small radial sampling step on either side of $r$; it is calle
 \begin{block}{Lessons learned}
 Add complexity only when it brings a clear visual or interactive benefit.
 \end{block}
+\note{Announce the post-mortem. Reflect on project-specific results: coupling translation and rotation made screw motion convincing, and direct mouse controls made the mechanical simulation intuitive. Discuss repeated tuning of groove depth, noise and lighting as a technical difficulty. For project management, explain that release preparation required a separate Windows build and packaging workflow. Describe only the validation actually completed; do not claim a native Windows runtime test unless you have since performed it. The lesson is to judge additional complexity by its visible or interactive benefit. Post-mortem and conclusion together have a two-minute budget.}
 \end{frame}
 \begin{frame}{Conclusion}
 \begin{columns}[T]
@@ -416,5 +387,6 @@ Add complexity only when it brings a clear visual or interactive benefit.
 \column{.50\textwidth}
 \includegraphics[width=\linewidth]{realistic.png}
 \end{columns}
+\note{Close with the integrated result: a brake assembly combining hierarchical transforms, two lighting styles, mouse-driven mechanical behavior and two approaches to surface detail. Avoid repeating the technical walkthrough. End the report within twenty minutes, including the montage, application demonstrations and transitions.}
 \end{frame}
 \end{document}
