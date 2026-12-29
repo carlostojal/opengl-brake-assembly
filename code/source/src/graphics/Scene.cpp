@@ -95,7 +95,9 @@ void Scene::render(void) const {
 	// https://vis.uni-jena.de/Lecture/ComputerGraphics2/Lec1_DepthStencilTesting.pdf#page=97
 	// allow writes to all eight stencil bits.
 	glStencilMask(0xFF);
-	// keep on stencil or depth failure; replace when both pass.
+	// first argument: keep the stored value when the stencil test fails.
+	// second argument: keep it when stencil passes but the depth test fails.
+	// third argument: replace it with the object id when both tests pass.
 	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 	try {
 		this->renderNode(this->root_);

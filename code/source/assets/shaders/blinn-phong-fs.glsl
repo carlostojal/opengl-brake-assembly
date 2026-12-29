@@ -43,7 +43,7 @@ uniform float GrooveFrequency;
 uniform float GrooveDepth;
 uniform float NoiseScale;
 
-const float TAU = 6.28318530718;
+const float PI = 3.14159265359;
 
 // one-dimensional gradient noise, as in mapping iii.
 float gradient(float gridPosition) {
@@ -61,13 +61,14 @@ float perlin(float x) {
 float grooveHeight(float r) {
 	// perturb the sinusoidal phase to vary the groove spacing.
 	float phase = GrooveFrequency * r + 0.6 * perlin(r * NoiseScale);
-	return -GrooveDepth * (0.5 + 0.5 * cos(TAU * phase));
+	return -(GrooveDepth / 2.0) * (1.0 + cos(2.0 * PI * phase));
 }
 
 vec3 normalFromMap(void) {
 	// normalize the interpolated normal so the projection below uses a unit vector.
 	vec3 normal = normalize(exNormal);
-	// interpolation can make the tangent and normal lose perpendicularity.
+	// the rasterizer interpolates vertex tangents and normals independently across each triangle.
+	// even if each vertex pair is perpendicular, their interpolated vectors may not be.
 	// normal * dot(normal, tangent) is the tangent component along the normal.
 	// subtract that component to keep the tangent perpendicular to the normal, then normalize it to unit length.
 	vec3 tangent = normalize(exTangent.xyz - normal * dot(normal, exTangent.xyz));

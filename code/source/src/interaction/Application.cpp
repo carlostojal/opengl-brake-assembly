@@ -268,7 +268,8 @@ brake_assembly::graphics::SceneObject* Application::pickObject(double xpos, doub
 	}
 	// scale window coordinates to framebuffer pixels (e.g. retina).
 	const int x = static_cast<int>(xpos * framebufferWidth / windowWidth);
-	// glfw uses a top-left origin; opengl uses a bottom-left origin.
+	// glfw y increases downwards from the top; opengl y increases upwards from the bottom.
+	// subtract the scaled cursor y from the last framebuffer row to flip the origin.
 	const int y = framebufferHeight - 1 - static_cast<int>(ypos * framebufferHeight / windowHeight);
 	// skip picking until a frame has been rendered at the new size.
 	GLint viewport[4];
