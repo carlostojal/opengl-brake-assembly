@@ -114,7 +114,7 @@ namespace brake_assembly::graphics {
 
 		/**
 		 * @brief Select the source of the surface normal. Defaults to the mesh normal.
-		 * NormalMap requires a texture binding named NormalMap and mesh UVs and tangents.
+		 * NormalMap requires a texture binding named NormalMap and mesh uvs, tangents and bitangents.
 		 * @param mode Mesh normals or a tangent-space normal map.
 		 */
 		void setNormalMode(NormalMode mode);

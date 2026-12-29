@@ -43,8 +43,11 @@ Mesh::Mesh(const std::vector<MeshVertex>& vertices, const std::vector<GLuint>& i
 		reinterpret_cast<const void*>(offsetof(MeshVertex, texcoord)));
 
 	glEnableVertexAttribArray(4);
-	glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+	glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
 		reinterpret_cast<const void*>(offsetof(MeshVertex, tangent)));
+	glEnableVertexAttribArray(5);
+	glVertexAttribPointer(5, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+		reinterpret_cast<const void*>(offsetof(MeshVertex, bitangent)));
 
 	const GLenum error = glGetError();
 	glBindVertexArray(0);

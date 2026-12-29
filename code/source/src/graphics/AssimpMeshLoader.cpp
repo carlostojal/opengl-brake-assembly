@@ -49,11 +49,8 @@ std::shared_ptr<Mesh> AssimpMeshLoader::load(const std::string& path) const {
 		if(mesh->HasTangentsAndBitangents()) {
 			const aiVector3D& tangent = mesh->mTangents[i];
 			const aiVector3D& bitangent = mesh->mBitangents[i];
-			const glm::vec3 direction(tangent.x, tangent.y, tangent.z);
-			const glm::vec3 bitangentDirection(bitangent.x, bitangent.y, bitangent.z);
-			const float handedness = glm::dot(glm::cross(vertex.normal, direction),
-				bitangentDirection) < 0.0f ? -1.0f : 1.0f;
-			vertex.tangent = glm::vec4(direction, handedness);
+			vertex.tangent = glm::vec3(tangent.x, tangent.y, tangent.z);
+			vertex.bitangent = glm::vec3(bitangent.x, bitangent.y, bitangent.z);
 		}
 		vertices.push_back(vertex);
 	}

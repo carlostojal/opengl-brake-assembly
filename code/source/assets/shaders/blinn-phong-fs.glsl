@@ -10,7 +10,8 @@ in vec3 exNormal;
 in vec3 exLocalPosition;
 in vec3 exLocalNormal;
 in vec2 exTexcoord;
-in vec4 exTangent;
+in vec3 exTangent;
+in vec3 exBitangent;
 
 layout(location = 0) out vec4 FragmentColor;
 
@@ -71,9 +72,11 @@ vec3 normalFromMap(void) {
 	// even if each vertex pair is perpendicular, their interpolated vectors may not be.
 	// normal * dot(normal, tangent) is the tangent component along the normal.
 	// subtract that component to keep the tangent perpendicular to the normal, then normalize it to unit length.
-	vec3 tangent = normalize(exTangent.xyz - normal * dot(normal, exTangent.xyz));
-	// tangent.w preserves the handedness of the uv basis.
-	vec3 bitangent = cross(normal, tangent) * exTangent.w;
+	vec3 tangent = normalize(exTangent - normal * dot(normal, exTangent));
+	// interpolation can also make the supplied bitangent lose perpendicularity.
+	// remove its components along the normal and corrected tangent, then normalize.
+	vec3 bitangent = normalize(exBitangent - normal * dot(normal, exBitangent)
+		- tangent * dot(tangent, exBitangent));
 	mat3 tangentToWorld = mat3(tangent, bitangent, normal);
 	// sampled rgb values lie in [0, 1], while normal components need the range [-1, 1].
 	// multiplying by 2 and subtracting 1 maps 0 to -1, 0.5 to 0, and 1 to 1.

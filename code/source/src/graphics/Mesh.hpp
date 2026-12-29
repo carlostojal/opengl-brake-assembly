@@ -16,8 +16,10 @@ namespace brake_assembly::graphics {
 		glm::vec3 position;
 		glm::vec3 normal;
 		glm::vec2 texcoord;
-		/// Tangent direction and bitangent handedness for tangent-space normal mapping.
-		glm::vec4 tangent = glm::vec4(0.0f);
+		/// tangent direction for tangent-space normal mapping.
+		glm::vec3 tangent = glm::vec3(0.0f);
+		/// bitangent direction for tangent-space normal mapping.
+		glm::vec3 bitangent = glm::vec3(0.0f);
 	};
 
 	/**
@@ -28,7 +30,7 @@ namespace brake_assembly::graphics {
 	public:
 		/**
 		 * @brief Upload mesh data to the current OpenGL context.
-		 * @param vertices Vertex positions, normals, texture coordinates and optional tangents.
+		 * @param vertices Vertex positions, normals, texture coordinates and optional tangents and bitangents.
 		 * @param indices Triangle vertex indices.
 		 * @throws std::invalid_argument If the mesh data is empty or invalid.
 		 * @throws std::runtime_error If buffer creation fails.
