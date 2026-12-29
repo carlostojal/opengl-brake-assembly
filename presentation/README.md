@@ -8,10 +8,6 @@ tectonic slideshow.tex
 
 The screenshots in `docs/screenshots/` were rendered from the current scene on 2026-12-28: Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The README GIF also uses the current scene. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
 
-## Speaker notes
-
-The Beamer source contains `\note{...}` entries for all 14 slides. They are hidden in the audience PDF. [speaker-notes.pdf](speaker-notes.pdf) exports those notes with a short speaking cue for each slide; [speaker-notes.tex](speaker-notes.tex) is the generated source. Keep the notes on a separate screen or printed and record only the slides, application and your camera. Detailed derivations and API arguments are reference material, not a script to read verbatim.
-
 ## Diagram sources
 
 The UML class diagram and assembly hierarchy have editable Mermaid sources in `figures/*.mmd`. The PDFs included for offline TeX compilation are equivalent Graphviz renderings (the `.dot` sources are provided). If Mermaid CLI is available, regenerate the PDF figures directly from the Mermaid sources:
@@ -80,7 +76,7 @@ Target duration: **16 minutes including all live demos and the opening montage**
 | Post-mortem and conclusion | 2:00 | No additional live demo |
 | **Total** | **16:00** | **3:00 live demos + 0:10 montage, already included** |
 
-Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch to the application. The opening montage is described only in the recording guide and speaker notes, without an on-slide cue. Detailed narration and actions are in the corresponding LaTeX `\note{...}` entries. Consecutive explanation slides share one demo at the end of their topic; avoid repeating the same footage after every code slide.
+Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch to the application. The opening montage is described only in the recording guide and source annotations, without an on-slide cue. Detailed narration and actions are in the corresponding LaTeX `\note{...}` entries. Consecutive explanation slides share one demo at the end of their topic; avoid repeating the same footage after every code slide.
 
 ### Demo sequence
 
@@ -98,7 +94,7 @@ Start with lighting enabled. Return it to the enabled state after each `L` compa
 
 The manipulation section has three slides: picking (40 s), callbacks and per-frame animation updates (60 s), and conceptual physical rules (20 s), followed by its 40-second demo. Physics specifications and equations are omitted. For a bolt click, follow `Application::mouseButtonCallback()` → `pickObject()` → the selected node’s `onClick` → its stored lambda → `BoltAnimation::toggle()`. Each lambda captures the ID of its own bolt, so the selected callback changes the matching animation. Input callbacks change animation state. `SceneObject::onUpdate` is a stored per-frame callback, bound by `BrakeAssemblyScene` to the corresponding animation method. `Scene::updateNode()` invokes that callback, which calls `BoltAnimation::update(dt)` to advance motion and apply transforms before rendering.
 
-The illumination section focuses on why the models suit the project, rather than reteaching course material. The core equations remain visible; implementation details are in the speaker notes. The notes also distinguish the actual shader code from the simplified snippets shown on slides.
+The illumination section focuses on why the models suit the project, rather than reteaching course material. The core equations remain visible; implementation details are in the LaTeX source annotations. These also distinguish the actual shader code from the simplified snippets shown on slides.
 
 ## A5C readiness review
 

@@ -81,7 +81,6 @@ Each factor on the right is a local transform relative to its parent.
 \]
 \end{columns}
 \smallskip\footnotesize
-Simplified core terms; evaluated in world space.
 $\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess.
 \democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
 \scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
@@ -216,44 +215,34 @@ $dt$: elapsed seconds. \texttt{xpos/ypos}: cursor position from \texttt{glfwGetC
 \subsection{Shader-based special effects}
 \begin{frame}{Shader-based special effects}
 \framesubtitle{Caliper normal mapping}
-\small
-A $1024\times1024$ normal map, baked in Blender, stores directions relative to the surface.
-\par\smallskip
-\begin{columns}[T]
-\column{.51\textwidth}
-\textbf{1. Build the surface basis}\par\smallskip
-Assimp derives initial tangents from positions and UVs (texture coordinates).
-\begin{align*}
-\mathbf T&=\operatorname{normalize}(\mathbf T_0)\\
-\mathbf B&=w(\mathbf N\times\mathbf T),\qquad w\in\{-1,1\}\\
-\mathrm{TBN}&=[\,\mathbf T\;\mathbf B\;\mathbf N\,]\in\mathbb R^{3\times3}
-\end{align*}
-\footnotesize
-$\mathbf N$: unit normal; $\mathbf T_0$: interpolated world-space tangent.\\
-Assume $\mathbf T_0\perp\mathbf N$; interpolation correction omitted.\\
-$w$: UV orientation sign; T and B follow U and V.
-\column{.47\textwidth}
-\textbf{2. Transform the sampled normal}\par\smallskip
+Fine surface detail without adding geometry.
+\par\medskip
+\begin{columns}[c]
+\column{.48\textwidth}
+\begin{itemize}
+\item Assimp supplies T and B; N is the original mesh normal. All three are transformed to world space by ModelMatrix.
+\item A Blender-baked normal map provides small normal variations in that basis, converted to world space for lighting.
+\end{itemize}
+\column{.49\textwidth}
 \centering
-\begin{tikzpicture}[x=1.1cm,y=.93cm,>=Latex,font=\footnotesize]
+\begin{tikzpicture}[x=1.3cm,y=1.2cm,>=Latex,font=\footnotesize]
 \filldraw[fill=gray!12,draw=gray!55] (0,-.225)--(1.7,-.225)--(.92,.36)--(-.78,.36)--cycle;
 \fill (0,0) circle (.025);
 \draw[blue!75!black,thick,->] (0,0)--(1.7,0) node[right] {$\mathbf T$ (U)};
 \draw[blue!75!black,thick,->] (0,0)--(-.8,.6) node[left] {$\mathbf B$ (V)};
-\draw[gray!85,thick,dashed,->] (0,0)--(0,1.45) node[above] {$\mathbf N$};
+\draw[gray!85,thick,dashed,->] (0,0)--(0,1.45) node[above] {$\mathbf N$ (mesh)};
 \draw[red!75!black,very thick,->] (0,0)--(.85,1.2) node[above right] {$\mathbf N'$};
 \end{tikzpicture}
-\vspace{-3pt}
-\begin{align*}
-\mathbf n_t&=2\,\mathrm{RGB}(u,v)-\mathbf 1\\
-\mathbf N'&=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
-\end{align*}
+\[
+\mathbf N'=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
+\]
 \footnotesize
-RGB $[0,1]\rightarrow[-1,1]$.\\
-Tangent-space direction $\rightarrow$ world-space normal.
+$\mathbf n_t$: texture normal in tangent space.\\
+$\mathbf N'$: perturbed normal in world space.
 \end{columns}
+\vfill
 \democue{Live demo}{Press 2, zoom in on the red caliper and toggle K. Show how the small surface bumps affect the highlights.}
-\note{State the objective: add fine caliper surface detail without adding mesh geometry. Use the diagram and equations rather than reading shader code. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. The diagram shows one illustrative right-handed basis; the UV orientation sign w also supports mirrored, left-handed bases. T0 is the tangent transformed into world space and interpolated across the triangle. For this slide, assume T0 remains perpendicular to N after interpolation, so T is simply normalize(T0). Construct B with the cross product and stored orientation sign. The implementation retains the projection subtraction because interpolating the two vertex fields independently does not preserve their perpendicularity in general. RGB(u,v) is the three-component normal-map sample at the interpolated texture coordinates; the bold 1 is the vector (1,1,1). Decoding maps color components from [0,1] to [-1,1]. Multiplying by TBN forms nx T + ny B + nz N, expressing that tangent-space direction in world space. A flat normal-map value near (0.5,0.5,1) decodes to (0,0,1) and therefore produces N itself. Other values tilt it. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. A Blender-baked normal map provides authored detail, while TBN performs that conversion. Briefly credit the course normal-mapping material. Normal-mapping block budget: 2 minutes 30 seconds including this 25-second demo. Start with lighting on and the disk stopped. Zoom by scrolling over the background, not over the disk. Frame the red caliper, toggle K twice and orbit slightly to show the normal-map detail in its highlights. The normal map is not separately toggleable in the application; L disables all lighting, so do not present it as a normal-map switch. If useful, have caliper\_normal.png ready to show briefly before the live close-up. The PNG has 1024 by 1024 texels with 8-bit RGBA channels; the sampler uses RGB as a direction and ignores alpha. The image was baked in Blender and CaliperMaterial loads caliper\_normal.png as NormalMap. texture() samples normalized RGB values in [0,1]; multiplying by 2 and subtracting 1 maps them to normal components in [-1,1]. Assimp computes tangents from vertex positions and UVs. For a triangle with positions P0, P1, P2, form edges E1 = P1 - P0 and E2 = P2 - P0 and texture differences (delta u1, delta v1) and (delta u2, delta v2). The tangent calculation solves E1 = delta u1 T0 + delta v1 B0 and E2 = delta u2 T0 + delta v2 B0 for the two texture directions, provided the UV mapping is nondegenerate. In this project aiProcess\_CalcTangentSpace requests that processing during import. The loader stores T and the sign of dot(cross(N,T),B); the shader reconstructs B. This triangle derivation is reference material, not additional spoken content. The shader transforms N and T to world space using mat3(ModelMatrix), which contains only rotation in this project. After interpolation, subtracting normal * dot(normal, tangent) removes the tangent component along the unit normal; normalizing makes T unit length. B is reconstructed as cross(N,T) times tangent.w. This gives an orthonormal basis while preserving the UV handedness, which can be right- or left-handed. TBN has T, B and N as columns and maps a sampled direction (x,y,z) to xT + yB + zN. This path is used by the caliper; disk grooves derive a normal directly from the procedural height gradient.}
+\note{State the objective: add fine caliper surface detail without adding mesh geometry. Use the diagram and the single tangent-to-world transformation rather than deriving the basis. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. The diagram shows one illustrative right-handed basis; the imported bitangent also preserves the orientation of mirrored UVs. Assimp provides both tangent and bitangent in local mesh space. The vertex shader transforms both to world space, and the rasterizer interpolates them; these results are T0 and B0. The construction and interpolation corrections are reference details; focus the spoken explanation on transforming the texture normal to world space. The implementation retains orthogonalization because independently interpolating the basis vectors does not preserve their perpendicularity in general. For reference, RGB(u,v) is the three-component normal-map sample at the interpolated texture coordinates. Decoding maps color components from [0,1] to [-1,1]. Multiplying by TBN forms nx T + ny B + nz N, expressing that tangent-space direction in world space. A flat normal-map value near (0.5,0.5,1) decodes to (0,0,1) and therefore produces N itself. Other values tilt it. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. A Blender-baked normal map provides authored detail, while TBN performs that conversion. Briefly credit the course normal-mapping material. Normal-mapping block budget: 2 minutes 30 seconds including this 25-second demo. Start with lighting on and the disk stopped. Zoom by scrolling over the background, not over the disk. Frame the red caliper, toggle K twice and orbit slightly to show the normal-map detail in its highlights. The normal map is not separately toggleable in the application; L disables all lighting, so do not present it as a normal-map switch. If useful, have caliper\_normal.png ready to show briefly before the live close-up. The PNG has 1024 by 1024 texels with 8-bit RGBA channels; the sampler uses RGB as a direction and ignores alpha. The image was baked in Blender and CaliperMaterial loads caliper\_normal.png as NormalMap. texture() samples normalized RGB values in [0,1]; multiplying by 2 and subtracting 1 maps them to normal components in [-1,1]. Assimp computes tangents from vertex positions and UVs. For a triangle with positions P0, P1, P2, form edges E1 = P1 - P0 and E2 = P2 - P0 and texture differences (delta u1, delta v1) and (delta u2, delta v2). The tangent calculation solves E1 = delta u1 T0 + delta v1 B0 and E2 = delta u2 T0 + delta v2 B0 for the two texture directions, provided the UV mapping is nondegenerate. In this project aiProcess\_CalcTangentSpace requests that processing during import. The loader stores both tangent and bitangent as vec3 attributes, at locations 4 and 5. No handedness sign is computed or stored, and the shader does not reconstruct the bitangent with a cross product. This triangle derivation is reference material, not additional spoken content. The shader transforms N, T and B to world space using mat3(ModelMatrix), which contains only rotation in this project. After interpolation, subtracting normal * dot(normal, tangent) removes the tangent component along the unit normal; normalizing makes T unit length. The shader also removes the components of the imported bitangent along N and the corrected T, then normalizes it. This restores an orthonormal basis while keeping the orientation supplied by Assimp, including mirrored UVs. TBN has T, B and N as columns and maps a sampled direction (x,y,z) to xT + yB + zN. This path is used by the caliper; disk grooves derive a normal directly from the procedural height gradient.}
 \end{frame}
 \subsection{Realistic or stylised solid material using procedural noise}
 \begin{frame}{Realistic or stylised solid material using procedural noise}
