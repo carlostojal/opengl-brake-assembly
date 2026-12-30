@@ -293,19 +293,19 @@ if (node.onUpdate)
 \begin{itemize}
 \item \textbf{Goal:} show caliper casting marks and circular disk machining marks without adding mesh geometry.
 \item \textbf{Problem:} millimetre-scale relief would need a far denser mesh, while lighting still needs a usable surface normal.
-\item \textbf{Difficult parts:} convert a tangent-space normal map into the world basis used by Blinn--Phong, and keep disk rings circular on a flat braking face.
-\item \textbf{Solution:} a baked normal map on the caliper, and a sine-wave height profile that perturbs disk normals.
-\item \textbf{Why:} both change shading only. The caliper keeps authored detail; the disk keeps evenly spaced circular grooves.
+\item \textbf{Difficult parts:} preserve the UV layout and convert texture normals into the world basis used by Blinn--Phong.
+\item \textbf{Solution:} bake both materials in Blender and sample their tangent-space normal maps through the same shader function.
+\item \textbf{Why:} textures preserve the authored detail and let both materials share one normal-mapping implementation.
 \end{itemize}
-\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. One part is the caliper baked map; the other is the disk sine-wave groove normals. Do not introduce a separate procedural-noise challenge.}
+\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. The disk no longer needs a separate groove formula or normal mode.}
 \end{frame}
 \begin{frame}[fragile,shrink=12]{Normal mapping for surface details}
-\framesubtitle{Caliper --- baked tangent-space map}
+\framesubtitle{Shared tangent-space normal mapping}
 \begin{columns}[T]
 \column{.50\textwidth}
 \begin{itemize}
 \item Assimp supplies $\mathbf T$ and $\mathbf B$; $\mathbf N$ is the mesh normal.
-\item A Blender-baked map stores small tangent-space variations.
+\item Each material supplies its own Blender-baked normal map.
 \end{itemize}
 \[
 \mathbf N'=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
@@ -333,34 +333,27 @@ return normalize(tangentToWorld
 \footnotesize $\mathbf n_t$: texture normal; $\mathbf N'$: world-space lighting normal.
 \end{columns}
 \democue{Live demo}{Press 2, zoom in on the red caliper and toggle K. Show how the small surface bumps affect the highlights.}
-\note{Spend about 55 seconds on the caliper. Use the diagram and the tangent-to-world transformation rather than deriving the basis. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. Assimp provides tangent and bitangent. RGB is decoded from [0,1] to [-1,1], then multiplied by TBN. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. Start with lighting on and the disk stopped. Zoom by scrolling over the background. Frame the red caliper, toggle K twice and orbit slightly. Allow about 25 seconds for this close-up. The disk grooves follow on the next slide.}
+\note{Spend about 55 seconds on the shared shader path, using the caliper as the first example. Use the diagram and the tangent-to-world transformation rather than deriving the basis. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. Assimp calculates tangent and bitangent from mesh UVs. The shader removes the interpolated tangent and bitangent components along the normal and each other before forming the basis. RGB is decoded from [0,1] to [-1,1], then multiplied by TBN. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. Start with lighting on and the disk stopped. Zoom by scrolling over the background. Frame the red caliper, toggle K twice and orbit slightly. Allow about 25 seconds for this close-up. The disk grooves follow on the next slide.}
 \end{frame}
-\begin{frame}[fragile,shrink=10]{Normal mapping for surface details}
-\framesubtitle{Disk --- sine-wave machining marks}
+\begin{frame}{Normal mapping for surface details}
+\framesubtitle{Disk machining marks baked in Blender}
 \begin{columns}[T]
-\column{.50\textwidth}
-\[
-h(r)=-\frac D2\bigl[1+\cos(2\pi f r)\bigr]
-\]
-\footnotesize $f=250\,\mathrm{m}^{-1}$ (4 mm rings); $D=0.12$ mm. Height depends only on radius.
-\par\smallskip
-\small\texttt{grooveHeight} and analytic slope
-\begin{lstlisting}[basicstyle=\ttfamily\small]
-return -(GrooveDepth / 2.0) * (1.0
-    + cos(2.0 * PI * GrooveFrequency * r));
-radialSlope = GrooveDepth * PI
-    * GrooveFrequency * sin(2.0 * PI
-    * GrooveFrequency * r);
-\end{lstlisting}
-\footnotesize The mesh stays flat; the perturbed normal changes the shading.
-\column{.48\textwidth}
+\column{.49\textwidth}
+\begin{itemize}
+\item Blender's ring texture and bump define circular marks.
+\item Bake them to a 2048\,$\times$\,2048 tangent-space PNG using the existing UVs.
+\item Load the image as normal data, with no gamma conversion.
+\item Use \texttt{normalFromMap()} for both the disk and caliper.
+\end{itemize}
+\small The mesh geometry stays unchanged.
+\column{.49\textwidth}
 \centering
-\includegraphics[width=\linewidth,height=.38\textheight,keepaspectratio]{disk-shader-closeup.png}
-
-\footnotesize Realistic-mode circular machining marks.
+\includegraphics[width=\linewidth,height=.43\textheight,keepaspectratio]{disk-shader-closeup.png}
+\par\smallskip
+\footnotesize Baked circular machining marks in Realistic mode.
 \end{columns}
-\democue{Live demo}{Zoom in on the disk in mode 2; toggle K to show the circular grooves and changing highlights.}
-\note{Spend about 70 seconds on the disk, then 30 seconds on the close-up. State that the proposal asked for machined circular marks, not irregular spacing. The cosine of radius is a periodic sine-wave profile with constant 4 mm spacing. grooveHeight returns a virtual height, not a displaced vertex. The analytic radial slope tilts the normal. GrooveDepth = 0.12 mm keeps the marks visible without looking corrugated. Stop the disk first. In mode 2 with lighting enabled, scroll over the background until the braking surface is clear. Toggle K twice and move the camera slowly. Point out that the rings stay circular, evenly spaced and of constant depth. Highlights reveal the perturbed normals as the view or light changes. Surface-detail total remains 4 minutes.}
+\democue{Live demo}{Zoom in on the disk in mode 2. Toggle K and orbit slowly to show the grooves in the highlights.}
+\note{Spend about 70 seconds on the disk workflow, then 30 seconds on the close-up. The BrushedSteel material in Blender already defines circular machining marks with a ring texture and a bump node. Bake that surface normal into a 2048 by 2048 tangent-space PNG using the existing UV layout, OpenGL +Y convention and a 16-pixel margin. Treat the image as Non-Color data in Blender. The C++ image loader uploads the PNG without gamma conversion, and BrakeDiskMaterial selects NormalMap and binds the texture. The shared fragment shader decodes the sampled normal and transforms it through TBN, just as for the caliper. The source ring and bump nodes remain disconnected in Blender for rebaking. No groove height or analytic slope runs in GLSL. The texture preserves the appearance of the Blender material, whose settings differ from the former shader formula. Texture resolution limits how much detail survives close-up or distant views. Stop the disk before the demo. In mode 2 with lighting enabled, scroll over the background until the braking surface is clear, toggle K twice and move the camera slowly. Point out the circular marks and changing highlights. Surface-detail total remains 4 minutes.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
@@ -375,7 +368,7 @@ radialSlope = GrooveDepth * PI
 \column{.48\textwidth}
 \begin{block}{What did not go so well}
 \begin{itemize}
-\item Groove visibility required repeated tuning of depth, spacing and lighting.
+\item Surface detail required repeated checks under different lighting.
 \item Cross-platform release packaging.
 \end{itemize}
 \end{block}
@@ -383,7 +376,7 @@ radialSlope = GrooveDepth * PI
 \begin{block}{Lessons learned}
 Add complexity only when it brings a clear visual or interactive benefit.
 \end{block}
-\note{Announce the post-mortem. Reflect on project-specific results: coupling translation and rotation made screw motion convincing, and direct mouse controls made the mechanical simulation intuitive. Discuss repeated tuning of groove depth, spacing and lighting as a technical difficulty. For project management, explain that release preparation required a separate Windows build and packaging workflow. Describe only the validation actually completed; do not claim a native Windows runtime test unless you have since performed it. The lesson is to judge additional complexity by its visible or interactive benefit. Post-mortem and conclusion together have a two-and-a-half-minute budget.}
+\note{Announce the post-mortem. Reflect on project-specific results: coupling translation and rotation made screw motion convincing, and direct mouse controls made the mechanical simulation intuitive. Discuss tuning the Blender bump detail and checking the baked result under different lights. Baking both materials let the application share one normal-mapping path and removed the separate disk groove calculation. For project management, explain that release preparation required a separate Windows build and packaging workflow. Describe only the validation actually completed; do not claim a native Windows runtime test unless you have since performed it. The lesson is to judge additional complexity by its visible or interactive benefit. Post-mortem and conclusion together have a two-and-a-half-minute budget.}
 \end{frame}
 \begin{frame}{Conclusion}
 \begin{columns}[T]
@@ -392,11 +385,11 @@ Add complexity only when it brings a clear visual or interactive benefit.
 \item Generic scenegraph.
 \item Two complementary illumination models.
 \item Interactive mechanical behavior.
-\item Texture-based and procedural surface detail.
+\item Baked normal maps for surface detail.
 \end{itemize}
 \column{.50\textwidth}
 \includegraphics[width=\linewidth]{realistic.png}
 \end{columns}
-\note{Close with the integrated result: a brake assembly combining hierarchical transforms, two lighting styles, mouse-driven mechanical behavior and two approaches to surface detail. Avoid repeating the technical walkthrough. End the report within twenty minutes, including the montage, application demonstrations and transitions. Planned total is about 17 minutes 30 seconds.}
+\note{Close with the integrated result: a brake assembly combining hierarchical transforms, two lighting styles, mouse-driven mechanical behavior and a shared shader path for baked surface detail. Avoid repeating the technical walkthrough. End the report within twenty minutes, including the montage, application demonstrations and transitions. Planned total is about 17 minutes 30 seconds.}
 \end{frame}
 \end{document}

@@ -7,8 +7,6 @@
 
 in vec3 exViewDirection;
 in vec3 exNormal;
-in vec3 exLocalPosition;
-in vec3 exLocalNormal;
 in vec2 exTexcoord;
 in vec3 exTangent;
 in vec3 exBitangent;
@@ -32,28 +30,10 @@ struct DirectionalLight {
 uniform Material material;
 uniform DirectionalLight light;
 uniform vec3 AmbientLightColor;
-uniform mat4 ModelMatrix;
 uniform sampler2D NormalMap;
 
-// Mesh/normal-map values match graphics::NormalMode; the procedural mode belongs to BrakeDiskMaterial.
+// Value matches graphics::NormalMode::NormalMap.
 const int NORMAL_MAP = 1;
-const int NORMAL_PROCEDURAL_DISK = 2;
-
-// Circular machining settings are supplied by BrakeDiskMaterial for each draw.
-uniform float GrooveFrequency;
-uniform float GrooveDepth;
-
-const float PI = 3.14159265359;
-
-float grooveHeight(float r) {
-	// constant-spacing cosine profile: valleys of depth GrooveDepth every 1/GrooveFrequency metres.
-	return -(GrooveDepth / 2.0) * (1.0 + cos(2.0 * PI * GrooveFrequency * r));
-}
-
-float grooveSlope(float r) {
-	// analytic derivative of the cosine profile: dh/dr = D * pi * f * sin(2 pi f r).
-	return GrooveDepth * PI * GrooveFrequency * sin(2.0 * PI * GrooveFrequency * r);
-}
 
 vec3 normalFromMap(void) {
 	// normalize the interpolated normal so the projection below uses a unit vector.
@@ -74,15 +54,6 @@ vec3 normalFromMap(void) {
 	return normalize(tangentToWorld * normalize(mappedNormal));
 }
 
-vec3 normalFromDiskGrooves() {
-	vec2 localPosition = exLocalPosition.xy;
-	float radius = length(localPosition);
-	vec3 originalNormal = normalize(exLocalNormal);
-	float radialSlope = grooveSlope(radius);
-	vec3 heightGradient = vec3(radialSlope * localPosition / max(radius, 0.000001), 0.0);
-	return normalize(mat3(ModelMatrix) * (originalNormal - heightGradient));
-}
-
 void main(void) {
 	// positions, normals and lighting vectors are evaluated in world coordinates.
 	vec3 baseColor = material.baseColor;
@@ -90,8 +61,6 @@ void main(void) {
 	vec3 normal = normalize(exNormal);
 	if(material.normalMode == NORMAL_MAP) {
 		normal = normalFromMap();
-	} else if(material.normalMode == NORMAL_PROCEDURAL_DISK) {
-		normal = normalFromDiskGrooves();
 	}
 	vec3 lightDirection = normalize(-light.direction);
 	vec3 viewDirection = normalize(exViewDirection);

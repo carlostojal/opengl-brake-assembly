@@ -7,42 +7,30 @@
 #define BRAKE_ASSEMBLY_BRAKE_DISK_MATERIAL_HPP
 
 #include "graphics/Material.hpp"
-#include "graphics/Shader.hpp"
+#include "graphics/ITextureLoader.hpp"
 
 namespace brake_assembly {
 
 	/**
 	 * @class BrakeDiskMaterial
-	 * @brief Machined cast iron with procedural grooves used by the brake disk.
+	 * @brief Machined cast iron with the baked normal map of the brake disk.
 	 */
 	class BrakeDiskMaterial : public graphics::Material {
 	public:
 		/**
-		 * @brief Construct the material with its surface properties.
+		 * @brief Construct the finish and load assets/textures/disk_normal.png.
+		 * A current OpenGL context and initialized GLEW are required.
+		 * @param textureLoader Image loader, used only during construction.
+		 * @throws std::runtime_error If the PNG cannot be loaded.
 		 */
-		BrakeDiskMaterial(void)
-			: graphics::Material(glm::vec3(0.60f, 0.65f, 0.70f), glm::vec3(0.75f), 96.0f, 0.12f) {}
-
-		/**
-		 * @brief Select procedural disk normals and upload the machining parameters.
-		 * Ignore shaders without GrooveFrequency, such as Gooch and unlit shading.
-		 * @param shader Active shader program.
-		 */
-		void configureShader(const graphics::Shader& shader) const override {
-			if(!shader.hasUniform("GrooveFrequency")) {
-				return;
-			}
-			shader.setInt("material.normalMode", proceduralNormalMode_);
-
-			// Artistic settings for readable grooves at the default camera distance.
-			shader.setFloat("GrooveFrequency", 250.0f); // 4 mm between rings.
-			// 0.12 mm peak-to-valley.
-			shader.setFloat("GrooveDepth", 0.00012f);
+		explicit BrakeDiskMaterial(const graphics::ITextureLoader& textureLoader)
+			: graphics::Material(glm::vec3(0.60f, 0.65f, 0.70f), glm::vec3(0.75f), 96.0f, 0.12f) {
+			this->setNormalMode(graphics::NormalMode::NormalMap);
+			this->setTexture({
+				textureLoader.load("assets/textures/disk_normal.png"),
+				std::make_shared<graphics::Sampler>(GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE),
+				"NormalMap", 0});
 		}
-
-	private:
-		/// Shader-specific normal mode, kept outside the generic graphics::NormalMode enum.
-		static constexpr int proceduralNormalMode_ = 2;
 	};
 }
 

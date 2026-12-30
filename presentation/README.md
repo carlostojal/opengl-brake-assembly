@@ -6,7 +6,7 @@ The slideshow uses the standard Beamer Madrid theme. Build from this directory:
 tectonic slideshow.tex
 ```
 
-The screenshots in `docs/screenshots/` were rendered from the current scene: Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The README GIF also uses the current scene. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
+The screenshots in `docs/screenshots/` show Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The stills were refreshed after switching the disk to a baked normal map. The README GIF predates that material change. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
 
 ## Diagram sources
 
@@ -86,8 +86,8 @@ Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch 
 | 9 — Core shader excerpts | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
 | 10 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
 | 15 — Physical interaction rules | Live, 65 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
-| 17 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
-| 18 — Disk machining marks | Live, 30 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves of constant spacing and depth. |
+| 17 — Shared tangent-space normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
+| 18 — Disk machining marks baked in Blender | Live, 30 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; show how the baked circular marks affect the highlights. |
 
 Start with lighting enabled. Return it to the enabled state after each `L` comparison. Stop the disk before the surface-detail close-ups. Scroll over the **background** to zoom: scrolling over the disk changes its rotation instead.
 
@@ -95,7 +95,7 @@ The manipulation section has four slides: goal and problem (40 s), picking (55 s
 
 The illumination section focuses on why the models suit the project, rather than reteaching course material. The core equations remain visible beside short shader excerpts. Speaker notes distinguish any omitted guards from the live shader code.
 
-The surface-detail challenge is **Normal mapping for surface details**. The caliper uses a baked tangent-space normal map. The disk uses a sine-wave height profile that perturbs normals, producing circular machining marks of constant spacing.
+The surface-detail challenge is **Normal mapping for surface details**. Both the caliper and disk use tangent-space normal maps baked in Blender. The source bump materials define casting marks and circular machining marks. At runtime, both materials bind their PNG and use the same `normalFromMap()` shader function. The disk no longer evaluates a height function or analytic slope in GLSL. Slide 18 explains the bake and texture binding rather than the removed groove equations. The shader excerpt on slide 17 applies to both objects.
 
 ## A5C readiness review
 

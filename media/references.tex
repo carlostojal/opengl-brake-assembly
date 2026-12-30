@@ -36,7 +36,7 @@ Carlos Martinho, \emph{Computer Graphics for Games}, Instituto Superior T\'ecnic
 \item \emph{Viewing in Modern OpenGL}. Model, view and projection transforms and the switch between orthographic and perspective views.
 \item \emph{Managing Geometry in Modern OpenGL}. OBJ mesh export and hierarchical transformations in the scene graph.
 \item \emph{Lighting}. Gooch shading in Engineering mode and Blinn--Phong highlights in Realistic mode.
-\item \emph{Mapping II}. Textures and samplers for the caliper normal map.
+\item \emph{Mapping II}. Textures and samplers for the caliper and disk normal maps.
 \item \emph{Advanced Topics II} and \emph{Advanced Topics III}. Stencil picking and tangent-space normal mapping (TBN).
 \end{itemize}
 
@@ -45,7 +45,7 @@ Carlos Martinho, \emph{Computer Graphics for Games}, Instituto Superior T\'ecnic
 \setlength{\itemsep}{1pt}
 \setlength{\itemsep}{1pt}
 \item \textbf{Rendering.} Khronos OpenGL and GLSL for rendering and shaders, GLFW for windowing and input, GLEW for loading OpenGL functions, and GLM for transformations and quaternion camera controls.
-\item \textbf{Meshes.} Carlos Tojal modelled the disk, hub, caliper and bolts in Blender and exported them as Wavefront OBJ. Assimp loads the OBJ meshes and calculates tangents. The caliper normal map was baked in Blender; stb\_image decodes its PNG image and is included as a Git submodule.
+\item \textbf{Meshes.} Carlos Tojal modelled the disk, hub, caliper and bolts in Blender and exported them as Wavefront OBJ. Assimp loads the OBJ meshes and calculates tangents. The caliper and disk normal maps were baked in Blender; stb\_image decodes their PNG images and is included as a Git submodule.
 \item \textbf{Build and release.} CMake configures the C++17 build. Git and GitHub track the source. GitHub Actions builds the Windows release with MSVC and vcpkg dependencies, and PowerShell assembles the submission archives. spdlog provides an optional development logger.
 \item \textbf{Documents.} LaTeX with Tectonic produces the PDFs.
 \item \textbf{Video.} Python/Pillow for titles and captions, FFmpeg for encoding, and OpenAI Sound for the instrumental soundtrack.

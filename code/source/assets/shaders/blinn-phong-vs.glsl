@@ -20,8 +20,6 @@ layout(std140) uniform Camera {
 
 out vec3 exViewDirection;
 out vec3 exNormal;
-out vec3 exLocalPosition;
-out vec3 exLocalNormal;
 out vec2 exTexcoord;
 out vec3 exTangent;
 out vec3 exBitangent;
@@ -30,8 +28,6 @@ void main(void) {
 	vec4 worldPosition = ModelMatrix * vec4(inPosition, 1.0);
 	// scene objects only translate and rotate, so the model rotation also transforms normals.
 	exNormal = mat3(ModelMatrix) * inNormal;
-	exLocalPosition = inPosition;
-	exLocalNormal = inNormal;
 	exTexcoord = inTexcoord;
 	exTangent = mat3(ModelMatrix) * inTangent;
 	exBitangent = mat3(ModelMatrix) * inBitangent;
