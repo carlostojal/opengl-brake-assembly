@@ -42,7 +42,6 @@ const int NORMAL_PROCEDURAL_DISK = 2;
 // Circular machining settings are supplied by BrakeDiskMaterial for each draw.
 uniform float GrooveFrequency;
 uniform float GrooveDepth;
-uniform float GrooveNormalStrength;
 
 const float PI = 3.14159265359;
 
@@ -80,7 +79,7 @@ vec3 normalFromDiskGrooves() {
 	float radius = length(localPosition);
 	vec3 originalNormal = normalize(exLocalNormal);
 	float radialSlope = grooveSlope(radius);
-	vec3 heightGradient = vec3(GrooveNormalStrength * radialSlope * localPosition / max(radius, 0.000001), 0.0);
+	vec3 heightGradient = vec3(radialSlope * localPosition / max(radius, 0.000001), 0.0);
 	return normalize(mat3(ModelMatrix) * (originalNormal - heightGradient));
 }
 

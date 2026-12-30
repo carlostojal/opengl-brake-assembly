@@ -36,9 +36,8 @@ namespace brake_assembly {
 
 			// Artistic settings for readable grooves at the default camera distance.
 			shader.setFloat("GrooveFrequency", 250.0f); // 4 mm between rings.
-			// 0.15 mm peak-to-valley.
-			shader.setFloat("GrooveDepth", 0.00015f);
-			shader.setFloat("GrooveNormalStrength", 0.80f);
+			// 0.12 mm peak-to-valley.
+			shader.setFloat("GrooveDepth", 0.00012f);
 		}
 
 	private:

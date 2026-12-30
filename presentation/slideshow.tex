@@ -342,7 +342,7 @@ return normalize(tangentToWorld
 \[
 h(r)=-\frac D2\bigl[1+\cos(2\pi f r)\bigr]
 \]
-\footnotesize $f=250\,\mathrm{m}^{-1}$ (4 mm rings); $D=0.15$ mm. Height depends only on radius.
+\footnotesize $f=250\,\mathrm{m}^{-1}$ (4 mm rings); $D=0.12$ mm. Height depends only on radius.
 \par\smallskip
 \small\texttt{grooveHeight} and analytic slope
 \begin{lstlisting}[basicstyle=\ttfamily\small]
@@ -360,7 +360,7 @@ radialSlope = GrooveDepth * PI
 \footnotesize Realistic-mode circular machining marks.
 \end{columns}
 \democue{Live demo}{Zoom in on the disk in mode 2; toggle K to show the circular grooves and changing highlights.}
-\note{Spend about 70 seconds on the disk, then 30 seconds on the close-up. State that the proposal asked for machined circular marks, not irregular spacing. The cosine of radius is a periodic sine-wave profile with constant 4 mm spacing. grooveHeight returns a virtual height, not a displaced vertex. The analytic radial slope tilts the normal; GrooveNormalStrength = 0.80 keeps the marks visible without looking corrugated. Stop the disk first. In mode 2 with lighting enabled, scroll over the background until the braking surface is clear. Toggle K twice and move the camera slowly. Point out that the rings stay circular, evenly spaced and of constant depth. Highlights reveal the perturbed normals as the view or light changes. Surface-detail total remains 4 minutes.}
+\note{Spend about 70 seconds on the disk, then 30 seconds on the close-up. State that the proposal asked for machined circular marks, not irregular spacing. The cosine of radius is a periodic sine-wave profile with constant 4 mm spacing. grooveHeight returns a virtual height, not a displaced vertex. The analytic radial slope tilts the normal. GrooveDepth = 0.12 mm keeps the marks visible without looking corrugated. Stop the disk first. In mode 2 with lighting enabled, scroll over the background until the braking surface is clear. Toggle K twice and move the camera slowly. Point out that the rings stay circular, evenly spaced and of constant depth. Highlights reveal the perturbed normals as the view or light changes. Surface-detail total remains 4 minutes.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
