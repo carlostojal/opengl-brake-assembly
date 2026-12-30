@@ -61,15 +61,12 @@
 M^{\mathrm{world}}_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub}}M_{\mathrm{BoltGroup}}M_{\mathrm{Bolt\_001}}\in\mathbb{R}^{4\times4}
 \]
 \small
-Each factor on the right is a local transform relative to its parent.
 \par\smallskip Objects are drawn using the resulting world transform.
-\note{Explain the parent-child transform chain using one bolt. The hub carries the disk and all five bolts; the caliper stays fixed. Each object is drawn with the world transform obtained by composing the local transforms along its ancestry and its own local transform. SceneObject stores shared\_ptr handles for meshes, shaders and materials: ownership is shared, and the last owner releases a resource. ModelMatrix maps local positions to world space. ViewMatrix maps world space to camera space; it is a homogeneous 4 by 4 rigid transform, distinct from ProjectionMatrix. The current scene uses rotation and translation only, so normals use mat3(ModelMatrix). The next slide walks through the key composition and callback code.}
+\note{Explain the parent-child transform chain using one bolt. The hub carries the disk and all five bolts; the caliper stays fixed. Each object is drawn with the world transform obtained by composing the local transforms along its ancestry and its own local transform. SceneObject stores shared\_ptr handles for meshes, shaders and materials: ownership is shared, and the last owner releases a resource. ModelMatrix maps local positions to world space. ViewMatrix maps world space to camera space; it is a homogeneous 4 by 4 rigid transform, distinct from ProjectionMatrix. The current scene uses rotation and translation only, so normals use mat3(ModelMatrix). The next slide shows the transform composition code and briefly mentions node callbacks.}
 \end{frame}
 \begin{frame}[fragile]{Generic Scenegraph}
 \framesubtitle{World transform and node callbacks}
-\begin{columns}[T]
-\column{.50\textwidth}
-\small\texttt{SceneObject::getWorldTransform()}
+\texttt{SceneObject::getWorldTransform()}
 \begin{lstlisting}[language=C++]
 glm::mat4 SceneObject::getWorldTransform() const {
     if (parent_)
@@ -78,23 +75,11 @@ glm::mat4 SceneObject::getWorldTransform() const {
     return getLocalTransform();
 }
 \end{lstlisting}
-\smallskip
-\small Local transform is translation times rotation. The recursive product is the ModelMatrix used to draw the node.
-\column{.48\textwidth}
-\small\texttt{BrakeAssemblyScene} --- one bolt
-\begin{lstlisting}[language=C++]
-bolt.onClick = [this, id = bolt.getID()]() {
-    boltAnimations_.at(id).toggle();
-};
-bolt.onUpdate = [this, id = bolt.getID()](double dt) {
-    boltAnimations_.at(id).update(dt);
-};
-\end{lstlisting}
-\smallskip
-\small Each node can store click and per-frame callbacks. The live demo follows.
-\end{columns}
-\democue{Live demo}{Spin the hub and show that the disk and bolts follow; the caliper stays fixed. Toggle one bolt.}
-\note{Walk through the two excerpts in about 40 seconds. getWorldTransform multiplies the parent world transform by this node's local transform, so a bolt inherits hub rotation. The lambdas are stored on the bolt node; they are assignment, not execution. Scenegraph block budget remains 2 minutes 30 seconds including this 25-second demo. Start in Realistic mode with 2 and lighting enabled. Click a bolt to start unscrewing, then scroll gently over the disk. Show that the hub, disk and all bolts rotate together, while the caliper remains fixed; the selected bolt also moves locally. Hold the caliper to stop and click the bolt again to return it. End with the disk stopped.}
+\small The recursive product is the ModelMatrix used to draw the node.
+\par\medskip Each node can also store input and per-frame callbacks.
+\vfill
+\democue{Live demo}{Spin the hub: the disk and bolts follow, while the caliper stays fixed.}
+\note{Explain getWorldTransform in about 40 seconds. Mention node callbacks, but leave the bolt callback code and animation demonstration to slides 14--15. Scenegraph budget remains 2 minutes 30 seconds including this 25-second demo. Start in Realistic mode with 2 and lighting enabled. Scroll gently over the disk. Show that the hub, disk and all bolts rotate together while the caliper stays fixed. Do not toggle a bolt here. Hold the caliper to stop and end with the disk stopped.}
 \end{frame}
 \subsection{Illumination Model}
 \begin{frame}{Illumination Model}
@@ -102,58 +87,67 @@ bolt.onUpdate = [this, id = bolt.getID()](double dt) {
 \begin{columns}[T]
 \column{.49\textwidth}
 \centering\textbf{Realistic --- Blinn--Phong}\par
-\includegraphics[width=\linewidth,height=.29\textheight,keepaspectratio]{realistic.png}
+\includegraphics[width=\linewidth,height=.22\textheight,keepaspectratio]{realistic.png}
 \par\small Metal highlights reveal surface detail.
 \[
-\small C=C_a+k_d\max(\mathbf N\cdot\mathbf L,0)
-+k_s\max(\mathbf N\cdot\mathbf H,0)^s
+\small C=M_A\odot L_A+I_L\odot(M_Dd+M_Sq)
 \]
 \column{.49\textwidth}
 \centering\textbf{Engineering --- Gooch}\par
-\includegraphics[width=\linewidth,height=.29\textheight,keepaspectratio]{engineering.png}
+\includegraphics[width=\linewidth,height=.22\textheight,keepaspectratio]{engineering.png}
 \par\small Cool/warm tones and contours clarify shape.
-\[
-\small C=(1-t)C_{\mathrm{cool}}+tC_{\mathrm{warm}},\quad
- t=\frac{1+\mathbf N\cdot\mathbf L}{2}
-\]
+\begin{align*}
+\small C&=M_A\odot L_A+I_L\odot(C_G+0.25M_Sq)\\
+\small C_G&=(1-t)C_{\mathrm{cool}}+tC_{\mathrm{warm}}
+\end{align*}
+\footnotesize
+$C_{\mathrm{cool}}=C_{\mathrm{blue}}+0.25M_D$;\quad
+$C_{\mathrm{warm}}=C_{\mathrm{yellow}}+0.5M_D$.
 \end{columns}
-\smallskip\footnotesize
-$\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess.
-\scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
-\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts, the comparison demo, the silhouette explanation and the orbit demo. Spend about 30 seconds stating why each model suits its mode; the models are course material, so do not reteach their derivations. Blinn--Phong gives readable metal highlights with simple material controls; Gooch uses cool and warm tones and dark silhouettes to make shape easier to inspect. Briefly credit Blinn and Gooch and colleagues. The displayed equations summarize the core shading terms, not the complete shader. N, L and V are unit surface normal, direction to light and direction to viewer; H is their halfway vector. Ca is ambient illumination, kd and ks are the diffuse and specular color coefficients, including the light contribution, and s is shininess. The next slide shows the matching shader lines. All lighting vectors are in world space.}
+\medskip\footnotesize
+$d=\max(\mathbf N\cdot\mathbf L,0)$; $q=\max(\mathbf N\cdot\mathbf H,0)^s$ on lit faces, otherwise $0$; $t=(1+\mathbf N\cdot\mathbf L)/2$.\\
+$\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess; $\odot$: component-wise RGB multiplication.\\
+$M_A,M_D,M_S$: material RGB coefficients; $L_A$: ambient RGB; $I_L$: light RGB $\times$ intensity.\\
+Gooch contours override the resulting color with black (slide 10).
+\vfill\scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
+\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts and live demos. Explain the model choices rather than reteaching course material. M_D is material.baseColor, M_S is material.specularColor, M_A is material.baseColor times ambientStrength, L_A is AmbientLightColor and I_L is light.color times light.intensity. All are RGB vectors. d, q and t are scalar weights. q is zero when N dot L is nonpositive, or when L + V is zero. N, L and V are unit world-space directions. Gooch uses CoolColor plus 0.25 M_D and WarmColor plus 0.5 M_D. Its final color includes ambient, the illuminated cool/warm blend and the specular term with strength 0.25. The silhouette test overrides that color with black and is explained on slide 10. The lecture explicitly mentions specular shading and silhouettes; the separate ambient term and light color/intensity modulation shown here describe our implementation. Briefly credit Blinn and Gooch and colleagues.}
 \end{frame}
 \begin{frame}[fragile]{Illumination Model}
 \framesubtitle{Core shader excerpts}
 \begin{columns}[T]
 \column{.49\textwidth}
 \small\texttt{blinn-phong-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\small]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 diffuseFactor = max(dot(normal,
     lightDirection), 0.0);
 specularFactor = pow(max(dot(normal,
     normalize(halfVector)), 0.0),
     shininess);
 color = ambient + light.color
-    * light.intensity
-    * (diffuse + specular);
+    * light.intensity * (
+        baseColor * diffuseFactor
+        + material.specularColor
+            * specularFactor);
 \end{lstlisting}
-\smallskip
-\footnotesize Matches $C=C_a+k_d\max(\mathbf N\cdot\mathbf L,0)+k_s\max(\mathbf N\cdot\mathbf H,0)^s$.
+\footnotesize Specular is evaluated only on lit faces and with a nonzero halfway vector.
 \column{.49\textwidth}
 \small\texttt{gooch-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\small]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+cool = CoolColor + CoolMix * baseColor;
+warm = WarmColor + WarmMix * baseColor;
 tone = clamp(0.5 * (facingLight
     + 1.0), 0.0, 1.0);
 surface = mix(cool, warm, tone);
-if (abs(dot(normal, viewDirection))
-    < SilhouetteThreshold)
-    color = vec3(0.0);
+color = ambient + light.color
+    * light.intensity * (surface
+        + SpecularStrength
+            * material.specularColor
+            * highlight);
 \end{lstlisting}
-\smallskip
-\footnotesize Tone mix uses $t=(1+\mathbf N\cdot\mathbf L)/2$. Near the outline, $\mathbf N\cdot\mathbf V\approx 0$.
+\footnotesize \texttt{baseColor}: material color; \texttt{highlight}: the same guarded specular factor.
 \end{columns}
 \democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
-\note{Spend about 50 seconds on the excerpts. On the left, the Blinn--Phong fragment shader computes the diffuse factor, the halfway-vector specular term and the ambient-plus-lit sum. On the right, Gooch maps N dot L to a cool-to-warm mix, then paints silhouette fragments black. The snippets omit local variable names used only for readability; the live shaders use the same operations. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice to compare the light directions and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on. Explain the silhouette slide next.}
+\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts: baseColor denotes material.baseColor on both sides, and the diffuse and specular colors are written directly in the Blinn--Phong sum to avoid undefined intermediate terms. The live shader assigns those products to diffuse and specular before adding them. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch uses the same guarded exponent for highlight, adds ambient and modulates the blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
 \end{frame}
 \begin{frame}[fragile,shrink=4]{Illumination Model}
 \framesubtitle{Gooch silhouettes --- Engineering mode}
@@ -199,11 +193,10 @@ if (abs(dot(normal, viewDirection))
 \begin{itemize}
 \item \textbf{Goal:} click, scroll and hold parts of the assembly and see the matching mechanical response.
 \item \textbf{Problem:} a mouse event gives a pixel, not a scene node. Overlapping parts must resolve to the visible surface.
-\item \textbf{Difficult parts:} keep the front-most object, map the ID back to the node, and continue a bolt animation after the click.
 \item \textbf{Solution:} write object IDs into the stencil buffer during the normal render, then read the cursor pixel.
 \item \textbf{Why:} the depth test already knows which fragment is visible, so picking reuses that pass.
 \end{itemize}
-\note{Selected-challenge budget for mouse manipulation: 4 minutes including the live demo. Verbally announce the selected challenges. Spend about 40 seconds on this slide: state the goal, the picking problem, the difficult parts, and why stencil IDs fit. Do not walk through API arguments yet.}
+\note{Selected-challenge budget for mouse manipulation: 4 minutes including the live demo. Verbally announce the selected challenges. Spend about 40 seconds on this slide: state the goal, the picking problem, and why stencil IDs fit. Do not walk through API arguments yet.}
 \end{frame}
 \begin{frame}[fragile]{Real-time manipulation of objects with the mouse}
 \framesubtitle{Stencil picking}
@@ -292,36 +285,24 @@ if (node.onUpdate)
 \framesubtitle{Shader-based special effects --- Goal, problem and solution}
 \begin{itemize}
 \item \textbf{Goal:} show caliper casting marks and circular disk machining marks without adding mesh geometry.
-\item \textbf{Problem:} millimetre-scale relief would need a far denser mesh, while lighting still needs a usable surface normal.
-\item \textbf{Difficult parts:} preserve the UV layout and convert texture normals into the world basis used by Blinn--Phong.
-\item \textbf{Solution:} bake both materials in Blender and sample their tangent-space normal maps through the same shader function.
+\item \textbf{Problem:} modelling every small bump and groove would require many more polygons.
+\item \textbf{Solution:} use one tangent-space normal map for each surface, interpreted by the same shader.
 \item \textbf{Why:} textures preserve the authored detail and let both materials share one normal-mapping implementation.
 \end{itemize}
-\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. The disk no longer needs a separate groove formula or normal mode.}
+\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
 \end{frame}
-\begin{frame}[fragile,shrink=12]{Normal mapping for surface details}
-\framesubtitle{Shared tangent-space normal mapping}
-\begin{columns}[T]
-\column{.50\textwidth}
-\begin{itemize}
-\item Assimp supplies $\mathbf T$ and $\mathbf B$; $\mathbf N$ is the mesh normal.
-\item Each material supplies its own Blender-baked normal map.
-\end{itemize}
-\[
-\mathbf N'=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
-\]
-\small\texttt{normalFromMap()} --- excerpt
-\begin{lstlisting}[basicstyle=\ttfamily\small]
-mat3 tangentToWorld = mat3(
-    tangent, bitangent, normal);
-vec3 mappedNormal = texture(
-    NormalMap, exTexcoord).xyz*2.0-1.0;
-return normalize(tangentToWorld
-    * normalize(mappedNormal));
-\end{lstlisting}
+\begin{frame}{Normal mapping for surface details}
+\framesubtitle{Tangent-space normal mapping}
+\begin{columns}[c]
 \column{.48\textwidth}
+\begin{itemize}
+\item Assimp supplies T and B; N is the original mesh normal. All three are transformed to world space.
+\item The texture supplies a normal in tangent space. TBN converts it to the world space used by lighting.
+\end{itemize}
+\smallskip\small The same process applies to the caliper and the disk.
+\column{.49\textwidth}
 \centering
-\begin{tikzpicture}[x=1.05cm,y=.95cm,>=Latex,font=\footnotesize]
+\begin{tikzpicture}[x=1.3cm,y=1.2cm,>=Latex,font=\footnotesize]
 \filldraw[fill=gray!12,draw=gray!55] (0,-.225)--(1.7,-.225)--(.92,.36)--(-.78,.36)--cycle;
 \fill (0,0) circle (.025);
 \draw[blue!75!black,thick,->] (0,0)--(1.7,0) node[right] {$\mathbf T$ (U)};
@@ -329,31 +310,28 @@ return normalize(tangentToWorld
 \draw[gray!85,thick,dashed,->] (0,0)--(0,1.45) node[above] {$\mathbf N$ (mesh)};
 \draw[red!75!black,very thick,->] (0,0)--(.85,1.2) node[above right] {$\mathbf N'$};
 \end{tikzpicture}
-\par\smallskip
-\footnotesize $\mathbf n_t$: texture normal; $\mathbf N'$: world-space lighting normal.
+\[
+\mathbf N'=\operatorname{normalize}(\mathrm{TBN}\,\mathbf n_t)
+\]
+\footnotesize
+$\mathbf n_t$: texture normal in tangent space.\\
+$\mathbf N'$: perturbed normal in world space.
 \end{columns}
-\democue{Live demo}{Press 2, zoom in on the red caliper and toggle K. Show how the small surface bumps affect the highlights.}
-\note{Spend about 55 seconds on the shared shader path, using the caliper as the first example. Use the diagram and the tangent-to-world transformation rather than deriving the basis. The blue arrows T and B span the local surface plane; the dashed N is the unit geometric normal and the red N prime is the texture-perturbed normal used for lighting. Assimp calculates tangent and bitangent from mesh UVs. The shader removes the interpolated tangent and bitangent components along the normal and each other before forming the basis. RGB is decoded from [0,1] to [-1,1], then multiplied by TBN. The geometry is unchanged. The main difficulty is converting a sampled tangent-space normal into the world-space basis used by lighting. Start with lighting on and the disk stopped. Zoom by scrolling over the background. Frame the red caliper, toggle K twice and orbit slightly. Allow about 25 seconds for this close-up. The disk grooves follow on the next slide.}
+\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Interpolation corrections are implementation details, not part of this walkthrough. The next slide shows both results and hosts the combined demonstration.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
-\framesubtitle{Disk machining marks baked in Blender}
+\framesubtitle{Surface detail on the caliper and disk}
 \begin{columns}[T]
 \column{.49\textwidth}
-\begin{itemize}
-\item Blender's ring texture and bump define circular marks.
-\item Bake them to a 2048\,$\times$\,2048 tangent-space PNG using the existing UVs.
-\item Load the image as normal data, with no gamma conversion.
-\item Use \texttt{normalFromMap()} for both the disk and caliper.
-\end{itemize}
-\small The mesh geometry stays unchanged.
+\centering\textbf{Caliper --- casting detail}\par\medskip
+\includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio,trim=700bp 145bp 260bp 195bp,clip]{realistic.png}
 \column{.49\textwidth}
-\centering
-\includegraphics[width=\linewidth,height=.43\textheight,keepaspectratio]{disk-shader-closeup.png}
-\par\smallskip
-\footnotesize Baked circular machining marks in Realistic mode.
+\centering\textbf{Disk --- circular machining marks}\par\medskip
+\includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio]{disk-shader-closeup.png}
 \end{columns}
-\democue{Live demo}{Zoom in on the disk in mode 2. Toggle K and orbit slowly to show the grooves in the highlights.}
-\note{Spend about 70 seconds on the disk workflow, then 30 seconds on the close-up. The BrushedSteel material in Blender already defines circular machining marks with a ring texture and a bump node. Bake that surface normal into a 2048 by 2048 tangent-space PNG using the existing UV layout, OpenGL +Y convention and a 16-pixel margin. Treat the image as Non-Color data in Blender. The C++ image loader uploads the PNG without gamma conversion, and BrakeDiskMaterial selects NormalMap and binds the texture. The shared fragment shader decodes the sampled normal and transforms it through TBN, just as for the caliper. The source ring and bump nodes remain disconnected in Blender for rebaking. No groove height or analytic slope runs in GLSL. The texture preserves the appearance of the Blender material, whose settings differ from the former shader formula. Texture resolution limits how much detail survives close-up or distant views. Stop the disk before the demo. In mode 2 with lighting enabled, scroll over the background until the braking surface is clear, toggle K twice and move the camera slowly. Point out the circular marks and changing highlights. Surface-detail total remains 4 minutes.}
+\vfill
+\democue{Live demo}{Show normalFromMap(), then inspect the caliper and disk in mode 2. Toggle K and orbit to show the surface detail.}
+\note{Show the two results announced on slide 16. The pin-point casting detail and the circular machining marks come from different textures interpreted by the same normal-mapping shader. Do not repeat the TBN explanation or introduce a separate Blender workflow. Before the close-ups, briefly show normalFromMap in the source editor: identify texture sampling and RGB decoding, the TBN matrix and the final world-space normal. This fulfills the selected-challenge code walkthrough without adding code back to slide 17. Then switch to the application once for both close-ups: stop the disk, select mode 2 with lighting on, zoom over the background to frame the caliper, toggle K twice and orbit slightly. Then frame the braking surface and repeat the light comparison. Allow about 25 seconds for the caliper and 30 seconds for the disk, including reframing. The geometry remains unchanged in both examples.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
