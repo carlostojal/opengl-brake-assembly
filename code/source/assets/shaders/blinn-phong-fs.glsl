@@ -39,30 +39,21 @@ uniform sampler2D NormalMap;
 const int NORMAL_MAP = 1;
 const int NORMAL_PROCEDURAL_DISK = 2;
 
-// Procedural machining settings are supplied by BrakeDiskMaterial for each draw.
+// Circular machining settings are supplied by BrakeDiskMaterial for each draw.
 uniform float GrooveFrequency;
 uniform float GrooveDepth;
-uniform float NoiseScale;
+uniform float GrooveNormalStrength;
 
 const float PI = 3.14159265359;
 
-// one-dimensional gradient noise, as in mapping iii.
-float gradient(float gridPosition) {
-	return fract(sin(gridPosition * 127.1) * 43758.5453) < 0.5 ? -1.0 : 1.0;
-}
-
-float perlin(float x) {
-	float i = floor(x);
-	float t = fract(x);
-	float a = gradient(i) * t;
-	float b = gradient(i + 1.0) * (t - 1.0);
-	return mix(a, b, smoothstep(0.0, 1.0, t));
-}
-
 float grooveHeight(float r) {
-	// perturb the sinusoidal phase to vary the groove spacing.
-	float phase = GrooveFrequency * r + 0.6 * perlin(r * NoiseScale);
-	return -(GrooveDepth / 2.0) * (1.0 + cos(2.0 * PI * phase));
+	// constant-spacing cosine profile: valleys of depth GrooveDepth every 1/GrooveFrequency metres.
+	return -(GrooveDepth / 2.0) * (1.0 + cos(2.0 * PI * GrooveFrequency * r));
+}
+
+float grooveSlope(float r) {
+	// analytic derivative of the cosine profile: dh/dr = D * pi * f * sin(2 pi f r).
+	return GrooveDepth * PI * GrooveFrequency * sin(2.0 * PI * GrooveFrequency * r);
 }
 
 vec3 normalFromMap(void) {
@@ -88,10 +79,8 @@ vec3 normalFromDiskGrooves() {
 	vec2 localPosition = exLocalPosition.xy;
 	float radius = length(localPosition);
 	vec3 originalNormal = normalize(exLocalNormal);
-	// sample the profile a small radial step to either side to estimate its slope.
-	float radialStep = 0.01 / GrooveFrequency;
-	float radialSlope = (grooveHeight(radius + radialStep) - grooveHeight(radius - radialStep)) / (2.0 * radialStep);
-	vec3 heightGradient = vec3(radialSlope * localPosition / max(radius, 0.000001), 0.0);
+	float radialSlope = grooveSlope(radius);
+	vec3 heightGradient = vec3(GrooveNormalStrength * radialSlope * localPosition / max(radius, 0.000001), 0.0);
 	return normalize(mat3(ModelMatrix) * (originalNormal - heightGradient));
 }
 
