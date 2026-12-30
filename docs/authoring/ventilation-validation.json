@@ -5,11 +5,17 @@
   "outer_radius_m": 0.15,
   "uv_face_samples_preserved": 1412,
   "neutral_patch_pixels": [
-    886,
-    1342,
-    20,
-    20
+    3659,
+    2767,
+    24,
+    24
   ],
   "new_wall_faces": 152,
-  "normal_map_sha256": "ce0ed67892d63a102a2959fb0aaaa9184277444d533c80393d442b30e1c46001"
+  "normal_map_sha256": "f15c406689a77743d0d0d5c025ddca201de149b97c756f789601d409c9cb378f",
+  "normal_map_size": [
+    4096,
+    4096
+  ],
+  "fine_ring_spacing_m": 0.0007142857142857143,
+  "fine_ring_peak_to_valley_m": 8e-06
 }
