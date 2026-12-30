@@ -1,0 +1,15 @@
+{
+  "channels": 24,
+  "channel_height_m": 0.004,
+  "radial_start_m": 0.045,
+  "outer_radius_m": 0.15,
+  "uv_face_samples_preserved": 1412,
+  "neutral_patch_pixels": [
+    886,
+    1342,
+    20,
+    20
+  ],
+  "new_wall_faces": 152,
+  "normal_map_sha256": "ce0ed67892d63a102a2959fb0aaaa9184277444d533c80393d442b30e1c46001"
+}
