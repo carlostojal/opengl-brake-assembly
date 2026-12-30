@@ -6,7 +6,7 @@ The slideshow uses the standard Beamer Madrid theme. Build from this directory:
 tectonic slideshow.tex
 ```
 
-The screenshots in `docs/screenshots/` were rendered from the current scene on 2026-12-28: Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The README GIF also uses the current scene. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
+The screenshots in `docs/screenshots/` were rendered from the current scene: Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The README GIF also uses the current scene. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
 
 ## Diagram sources
 
@@ -63,18 +63,17 @@ flowchart TD
 
 ## Recording
 
-Target duration: **16 minutes including all live demos and the opening montage**. This leaves four minutes below the 20-minute limit for transitions and narration.
+Target duration: **17 minutes 30 seconds including all live demos and the opening montage**. This leaves two and a half minutes below the 20-minute limit for transitions and narration.
 
 | Section | Total budget | Included footage |
 | --- | --- | --- |
 | Introduction | 1:00 | 0:10 opening montage |
 | Scenegraph | 2:30 | 0:25 live demo |
-| Illumination | 2:30 | 0:40 mode/light comparison + 0:15 silhouette orbit |
-| Mouse interaction and animations | 2:40 | 0:40 live demo |
-| Caliper normal mapping | 2:30 | 0:25 live close-up |
-| Procedural disk surface | 2:50 | 0:35 live close-up |
-| Post-mortem and conclusion | 2:00 | No additional live demo |
-| **Total** | **16:00** | **3:00 live demos + 0:10 montage, already included** |
+| Illumination | 3:30 | 0:40 mode/light comparison + 0:15 silhouette orbit |
+| Mouse interaction and animations | 4:00 | 1:05 live demo |
+| Normal mapping for surface details | 4:00 | 0:25 caliper close-up + 0:30 disk close-up |
+| Post-mortem and conclusion | 2:30 | No additional live demo |
+| **Total** | **17:30** | **3:20 live demos + 0:10 montage, already included** |
 
 Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch to the application. The opening montage is described only in the recording guide and source annotations, without an on-slide cue. Detailed narration and actions are in the corresponding LaTeX `\note{...}` entries. Consecutive explanation slides share one demo at the end of their topic; avoid repeating the same footage after every code slide.
 
@@ -83,18 +82,20 @@ Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch 
 | Slide | Cue | Actions and result to show |
 | --- | --- | --- |
 | 3 — Project overview (notes only) | Montage, 10 s | Show recorded highlights of rotation, braking, bolt movement and surface detail. |
-| 6 — Brake assembly hierarchy | Live, 25 s | In mode `2`, click one bolt and scroll gently over the disk. Show the hub, disk and bolts rotating together while the caliper stays fixed and the selected bolt also moves locally. Brake and return the bolt before continuing. |
-| 7 — Two complementary rendering modes | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
-| 8 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
-| 12 — Physical interaction rules | Live, 40 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
-| 13 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
-| 15 — Procedural disk surface | Live, 35 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves, constant depth and irregular radial spacing. |
+| 7 — World transform and node callbacks | Live, 25 s | In mode `2`, click one bolt and scroll gently over the disk. Show the hub, disk and bolts rotating together while the caliper stays fixed and the selected bolt also moves locally. Brake and return the bolt before continuing. |
+| 9 — Core shader excerpts | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
+| 10 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
+| 15 — Physical interaction rules | Live, 65 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
+| 17 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
+| 18 — Disk machining marks | Live, 30 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves of constant spacing and depth. |
 
 Start with lighting enabled. Return it to the enabled state after each `L` comparison. Stop the disk before the surface-detail close-ups. Scroll over the **background** to zoom: scrolling over the disk changes its rotation instead.
 
-The manipulation section has three slides: picking (40 s), callbacks and per-frame animation updates (60 s), and conceptual physical rules (20 s), followed by its 40-second demo. Physics specifications and equations are omitted. For a bolt click, follow `Application::mouseButtonCallback()` → `pickObject()` → the selected node’s `onClick` → its stored lambda → `BoltAnimation::toggle()`. Each lambda captures the ID of its own bolt, so the selected callback changes the matching animation. Input callbacks change animation state. `SceneObject::onUpdate` is a stored per-frame callback, bound by `BrakeAssemblyScene` to the corresponding animation method. `Scene::updateNode()` invokes that callback, which calls `BoltAnimation::update(dt)` to advance motion and apply transforms before rendering.
+The manipulation section has four slides: goal and problem (40 s), picking (55 s), callbacks and per-frame animation updates (55 s), and conceptual physical rules (25 s), followed by its 65-second demo. Physics specifications and equations are omitted. For a bolt click, follow `Application::mouseButtonCallback()` → `pickObject()` → the selected node’s `onClick` → its stored lambda → `BoltAnimation::toggle()`. Each lambda captures the ID of its own bolt, so the selected callback changes the matching animation. Input callbacks change animation state. `SceneObject::onUpdate` is a stored per-frame callback, bound by `BrakeAssemblyScene` to the corresponding animation method. `Scene::updateNode()` invokes that callback, which calls `BoltAnimation::update(dt)` to advance motion and apply transforms before rendering.
 
-The illumination section focuses on why the models suit the project, rather than reteaching course material. The core equations remain visible; implementation details are in the LaTeX source annotations. These also distinguish the actual shader code from the simplified snippets shown on slides.
+The illumination section focuses on why the models suit the project, rather than reteaching course material. The core equations remain visible beside short shader excerpts. Speaker notes distinguish any omitted guards from the live shader code.
+
+The surface-detail challenge is **Normal mapping for surface details**. The caliper uses a baked tangent-space normal map. The disk uses a sine-wave height profile that perturbs normals, producing circular machining marks of constant spacing.
 
 ## A5C readiness review
 
@@ -104,13 +105,13 @@ Checked against Assignment A5, pages 2--4. The slide content covers the requeste
 | --- | --- |
 | Title, author, student number, degree and email | Slide 1, with the official Técnico logo |
 | Project concept, overview and approximately ten-second montage | Slide 3 and its recording notes; insert actual application footage |
-| Generic scenegraph design, transform composition, diagrams and demonstration | Slides 5--6 |
-| Illumination choices, core equations, shader excerpts and lighting variations | Slides 7--8: compact core equations, silhouette shader excerpt and live mode/light/orbit demonstrations |
-| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 10--15 and the corresponding notes and live demos |
-| Technical and project-management reflection, lessons and outro | Slides 17--18 and their notes |
-| Clear section transitions | Separator slides: Introduction on slide 2; Mandatory Challenges on slide 4; Selected Challenges on slide 9; Post-mortem on slide 16. Announce each transition verbally |
+| Generic scenegraph design, transform composition, diagrams, key code and demonstration | Slides 5--7 |
+| Illumination choices, core equations, shader excerpts and lighting variations | Slides 8--10: compact core equations, Blinn--Phong and Gooch excerpts, silhouette test and live mode/light/orbit demonstrations |
+| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 12--18 and the corresponding notes and live demos |
+| Technical and project-management reflection, lessons and outro | Slides 20--21 and their notes |
+| Clear section transitions | Separator slides: Introduction on slide 2; Mandatory Challenges on slide 4; Selected Challenges on slide 11; Post-mortem on slide 19. Announce each transition verbally |
 | Brief verbal source attribution | Notes for Blinn--Phong, Gooch and the course mapping material; complete references remain in the separate reference document |
 
-Before recording, rehearse the complete sequence with the application and time it: 16 minutes is a plan, not a measured runtime. Show the original interactive application during the live demonstrations, including picking and mouse controls. Use your own narration and appear on camera; AI-generated voices or avatars are not permitted. Include the opening montage and keep the complete report under 20 minutes.
+Before recording, rehearse the complete sequence with the application and time it: 17 minutes 30 seconds is a plan, not a measured runtime. Show the original interactive application during the live demonstrations, including picking and mouse controls. Use your own narration and appear on camera; AI-generated voices or avatars are not permitted. Include the opening montage and keep the complete report under 20 minutes.
 
 Export the video report as MP4, H.264, 720p30, AAC stereo; recommended bitrates are 4 Mbps video and 128 kbps audio. The report is distinct from the separate 1080p30 `demo.mp4`. Submit the report to Google Drive as `<istID>.mp4`, with sharing set to anyone at Técnico with the link.
