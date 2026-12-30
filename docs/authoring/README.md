@@ -15,16 +15,23 @@ Validation:
 - Export is a single mesh with the material layout expected by Assimp.
 - Release build succeeds.
 - The actual application loads the modified mesh and renders both lighting modes and both light directions without OpenGL errors.
-- Runtime disk mesh: 20,619 imported vertices and 36,180 indices, versus 15,704 vertices and 25,800 indices before this experiment.
+- Runtime disk mesh: 20,631 imported vertices and 36,180 indices, versus 15,704 vertices and 25,800 indices before this experiment.
 
 `ventilation-validation.json` records the geometry/UV checks and texture checksum. `ventilation-preview.png` is a side view captured from the running project.
 
 To test interactively, run `code/release/brake_assembly` with `code/release` as the working directory. Select mode 2, orbit towards the edge and inspect the ventilation openings. K switches light direction. The standard mouse interactions remain available.
 
-## Fine machining finish
+## Reference-based surface finish
 
-`disk-normal-source.blend` contains the original unventilated mesh with the source material used to bake the new normal map. Its nodes combine circular machining at approximately 0.71 mm spacing and 8 micrometres peak-to-valley, a slow radial phase variation, very shallow wider wear bands, and fine metal grain. The material is masked to the braking faces. These are artistic surface settings, not measured manufacturing data.
+`disk-normal-source.blend` contains the unventilated mesh and editable source material used to bake the new 4096×4096 tangent-space normal map. The material uses irregular one-dimensional radial noise for uneven concentric striations, eighteen sparse shallow circular scores of different widths and depths, slow variation of track intensity around the circumference, and fine nondirectional grain. The earlier uniform cosine pattern has been removed. The detail is masked to the braking faces.
 
-`disk-ventilated.blend` packs the same new image for preview. The new channel walls were remapped into a neutral part of the new texture, without changing the UVs of the braking faces. No fragment shader or material-lighting parameter changed. Texture storage and sampling bandwidth increase because the map is 4096×4096 rather than 2048×2048.
+Visual references inspected:
 
-`disk-finish-preview.png` shows the new finish in the application's Realistic mode under oblique light. Both modes and both light directions were rendered successfully after the texture change.
+- Brembo, *The Brembo Guide to Brake Disc Assembly and Maintenance*: photographs of new drilled disks on printed pages 6–7 and close-ups of circular scoring on printed page 24. The scoring examples show damage and were used to understand the direction and irregular distribution of tracks; the generated finish intentionally uses much shallower marks. https://www.bremboparts.com/en/media/page/documents/8b6fd884-e07b-4e99-96b2-16c493862e44
+- Bendix, *Disc/Drum Machining & Cleaning*: guidance to minimize cutting grooves and produce a smooth nondirectional finish. https://www.bendix.com.au/faqs/disc-drum-machining-cleaning
+
+This is an original material inspired by visual references, not a scan of a photographed rotor or a measured surface reconstruction. No external photograph is embedded in the texture. Rust, deposits, color changes and roughness differences visible in photographs are not represented by this normal-only map.
+
+`disk-ventilated.blend` packs the same image. The channel walls were remapped into a neutral part of the new texture, without changing the UVs of the braking faces. No fragment shader or material-lighting parameter changed. Texture storage and sampling bandwidth increase relative to the original 2048×2048 texture.
+
+`disk-finish-preview.png` shows the new finish in the application's Realistic mode under oblique light. Both modes and both light directions were rendered successfully after the texture change. Runtime mesh after this UV remap: 20,631 imported vertices and 36,180 indices.

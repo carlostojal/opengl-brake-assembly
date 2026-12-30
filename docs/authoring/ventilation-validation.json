@@ -5,17 +5,20 @@
   "outer_radius_m": 0.15,
   "uv_face_samples_preserved": 1412,
   "neutral_patch_pixels": [
-    3659,
+    3115,
     2767,
     24,
     24
   ],
   "new_wall_faces": 152,
-  "normal_map_sha256": "f15c406689a77743d0d0d5c025ddca201de149b97c756f789601d409c9cb378f",
+  "normal_map_sha256": "6952369649e097799b490a6a0cd0a388518bb67e3c6acb92129b8e3e04c8ec62",
   "normal_map_size": [
     4096,
     4096
   ],
-  "fine_ring_spacing_m": 0.0007142857142857143,
-  "fine_ring_peak_to_valley_m": 8e-06
+  "surface_finish": "irregular circular striations, sparse shallow scores and fine nondirectional grain",
+  "visual_references": [
+    "https://www.bremboparts.com/en/media/page/documents/8b6fd884-e07b-4e99-96b2-16c493862e44",
+    "https://www.bendix.com.au/faqs/disc-drum-machining-cleaning"
+  ]
 }
