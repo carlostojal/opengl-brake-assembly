@@ -82,13 +82,13 @@ Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch 
 
 | Slide | Cue | Actions and result to show |
 | --- | --- | --- |
-| 2 — Project overview (notes only) | Montage, 10 s | Show recorded highlights of rotation, braking, bolt movement and surface detail. |
-| 4 — Brake assembly hierarchy | Live, 25 s | In mode `2`, click one bolt and scroll gently over the disk. Show the hub, disk and bolts rotating together while the caliper stays fixed and the selected bolt also moves locally. Brake and return the bolt before continuing. |
-| 5 — Two complementary rendering modes | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
-| 6 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
-| 9 — Physical interaction rules | Live, 40 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
-| 10 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
-| 12 — Procedural disk surface | Live, 35 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves, constant depth and irregular radial spacing. |
+| 3 — Project overview (notes only) | Montage, 10 s | Show recorded highlights of rotation, braking, bolt movement and surface detail. |
+| 6 — Brake assembly hierarchy | Live, 25 s | In mode `2`, click one bolt and scroll gently over the disk. Show the hub, disk and bolts rotating together while the caliper stays fixed and the selected bolt also moves locally. Brake and return the bolt before continuing. |
+| 7 — Two complementary rendering modes | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
+| 8 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
+| 12 — Physical interaction rules | Live, 40 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
+| 13 — Caliper normal mapping | Live, 25 s | Press `2`, stop the disk and zoom over the background to frame the caliper. Toggle `K` twice and orbit slightly to show the small bumps in the highlights. |
+| 15 — Procedural disk surface | Live, 35 s | Keep mode `2` and lighting on. Zoom over the background to frame the braking surface. Toggle `K` twice and orbit slowly; identify circular grooves, constant depth and irregular radial spacing. |
 
 Start with lighting enabled. Return it to the enabled state after each `L` comparison. Stop the disk before the surface-detail close-ups. Scroll over the **background** to zoom: scrolling over the disk changes its rotation instead.
 
@@ -103,12 +103,12 @@ Checked against Assignment A5, pages 2--4. The slide content covers the requeste
 | Requirement | Where it is covered |
 | --- | --- |
 | Title, author, student number, degree and email | Slide 1, with the official Técnico logo |
-| Project concept, overview and approximately ten-second montage | Slide 2 and its recording notes; insert actual application footage |
-| Generic scenegraph design, transform composition, diagrams and demonstration | Slides 3--4 |
-| Illumination choices, core equations, shader excerpts and lighting variations | Slides 5--6: compact core equations, silhouette shader excerpt and live mode/light/orbit demonstrations |
-| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 7--12 and the corresponding notes and live demos |
-| Technical and project-management reflection, lessons and outro | Slides 13--14 and their notes |
-| Clear section transitions | Introduction subtitle; Mandatory challenges on slide 3; Selected challenges on slide 7; Post-mortem on slide 13. Announce each transition verbally |
+| Project concept, overview and approximately ten-second montage | Slide 3 and its recording notes; insert actual application footage |
+| Generic scenegraph design, transform composition, diagrams and demonstration | Slides 5--6 |
+| Illumination choices, core equations, shader excerpts and lighting variations | Slides 7--8: compact core equations, silhouette shader excerpt and live mode/light/orbit demonstrations |
+| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 10--15 and the corresponding notes and live demos |
+| Technical and project-management reflection, lessons and outro | Slides 17--18 and their notes |
+| Clear section transitions | Separator slides: Introduction on slide 2; Mandatory Challenges on slide 4; Selected Challenges on slide 9; Post-mortem on slide 16. Announce each transition verbally |
 | Brief verbal source attribution | Notes for Blinn--Phong, Gooch and the course mapping material; complete references remain in the separate reference document |
 
 Before recording, rehearse the complete sequence with the application and time it: 16 minutes is a plan, not a measured runtime. Show the original interactive application during the live demonstrations, including picking and mouse controls. Use your own narration and appear on camera; AI-generated voices or avatars are not permitted. Include the opening montage and keep the complete report under 20 minutes.
