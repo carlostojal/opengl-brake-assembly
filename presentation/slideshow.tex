@@ -18,12 +18,19 @@
 #2
 \end{block}
 \endgroup}
+\setbeamerfont{section title}{size=\Huge,series=\bfseries}
+\AtBeginSection[]{%
+\begin{frame}[c]
+\centering
+{\usebeamercolor[fg]{structure}\usebeamerfont{section title}\insertsectionhead\par}
+\note{Announce the \insertsection{} section.}
+\end{frame}}
 \begin{document}
-\section{Introduction}
 \begin{frame}
   \titlepage
 \note{Introduce Brake Assembly, your name and student number, and the MEIC degree. Use your own voice and appear on camera in the video report. The opening and overview together have a one-minute budget, including the ten-second montage.}
 \end{frame}
+\section{Introduction}
 \begin{frame}{Project overview}
 \framesubtitle{Introduction}
 \begin{columns}[T]
