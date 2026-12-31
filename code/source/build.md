@@ -1,6 +1,6 @@
 # Build guide — OpenGL Brake Assembly
 
-Requires CMake 3.20+, a C++17 compiler, a driver supporting OpenGL 4.1 core, GLEW, GLFW 3, GLM and Assimp. PNG decoding is provided by `StbImageTextureLoader`, an implementation of `ITextureLoader`, using the stb submodule at `thirdparty/stb`. From a Git checkout, run `git submodule update --init --recursive` at the repository root before configuring. Source archives bundle `stb_image.h` and its `LICENSE` under `code/source/thirdparty/stb`, so they also build without Git. The default submission build uses the standard logger (no spdlog installation required). To use spdlog optionally, install its CMake package and enable BRAKE_ASSEMBLY_USE_SPDLOG.
+Requires CMake 3.20+, a C++17 compiler, a driver supporting OpenGL 4.1 core, GLEW, GLFW 3, GLM and Assimp. PNG decoding is provided by `StbImageTextureLoader`, an implementation of `ITextureLoader`, using the stb submodule at `thirdparty/stb`. From a Git checkout, run `git submodule update --init --recursive` at the repository root before configuring. Source archives bundle `stb_image.h` and its `LICENSE` under `code/source/thirdparty/stb`, so they also build without Git. Application messages are written with the C++ standard streams.
 
 ## Windows (64-bit)
 
@@ -8,7 +8,7 @@ Install Visual Studio 2022 Build Tools with Desktop development with C++, CMake,
 
 ```powershell
 & "$env:VCPKG_ROOT/vcpkg.exe" install glew glfw3 glm assimp --triplet x64-windows-static
-cmake -S . -B ../../build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DBRAKE_ASSEMBLY_USE_SPDLOG=OFF
+cmake -S . -B ../../build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 cmake --build ../../build --config Release
 ```
 
@@ -20,7 +20,7 @@ Install the Xcode command line tools and Homebrew, then:
 
 ```sh
 brew install cmake glew glfw glm assimp
-cmake -S . -B ../../build -DCMAKE_BUILD_TYPE=Release -DBRAKE_ASSEMBLY_USE_SPDLOG=OFF
+cmake -S . -B ../../build -DCMAKE_BUILD_TYPE=Release
 cmake --build ../../build
 cd ../release
 ./brake_assembly
