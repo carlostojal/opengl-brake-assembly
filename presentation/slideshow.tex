@@ -110,9 +110,9 @@ $d=\max(\mathbf N\cdot\mathbf L,0)$; $q=\max(\mathbf N\cdot\mathbf H,0)^s$ on li
 $\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess; $\odot$: component-wise RGB multiplication.\\
 $M_A,M_D,M_S$: material RGB coefficients; $L_A$: ambient RGB; $I_L$: light RGB $\times$ intensity.\\
 Gooch: $C_G$ is computed per vertex and interpolated; $q$ is computed per fragment.\\
-Gooch contours override the resulting color with black (slide 10).
+A second rendering pass adds black contours (slide 10).
 \vfill\scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
-\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts and live demos. Explain the model choices rather than reteaching course material. M_D is material.baseColor, M_S is material.specularColor, M_A is material.baseColor times ambientStrength, L_A is AmbientLightColor and I_L is light.color times light.intensity. All are RGB vectors. d, q and t are scalar weights. q is zero when N dot L is nonpositive, or when L + V is zero. N, L and V are unit world-space directions. Gooch computes the cool/warm blend per vertex, using CoolColor plus 0.25 M_D and WarmColor plus 0.5 M_D. The rasterizer interpolates this color; the fragment shader computes the specular highlight and silhouettes, matching the stage split described in the lecture. Its final color includes ambient, the illuminated cool/warm blend and the specular term with strength 0.25. The silhouette test overrides that color with black and is explained on slide 10. The lecture explicitly mentions specular shading and silhouettes; the separate ambient term and light color/intensity modulation shown here describe our implementation. Briefly credit Blinn and Gooch and colleagues.}
+\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts and live demos. Explain the model choices rather than reteaching course material. M_D is material.baseColor, M_S is material.specularColor, M_A is material.baseColor times ambientStrength, L_A is AmbientLightColor and I_L is light.color times light.intensity. All are RGB vectors. d, q and t are scalar weights. q is zero when N dot L is nonpositive, or when L + V is zero. N, L and V are unit world-space directions. Gooch computes the cool/warm blend per vertex, using CoolColor plus 0.25 M_D and WarmColor plus 0.5 M_D. The rasterizer interpolates this color; the fragment shader computes the specular highlight, matching the lighting stage split described in the lecture. Its final color includes ambient, the illuminated cool/warm blend and the specular term with strength 0.25. A separate inverted-hull pass adds black contours and is explained on slide 10. The lecture explicitly mentions specular shading and silhouettes; the separate ambient term and light color/intensity modulation shown here describe our implementation. Briefly credit Blinn and Gooch and colleagues.}
 \end{frame}
 \begin{frame}[fragile]{Illumination Model}
 \framesubtitle{Core shader excerpts}
@@ -154,44 +154,41 @@ vec3 color = ambient + light.color
 \footnotesize \texttt{exSurface}: interpolated cool/warm color; \texttt{highlight}: the same guarded specular factor.\par\vspace{4pt}
 \end{columns}
 \democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
-\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts copied from the live shaders; the ellipses mark omitted lines. Blinn--Phong assigns the diffuse and specular products to diffuse and specular before adding them. In Blinn--Phong, baseColor is the local copy of material.baseColor. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch computes exSurface in the vertex shader. The rasterizer interpolates it for the fragment shader, which uses the same guarded exponent for highlight, adds ambient and modulates the interpolated blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
+\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts copied from the live shaders; the ellipses mark omitted lines. Blinn--Phong assigns the diffuse and specular products to diffuse and specular before adding them. In Blinn--Phong, baseColor is the local copy of material.baseColor. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch computes exSurface in the vertex shader. The rasterizer interpolates it for the fragment shader, which uses the same guarded exponent for highlight, adds ambient and modulates the interpolated blend and specular by light RGB times intensity. The separate outline pass is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
 \end{frame}
-\begin{frame}[fragile,shrink=4]{Illumination Model}
-\framesubtitle{Gooch silhouettes --- Engineering mode}
-\small
+\begin{frame}[fragile]{Illumination Model}
+\framesubtitle{Gooch silhouettes --- Inverted hull}
 \begin{columns}[T]
-\column{.48\textwidth}
-\begin{itemize}
-\item Near the outline, the normal is almost perpendicular to the viewing direction.
-\item A small absolute dot product marks these fragments black.
-\item A larger threshold widens the black band.
-\end{itemize}
-\small\texttt{gooch-fs.glsl} (excerpt)
-\begin{lstlisting}[basicstyle=\ttfamily\small]
-if(abs(dot(normal, viewDirection))
-    < SilhouetteThreshold) {
-    color = vec3(0.0);
-}
-\end{lstlisting}
 \column{.50\textwidth}
+\small
+\begin{itemize}
+\item Draw the original mesh with Gooch.
+\item Draw expanded back faces in black.
+\end{itemize}
+\small\texttt{Scene::render()} --- outline pass
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\footnotesize]
+glDepthMask(GL_FALSE);
+glCullFace(GL_FRONT);
+...
+this->renderOutlineNode(this->root_);
+\end{lstlisting}
+\footnotesize Depth testing leaves only the visible border.
+\par
+\small\texttt{outline-vs.glsl}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+worldPosition += worldNormal
+    * OutlineWidth;
+\end{lstlisting}
+\column{.47\textwidth}
 \centering
-\begin{tikzpicture}[x=.90cm,y=.85cm,>=Latex,font=\footnotesize]
-\draw[fill=gray!10,draw=gray!70] (0,0) circle (1.0);
-\fill (0,1) circle (.06);
-\draw[->,blue!75!black,thick] (0,1)--(0,2) node[left] {$\mathbf N$};
-\draw[->,red!75!black,thick] (0,1)--(1.15,1) node[above] {$\mathbf V$};
-\draw (0,1.25)--(.25,1.25)--(.25,1);
-\node[align=center] at (.1,2.65) {Outline\\$\mathbf N\cdot\mathbf V\approx0$};
-\fill[gray!70] (1,0) circle (.05);
-\draw[->,blue!75!black,thick] (1,0)--(2,0) node[above] {$\mathbf N$};
-\draw[->,red!75!black,thick] (1,-.3)--(2,-.3) node[below] {$\mathbf V$};
-\node[align=center,anchor=west] at (2.25,-.1) {Facing viewer\\$\mathbf N\cdot\mathbf V\approx1$};
-\node[align=center] at (0,-1.55) {Surface cross-section};
-\end{tikzpicture}
+\includegraphics[width=\linewidth]{inverted-hull.pdf}
+\par\smallskip
+$\mathbf P'=\mathbf P+w\mathbf N$\par\smallskip
+\footnotesize $\mathbf P,\mathbf N$: world-space position and unit normal.\\
+$w$: outline width in world units.
 \end{columns}
-\footnotesize $\mathbf N$: unit surface normal; $\mathbf V$: unit direction towards the viewer.
 \democue{Live demo}{Switch to mode 1 and orbit with right-drag: the black contour follows the visible outline.}
-\note{Assignment A4, page 3, requests a non-photorealistic lighting/shading model with silhouette, and lists Gooch shading as an example; it does not prescribe a silhouette algorithm. This implementation approximates the silhouette with a per-fragment angular test, not a geometric edge extraction. In Engineering mode the projection is orthographic, so the viewing direction is constant across the object. A surface facing the viewer has N dot V near 1; near the visible outline, N and V are almost perpendicular and the dot product approaches zero. The absolute value treats either normal orientation consistently. SilhouetteThreshold is 0.35. A larger value selects a wider angular band; its width in pixels depends on curvature and framing. The test does not identify every crease or mesh edge. Present this angular test as the implementation chosen for this project. Spend about 50 seconds on this explanation and 15 seconds on the orbit demonstration. Switch to mode 1 and right-drag slowly: the marked fragments change with the camera. This completes the lighting demonstration; keep the disk stopped and lighting enabled. Lighting block total remains 3 minutes 30 seconds.}
+\note{Assignment A4 requests a non-photorealistic lighting/shading model with silhouette, and lists Gooch shading as an example; it does not prescribe a silhouette algorithm. Explain the inverted-hull implementation in about 50 seconds. Scene::render first draws all original surfaces with their normal shaders, filling depth and stencil object IDs. A second traversal reuses each mesh and world transform with the outline shader. The vertex shader expands positions along unit world-space normals; the fragment shader outputs black. GL_FRONT culling discards front faces, retaining only the expanded back faces. Depth testing remains enabled, so the original scene hides covered parts of the shell. Depth writes are disabled to preserve surface depth, and stencil testing is disabled to preserve picking IDs. The diagram is an oblique 3D cutaway of two concentric spheres, with the front of the outer shell omitted to expose its back faces. The separation is exaggerated for readability. It illustrates the geometry rather than a literal view from the rendering camera. After the outline pass, Scene::render restores depth writes and back-face culling. OutlineWidth is in world units. The expansion does not extract every crease or mesh edge. Spend 15 seconds orbiting in mode 1 to demonstrate the contours. End with the disk stopped and lighting enabled. The lighting block total remains 3 minutes 30 seconds.}
 \end{frame}
 \section{Selected Challenges}
 \subsection{Real-time manipulation of objects with the mouse}
