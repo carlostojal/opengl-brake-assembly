@@ -40,7 +40,7 @@ The current map is re-baked from the same node graph with wider, deeper tracks s
 | Bump strength | 1.0 | 1.4 |
 | Bump filter width | default | 1.25 |
 
-Bake procedure: Cycles tangent-space normals at 8192² (4 samples, CPU), Lanczos downsample to 4096² in linear normal space, renormalize \(\vec{n}/\|\vec{n}\|\), encode to 8-bit PNG as `code/source/assets/textures/disk_normal.png`, and pack the same image into `disk-ventilated.blend`. Runtime sampling still uses `glGenerateMipmap` with `GL_LINEAR_MIPMAP_LINEAR` for minification.
+Bake procedure: Cycles tangent-space normals at 8192² (4 samples, CPU), Lanczos downsample to 4096² in linear normal space, renormalize \(\vec{n}/\|\vec{n}\|\), encode to 8-bit PNG as `code/source/assets/textures/disk_normal.png`, and pack the same image into `disk-ventilated.blend`. After encode, rows 0–2047 (UV \(v > 0.5\): rim, drilled-hole walls, ventilation channel walls) are forced to the flat tangent normal \((128,128,255)\) so non-braking UVs stay perfectly neutral; only the lower half keeps the braking-face bake. Runtime sampling still uses `glGenerateMipmap` with `GL_LINEAR_MIPMAP_LINEAR` for minification.
 
 Visual references inspected:
 
