@@ -18,13 +18,13 @@ namespace brake_assembly::graphics {
 	public:
 		/**
 		 * @brief Create a sampler without changing texture-unit bindings.
-		 * @param minFilter GL_NEAREST or GL_LINEAR. Defaults to GL_LINEAR.
+		 * @param minFilter GL_NEAREST, GL_LINEAR or a mipmap min filter. Defaults to GL_LINEAR_MIPMAP_LINEAR.
 		 * @param magFilter GL_NEAREST or GL_LINEAR.
 		 * @param wrapS Horizontal wrapping: repeat, mirrored repeat, edge or border clamp.
 		 * @param wrapT Vertical wrapping, with the same supported values as wrapS.
 		 * @throws std::runtime_error If sampler creation fails.
 		 */
-		Sampler(GLenum minFilter = GL_LINEAR, GLenum magFilter = GL_LINEAR,
+		Sampler(GLenum minFilter = GL_LINEAR_MIPMAP_LINEAR, GLenum magFilter = GL_LINEAR,
 			GLenum wrapS = GL_REPEAT, GLenum wrapT = GL_REPEAT);
 
 		/// Release the sampler while the owning OpenGL context is current.

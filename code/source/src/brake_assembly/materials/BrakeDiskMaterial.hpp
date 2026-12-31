@@ -28,7 +28,7 @@ namespace brake_assembly {
 			this->setNormalMode(graphics::NormalMode::NormalMap);
 			this->setTexture({
 				textureLoader.load("assets/textures/disk_normal.png"),
-				std::make_shared<graphics::Sampler>(GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE),
+				std::make_shared<graphics::Sampler>(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE),
 				"NormalMap", 0});
 		}
 	};
