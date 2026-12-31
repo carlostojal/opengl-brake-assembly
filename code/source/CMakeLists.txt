@@ -7,8 +7,6 @@ find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 
-option(BRAKE_ASSEMBLY_USE_SPDLOG "Use spdlog for application logging" OFF)
-
 set(SOURCES
 	src/main.cpp
 	src/brake_assembly/BrakeAssemblyScene.cpp
@@ -34,6 +32,7 @@ set(SOURCES
 	src/graphics/ITextureLoader.cpp
 	src/graphics/StbImageTextureLoader.cpp
 	src/graphics/Sampler.cpp
+	src/logging/LoggerStandard.cpp
 )
 
 add_executable(brake_assembly ${SOURCES})
@@ -59,13 +58,6 @@ if(NOT STB_INCLUDE_DIR)
 	message(FATAL_ERROR "Missing stb submodule. Run git submodule update --init --recursive from the repository root.")
 endif()
 target_include_directories(brake_assembly SYSTEM PRIVATE "${STB_INCLUDE_DIR}")
-if(BRAKE_ASSEMBLY_USE_SPDLOG)
-	find_package(spdlog CONFIG REQUIRED)
-	target_sources(brake_assembly PRIVATE src/logging/LoggerSpdlog.cpp)
-	target_link_libraries(brake_assembly PRIVATE spdlog::spdlog_header_only)
-else()
-	target_sources(brake_assembly PRIVATE src/logging/LoggerStandard.cpp)
-endif()
 
 target_link_libraries(brake_assembly PRIVATE
 	OpenGL::GL

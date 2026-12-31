@@ -11,7 +11,7 @@
 namespace brake_assembly::logging {
 
 	/**
-	 * @brief Logging interface independent of the selected logging library.
+	 * @brief Writes application messages to the standard streams.
 	 */
 	class Logger {
 	public:
