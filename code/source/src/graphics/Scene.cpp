@@ -57,6 +57,10 @@ void Scene::setShaderForAll(const std::shared_ptr<Shader>& shader) {
 	}
 }
 
+void Scene::setOutlineShader(const std::shared_ptr<Shader>& shader) {
+	this->outlineShader_ = shader;
+}
+
 void Scene::setCamera(const std::shared_ptr<Camera>& camera) {
 	this->camera_ = camera;
 }
@@ -82,6 +86,8 @@ const glm::vec3& Scene::getAmbientLightColor(void) const {
 }
 
 void Scene::render(void) const {
+	// --- camera and viewport ---
+
 	if(this->camera_) {
 		GLint viewport[4];
 		glGetIntegerv(GL_VIEWPORT, viewport);
@@ -91,6 +97,9 @@ void Scene::render(void) const {
 		this->camera_->setAspectRatio(static_cast<float>(viewport[2]) / viewport[3]);
 		this->camera_->bind();
 	}
+
+	// --- stencil setup for picking ---
+
 	glEnable(GL_STENCIL_TEST);
 	// https://vis.uni-jena.de/Lecture/ComputerGraphics2/Lec1_DepthStencilTesting.pdf#page=97
 	// allow writes to all eight stencil bits.
@@ -99,14 +108,53 @@ void Scene::render(void) const {
 	// second argument: keep it when stencil passes but the depth test fails.
 	// third argument: replace it with the object id when both tests pass.
 	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
+	// --- surface rendering and object ids ---
+
 	try {
 		this->renderNode(this->root_);
 	} catch(...) {
 		glDisable(GL_STENCIL_TEST);
 		throw;
 	}
+	// stop writing picking ids before the outline pass.
 	glDisable(GL_STENCIL_TEST);
+
+	// --- inverted-hull outlines ---
+
+	if(this->outlineShader_) {
+		// keep depth testing, but do not change the surface depth.
+		glDepthMask(GL_FALSE);
+		// discard front faces so only the expanded back faces form the outline.
+		glCullFace(GL_FRONT);
+
+		this->outlineShader_->bind();
+		this->outlineShader_->setFloat("OutlineWidth", 0.001f);
+		this->renderOutlineNode(this->root_);
+
+		// restore the regular rendering state.
+
+		// allow depth writes for regular rendering again.
+		glDepthMask(GL_TRUE);
+		// discard back faces for regular rendering again.
+		glCullFace(GL_BACK);
+	}
+
+	// --- shader cleanup ---
+
 	Shader::unbind();
+}
+
+void Scene::renderOutlineNode(const SceneObject& node) const {
+	if(node.getMesh() && node.getShader()) {
+		this->outlineShader_->setMat4("ModelMatrix", node.getWorldTransform());
+		node.getMesh()->draw();
+	}
+	for(const SceneObject* child : node.getConstChildren()) {
+		if(child) {
+			this->renderOutlineNode(*child);
+		}
+	}
 }
 
 void Scene::renderNode(const SceneObject& node) const {

@@ -56,6 +56,9 @@ namespace brake_assembly::graphics {
 		 */
 		void setShaderForAll(const std::shared_ptr<Shader>& shader);
 
+		// assign the optional inverted-hull pass; nullptr disables outlines.
+		void setOutlineShader(const std::shared_ptr<Shader>& shader);
+
 		/**
 		 * @brief Select the camera bound before rendering the scene.
 		 * @param camera Shared camera, or nullptr to use externally configured camera data.
@@ -125,12 +128,17 @@ namespace brake_assembly::graphics {
 		std::shared_ptr<Light> light_;
 		/// Ambient illumination, independent of direct light intensity.
 		glm::vec3 ambientLightColor_;
+		// shared shader used only by the optional outline pass.
+		std::shared_ptr<Shader> outlineShader_;
 
 		/**
 		 * @brief Render a node and recursively render its children.
 		 * @param node Node to render.
 		 */
 		void renderNode(const SceneObject& node) const;
+
+		// draw the same meshes and world transforms with the outline shader.
+		void renderOutlineNode(const SceneObject& node) const;
 
 		/**
 		 * @brief Invoke a node's update callback and recursively update its children.

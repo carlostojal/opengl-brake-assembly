@@ -29,7 +29,6 @@ uniform DirectionalLight light;
 uniform vec3 AmbientLightColor;
 
 uniform float SpecularStrength = 0.25;
-uniform float SilhouetteThreshold = 0.35;
 
 void main(void) {
 	vec3 normal = normalize(exNormal);
@@ -46,8 +45,5 @@ void main(void) {
 	vec3 ambient = AmbientLightColor * material.baseColor * material.ambientStrength;
 	vec3 color = ambient + light.color * light.intensity *
 		(exSurface + SpecularStrength * material.specularColor * highlight);
-	if(abs(dot(normal, viewDirection)) < SilhouetteThreshold) {
-		color = vec3(0.0);
-	}
 	FragmentColor = vec4(color, 1.0);
 }

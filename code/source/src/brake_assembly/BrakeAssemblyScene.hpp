@@ -95,6 +95,8 @@ namespace brake_assembly {
 		std::shared_ptr<graphics::Shader> baseShader_;
 		/// Cached Gooch program used by engineering mode.
 		std::shared_ptr<graphics::Shader> goochShader_;
+		// cached program for expanded black back faces in engineering mode.
+		std::shared_ptr<graphics::Shader> outlineShader_;
 		/// Cached Blinn-Phong program used by realistic mode.
 		std::shared_ptr<graphics::Shader> blinnPhongShader_;
 		/// Generic orbital controller around the assembly center, without pan support.

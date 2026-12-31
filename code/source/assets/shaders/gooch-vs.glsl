@@ -26,7 +26,7 @@ struct DirectionalLight {
 uniform Material material;
 uniform DirectionalLight light;
 uniform vec3 CoolColor = vec3(0.0, 0.0, 0.45);
-uniform vec3 WarmColor = vec3(0.45, 0.40, 0.0);
+uniform vec3 WarmColor = vec3(0.40, 0.40, 0.15);
 uniform float CoolMix = 0.25;
 uniform float WarmMix = 0.50;
 
