@@ -1,6 +1,6 @@
-# Ventilated disk experiment
+# Ventilated disk geometry
 
-Branch: `test/disk-ventilation`. This experiment changes only the disk mesh; the application and existing normal-map texture are reused.
+This change, now on the submission branch `a5-simplification`, affects only the disk mesh; the application code is unchanged.
 
 `disk-ventilated.blend` contains the editable disk and its packed normal-map image. It was made from `a4/assets/brake.blend` in Blender 5.3. The original authoring files were left untouched. The exported runtime mesh is `code/source/assets/meshes/disk.obj`.
 

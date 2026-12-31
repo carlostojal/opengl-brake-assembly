@@ -68,11 +68,12 @@ M^{\mathrm{world}}_{\mathrm{Bolt\_001}}=M_{\mathrm{BrakeAssembly}}M_{\mathrm{Hub
 \framesubtitle{World transform and node callbacks}
 \texttt{SceneObject::getWorldTransform()}
 \begin{lstlisting}[language=C++]
-glm::mat4 SceneObject::getWorldTransform() const {
-    if (parent_)
-        return parent_->getWorldTransform()
-            * getLocalTransform();
-    return getLocalTransform();
+glm::mat4 SceneObject::getWorldTransform(void) const {
+    if(this->parent_) {
+        return this->parent_->getWorldTransform()
+            * this->getLocalTransform();
+    }
+    return this->getLocalTransform();
 }
 \end{lstlisting}
 \small The recursive product is the ModelMatrix used to draw the node.
@@ -117,37 +118,40 @@ Gooch contours override the resulting color with black (slide 10).
 \begin{columns}[T]
 \column{.49\textwidth}
 \small\texttt{blinn-phong-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-diffuseFactor = max(dot(normal,
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{9}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+float diffuseFactor = max(dot(normal,
     lightDirection), 0.0);
+...
 specularFactor = pow(max(dot(normal,
-    normalize(halfVector)), 0.0),
-    shininess);
-color = ambient + light.color
-    * light.intensity * (
-        baseColor * diffuseFactor
-        + material.specularColor
-            * specularFactor);
+    normalize(halfVector)), 0.0), shininess);
+...
+vec3 diffuse = baseColor * diffuseFactor;
+vec3 specular = material.specularColor
+    * specularFactor;
+vec3 color = ambient + light.color
+    * light.intensity * (diffuse + specular);
 \end{lstlisting}
 \footnotesize Specular is evaluated only on lit faces and with a nonzero halfway vector.
 \column{.49\textwidth}
 \small\texttt{gooch-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-cool = CoolColor + CoolMix * baseColor;
-warm = WarmColor + WarmMix * baseColor;
-tone = clamp(0.5 * (facingLight
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{9}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+float tone = clamp(0.5 * (facingLight
     + 1.0), 0.0, 1.0);
-surface = mix(cool, warm, tone);
-color = ambient + light.color
-    * light.intensity * (surface
-        + SpecularStrength
-            * material.specularColor
-            * highlight);
+vec3 cool = CoolColor
+    + CoolMix * material.baseColor;
+vec3 warm = WarmColor
+    + WarmMix * material.baseColor;
+vec3 surface = mix(cool, warm, tone);
+...
+vec3 color = ambient + light.color
+    * light.intensity *
+    (surface + SpecularStrength
+      * material.specularColor * highlight);
 \end{lstlisting}
-\footnotesize \texttt{baseColor}: material color; \texttt{highlight}: the same guarded specular factor.
+\footnotesize \texttt{material.baseColor}: material color; \texttt{highlight}: the same guarded specular factor.\par\vspace{4pt}
 \end{columns}
 \democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
-\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts: baseColor denotes material.baseColor on both sides, and the diffuse and specular colors are written directly in the Blinn--Phong sum to avoid undefined intermediate terms. The live shader assigns those products to diffuse and specular before adding them. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch uses the same guarded exponent for highlight, adds ambient and modulates the blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
+\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts copied from the live shaders; the ellipses mark omitted lines. Blinn--Phong assigns the diffuse and specular products to diffuse and specular before adding them. In Blinn--Phong, baseColor is the local copy of material.baseColor. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch uses the same guarded exponent for highlight, adds ambient and modulates the blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
 \end{frame}
 \begin{frame}[fragile,shrink=4]{Illumination Model}
 \framesubtitle{Gooch silhouettes --- Engineering mode}
@@ -161,7 +165,7 @@ color = ambient + light.color
 \end{itemize}
 \small\texttt{gooch-fs.glsl} (excerpt)
 \begin{lstlisting}[basicstyle=\ttfamily\small]
-if (abs(dot(normal, viewDirection))
+if(abs(dot(normal, viewDirection))
     < SilhouetteThreshold) {
     color = vec3(0.0);
 }
@@ -210,20 +214,21 @@ if (abs(dot(normal, viewDirection))
 \end{itemize}
 \column{.56\textwidth}
 \small\texttt{Scene::render()} --- each frame
-\begin{lstlisting}[language=C++]
-glStencilOp(GL_KEEP, GL_KEEP,
-    GL_REPLACE);
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\small,aboveskip=1pt,belowskip=1pt]
+glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 \end{lstlisting}
-\small\texttt{Scene::renderNode(node)} --- before each draw
-\begin{lstlisting}[language=C++]
-glStencilFunc(GL_ALWAYS,
-    node.getID(), 0xFF);
+\small\texttt{Scene::renderNode(node)} --- each node
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\small,aboveskip=1pt,belowskip=1pt]
+if(node.getMesh() && node.getShader()) {
+    glStencilFunc(GL_ALWAYS,
+      static_cast<GLint>(node.getID()), 0xFF);
+    ...
+}
 node.render();
 \end{lstlisting}
 \small\texttt{Application::pickObject(xpos, ypos)}
-\begin{lstlisting}[language=C++]
-glReadPixels(x, y, 1, 1,
-    GL_STENCIL_INDEX,
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\small,aboveskip=1pt,belowskip=1pt]
+glReadPixels(x, y, 1, 1, GL_STENCIL_INDEX,
     GL_UNSIGNED_INT, &id);
 \end{lstlisting}
 \end{columns}
@@ -234,37 +239,42 @@ glReadPixels(x, y, 1, 1,
 \begin{frame}[fragile]{Real-time manipulation of objects with the mouse}
 \framesubtitle{Callbacks and animation updates}
 \begin{columns}[T]
-\column{.49\textwidth}
+\column{.51\textwidth}
 \small\textbf{1. Bind once} --- \texttt{BrakeAssemblyScene}
-\begin{lstlisting}[language=C++]
-const std::uint32_t id = bolt.getID();
-bolt.onClick = [this, id]() {
-    boltAnimations_.at(id).toggle();
-};
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+bolt.onClick =
+  [this, id = bolt.getID()]() {
+    this->boltAnimations_.at(id).toggle();
+  };
 
-bolt.onUpdate = [this, id](double dt) {
-    boltAnimations_.at(id).update(dt);
-};
+bolt.onUpdate =
+  [this, id = bolt.getID()](double elapsed) {
+    this->boltAnimations_.at(id).update(elapsed);
+  };
 \end{lstlisting}
-\column{.49\textwidth}
+\column{.47\textwidth}
 \small\textbf{2. Left mouse press}\\
 {\footnotesize\texttt{Application::mouseButtonCallback}}
-\begin{lstlisting}[language=C++]
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
 graphics::SceneObject* object =
-    pickObject(xpos, ypos);
-if (object && object->onClick)
-    object->onClick();
+    this->pickObject(xpos, ypos);
+...
+if(object) {
+    ...
+    if(object->onClick) { object->onClick(); }
+}
 \end{lstlisting}
 \small\textbf{3. Each frame} --- {\footnotesize\texttt{Scene::updateNode}}
-\begin{lstlisting}[language=C++]
-if (node.onUpdate)
-    node.onUpdate(dt);
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+if(node.onUpdate) {
+    node.onUpdate(elapsedSeconds);
+}
 \end{lstlisting}
 \end{columns}
-\medskip
+\smallskip
 \small
 \textbf{Click:} picked bolt $\rightarrow$ its \texttt{onClick} $\rightarrow$ \texttt{BoltAnimation::toggle()}\\[.3em]
-\textbf{Frame:} \texttt{onUpdate(dt)} $\rightarrow$ \texttt{BoltAnimation::update(dt)} $\rightarrow$ object transform
+\textbf{Frame:} \texttt{onUpdate(elapsed)} $\rightarrow$ \texttt{BoltAnimation::update(elapsed)} $\rightarrow$ object transform
 
 \footnotesize \texttt{onClick}/\texttt{onUpdate}: callback fields in \texttt{SceneObject}. Each lambda captures its bolt ID.
 \note{Target 55 seconds. Follow one particular bolt all the way through. During scene construction, BrakeAssemblyScene stores two lambdas on that node's onClick and onUpdate fields. When GLFW reports a left-button press, Application::mouseButtonCallback calls pickObject, finds the SceneObject and invokes onClick. The captured ID selects the matching BoltAnimation; toggle changes the screw target. On later frames, Scene::updateNode invokes onUpdate, which advances the motion and applies the local transform. The live demo follows the physical-rules slide.}
@@ -291,16 +301,27 @@ if (node.onUpdate)
 \end{itemize}
 \note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
 \end{frame}
-\begin{frame}{Normal mapping for surface details}
+\begin{frame}[fragile]{Normal mapping for surface details}
 \framesubtitle{Tangent-space normal mapping}
 \begin{columns}[c]
-\column{.48\textwidth}
-\begin{itemize}
-\item Assimp supplies T and B; N is the original mesh normal. All three are transformed to world space.
-\item The texture supplies a normal in tangent space. TBN converts it to the world space used by lighting.
-\end{itemize}
-\smallskip\small The same process applies to the caliper and the disk.
-\column{.49\textwidth}
+\column{.52\textwidth}
+\small\texttt{blinn-phong-fs.glsl}
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\footnotesize,morekeywords={vec3,mat3,void,normalize,texture}]
+vec3 normalFromMap(void) {
+  vec3 normal = normalize(exNormal);
+  // ... orthogonalise tangent and
+  //     bitangent (gram-schmidt)
+  mat3 tangentToWorld =
+    mat3(tangent, bitangent, normal);
+  vec3 mappedNormal =
+    texture(NormalMap, exTexcoord).xyz
+      * 2.0 - 1.0;
+  return normalize(tangentToWorld
+    * normalize(mappedNormal));
+}
+\end{lstlisting}
+\footnotesize The same process applies to the caliper and the disk.
+\column{.45\textwidth}
 \centering
 \begin{tikzpicture}[x=1.3cm,y=1.2cm,>=Latex,font=\footnotesize]
 \filldraw[fill=gray!12,draw=gray!55] (0,-.225)--(1.7,-.225)--(.92,.36)--(-.78,.36)--cycle;
@@ -317,21 +338,21 @@ if (node.onUpdate)
 $\mathbf n_t$: texture normal in tangent space.\\
 $\mathbf N'$: perturbed normal in world space.
 \end{columns}
-\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Interpolation corrections are implementation details, not part of this walkthrough. The next slide shows both results and hosts the combined demonstration.}
+\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Walk through normalFromMap() on this slide: identify the TBN matrix, texture sampling and RGB decoding, and the final world-space normal. Explain the omitted Gram--Schmidt orthogonalisation briefly and orally. The next slide shows both results and hosts the combined demonstration.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
 \framesubtitle{Surface detail on the caliper and disk}
 \begin{columns}[T]
 \column{.49\textwidth}
 \centering\textbf{Caliper --- casting detail}\par\medskip
-\includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio,trim=700bp 145bp 260bp 195bp,clip]{realistic.png}
+\includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio,trim=1400bp 290bp 520bp 390bp,clip]{realistic.png}
 \column{.49\textwidth}
 \centering\textbf{Disk --- circular machining marks}\par\medskip
 \includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio]{disk-shader-closeup.png}
 \end{columns}
 \vfill
-\democue{Live demo}{Show normalFromMap(), then inspect the caliper and disk in mode 2. Toggle K and orbit to show the surface detail.}
-\note{Show the two results announced on slide 16. The pin-point casting detail and the circular machining marks come from different textures interpreted by the same normal-mapping shader. Do not repeat the TBN explanation or introduce a separate Blender workflow. Before the close-ups, briefly show normalFromMap in the source editor: identify texture sampling and RGB decoding, the TBN matrix and the final world-space normal. This fulfills the selected-challenge code walkthrough without adding code back to slide 17. Then switch to the application once for both close-ups: stop the disk, select mode 2 with lighting on, zoom over the background to frame the caliper, toggle K twice and orbit slightly. Then frame the braking surface and repeat the light comparison. Allow about 25 seconds for the caliper and 30 seconds for the disk, including reframing. The geometry remains unchanged in both examples.}
+\democue{Live demo}{Inspect the caliper and disk in mode 2. Toggle K and orbit to show the surface detail.}
+\note{Show the two results announced on slide 16. The pin-point casting detail and the circular machining marks come from different textures interpreted by the same normal-mapping shader. Do not repeat the TBN explanation or introduce a separate Blender workflow. The normalFromMap code was explained on slide 17. Switch to the application once for both close-ups; this demonstration shows only the application: stop the disk, select mode 2 with lighting on, zoom over the background to frame the caliper, toggle K twice and orbit slightly. Then frame the braking surface and repeat the light comparison. Allow about 25 seconds for the caliper and 30 seconds for the disk, including reframing. The geometry remains unchanged in both examples.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
