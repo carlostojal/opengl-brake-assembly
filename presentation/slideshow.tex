@@ -330,19 +330,19 @@ $\mathbf N'$: perturbed normal in world space.
 \end{itemize}
 \column{.46\textwidth}
 \centering
-{\scriptsize Same overview, braking-face crop}\\[0.15em]
+{\scriptsize Grazing close-up, braking-face crop}\\[0.15em]
 \begin{minipage}[t]{.48\linewidth}
 \centering
 {\scriptsize Before: no mipmaps}\\[-0.1em]
-\includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio,trim=980bp 580bp 1340bp 500bp,clip]{disk-mipmap-before.png}
+\includegraphics[width=\linewidth,height=.52\textheight,keepaspectratio,trim=1280bp 520bp 680bp 380bp,clip]{disk-mipmap-before.png}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}
 \centering
 {\scriptsize After: mipmaps}\\[-0.1em]
-\includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio,trim=980bp 580bp 1340bp 500bp,clip]{disk-mipmap-after.png}
+\includegraphics[width=\linewidth,height=.52\textheight,keepaspectratio,trim=1280bp 520bp 680bp 380bp,clip]{disk-mipmap-after.png}
 \end{minipage}
 \end{columns}
-\note{Spend about 25 seconds on this slide. The disk map is 4096 by 4096 with fine concentric machining marks. Without mipmaps, GL\_LINEAR minification reads only four neighbouring texels, so the overview and grazing views show wavy interference. glGenerateMipmap builds smaller prefiltered levels; GL\_LINEAR\_MIPMAP\_LINEAR picks the level from the screen-space footprint. Point to the same-camera pair: the before frame shows the interference, the after frame is clean, and the close-up still shows the machining marks. This is core OpenGL from the Mapping lecture and does not change the shader.}
+\note{Spend about 25 seconds on this slide. The disk map is 4096 by 4096 with fine concentric machining marks. Without mipmaps, GL\_LINEAR minification reads only four neighbouring texels, so a grazing close-up of the braking face shows wavy interference bands across those marks. glGenerateMipmap builds smaller prefiltered levels; GL\_LINEAR\_MIPMAP\_LINEAR picks the level from the screen-space footprint. Point to the same-camera pair: the before frame shows the interference, the after frame is clean, and the machining marks remain. This is core OpenGL from the Mapping lecture and does not change the shader.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
 \framesubtitle{Surface detail on the caliper and disk}
