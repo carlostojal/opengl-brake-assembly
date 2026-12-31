@@ -6,6 +6,6 @@ A5 submission branch. The project is arranged in the required submission layout.
 - `code/release/`: executable, synchronized assets and install.md; populated directly by CMake and delivered in the A5B ZIP.
 - `media/`: user manual, references and AI declaration.
 
-Build from repository root with `cmake -S code/source -B build -DCMAKE_BUILD_TYPE=Release -DBRAKE_ASSEMBLY_USE_SPDLOG=OFF` and `cmake --build build --config Release`. See [build guide](code/source/build.md) for dependencies.
+Build from repository root with `cmake -S code/source -B build -DCMAKE_BUILD_TYPE=Release` and `cmake --build build --config Release`. See [build guide](code/source/build.md) for dependencies.
 
 ![Demo](docs/screenshots/demo.gif)
