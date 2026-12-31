@@ -20,11 +20,17 @@ Texture::Texture(int width, int height, const std::vector<std::uint8_t>& rgba) :
 
 	glGenTextures(1, &this->id_);
 	glBindTexture(GL_TEXTURE_2D, this->id_);
+	// target, mipmap level 0, gpu storage format (8-bit rgba), width, height, border (must be 0),
+	// layout and type of the source pixels (rgba bytes), pointer to the source pixels
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0,
 		GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+	// build the halved levels (mipmaps) from level 0
 	glGenerateMipmap(GL_TEXTURE_2D);
+	// minification: bilinear in the two closest mipmap levels, blended (trilinear)
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	// magnification: bilinear on level 0
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	// repeat the texture for u and v outside [0, 1]
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	const GLenum error = glGetError();

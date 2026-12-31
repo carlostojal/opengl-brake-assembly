@@ -41,7 +41,7 @@
 \item Physical interactions.
 \end{itemize}
 \column{.49\textwidth}
-\includegraphics[width=\linewidth]{realistic.png}
+\includegraphics[width=\linewidth]{overview.png}
 \end{columns}
 \note{Introduction budget: 1 minute including the ten-second montage. Use footage recorded from the current application; the images on this slide are only illustrations.}
 \end{frame}
@@ -299,7 +299,7 @@ if(node.onUpdate) {
 \item \textbf{Solution:} use one tangent-space normal map for each surface, interpreted by the same shader.
 \item \textbf{Why:} textures preserve the authored detail and let both materials share one normal-mapping implementation.
 \end{itemize}
-\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
+\note{Surface-detail budget: 4 minutes 50 seconds including texture filtering and both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
 \end{frame}
 \begin{frame}[fragile]{Normal mapping for surface details}
 \framesubtitle{Tangent-space normal mapping}
@@ -338,7 +338,55 @@ vec3 normalFromMap(void) {
 $\mathbf n_t$: texture normal in tangent space.\\
 $\mathbf N'$: perturbed normal in world space.
 \end{columns}
-\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Walk through normalFromMap() on this slide: identify the TBN matrix, texture sampling and RGB decoding, and the final world-space normal. Explain the omitted Gram--Schmidt orthogonalisation briefly and orally. The next slide shows both results and hosts the combined demonstration.}
+\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Walk through normalFromMap() on this slide: identify the TBN matrix, texture sampling and RGB decoding, and the final world-space normal. Explain the omitted Gram--Schmidt orthogonalisation briefly and orally. The next slide explains texture filtering with mipmaps; slide 19 then shows both results and hosts the combined demonstration.}
+\end{frame}
+\begin{frame}[fragile]{Normal mapping for surface details}
+\framesubtitle{Normal mapping: texture filtering}
+\begin{columns}[T]
+\column{.48\textwidth}
+\centering
+{\raggedright\footnotesize
+\textbf{Left:} \texttt{GL\_LINEAR}\\
+\textbf{Right:} \texttt{GL\_LINEAR\_MIPMAP\_LINEAR}\par}
+\vspace{3pt}
+\begin{minipage}[t]{.485\linewidth}
+\centering
+\includegraphics[width=.97\linewidth,height=.60\textheight,keepaspectratio]{disk-filtering-linear-crop.png}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}
+\centering
+\includegraphics[width=.97\linewidth,height=.60\textheight,keepaspectratio]{disk-filtering-mipmap-crop.png}\par
+\end{minipage}\par
+\vspace{3pt}
+{\raggedright\footnotesize
+With \texttt{GL\_LINEAR}, each pixel covers many texels but interpolates only the 4 nearest texels, so the fine rings alias and shimmer when the disk rotates. Mipmaps provide pre-filtered levels.\par}
+\column{.50\textwidth}
+\footnotesize\texttt{Texture.cpp}
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{10}\selectfont,aboveskip=1pt,belowskip=2pt]
+glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
+    width, height, 0, GL_RGBA,
+    GL_UNSIGNED_BYTE, rgba.data());
+glGenerateMipmap(GL_TEXTURE_2D);
+glTexParameteri(
+    GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+    GL_LINEAR_MIPMAP_LINEAR);
+\end{lstlisting}
+\footnotesize\texttt{BrakeDiskMaterial.hpp}
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{10}\selectfont,aboveskip=1pt,belowskip=2pt]
+std::make_shared<graphics::Sampler>(
+    GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR,
+    GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE)
+\end{lstlisting}
+\footnotesize\texttt{Material.cpp}
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{8.5}{10}\selectfont,aboveskip=1pt,belowskip=2pt]
+glBindSampler(binding.unit, binding.sampler ?
+    binding.sampler->getID() : 0)
+\end{lstlisting}
+\end{columns}
+\vfill
+{\centering\textcolor{gray}{\rule{\linewidth}{.3pt}}\par\vspace{1pt}
+\sbox0{\footnotesize Bound sampler overrides texture filter/wrap (used only with sampler 0); mipmaps are texture data; sampler min filter decides their use.}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi\par}
+\note{Spend about 45 seconds on this slide. In these native crops of the same tilted view, the left image samples only level 0 of the disk normal map and the right image uses the trilinear mipmap filtering of the application. Without mipmaps, each pixel covers many texels but bilinear filtering interpolates only the 4 nearest texels; the rings form interference patterns that shimmer as the disk rotates. Mipmaps store pre-filtered, reduced versions of the texture, and the GPU selects and blends the appropriate levels. Texture.cpp uploads the image with glTexImage2D, generates the mipmaps and sets the texture's default min filter. BrakeDiskMaterial.hpp creates the disk sampler, and Material.cpp binds it to the texture unit. A bound sampler object overrides the texture's own filter and wrap parameters; those texture parameters apply only when sampler 0 is bound. Mipmaps are data stored in the texture, and the sampler's min filter only decides whether they are sampled. The next slide hosts the live demonstration.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
 \framesubtitle{Surface detail on the caliper and disk}
@@ -351,8 +399,8 @@ $\mathbf N'$: perturbed normal in world space.
 \includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio]{disk-shader-closeup.png}
 \end{columns}
 \vfill
-\democue{Live demo}{Inspect the caliper and disk in mode 2. Toggle K and orbit to show the surface detail.}
-\note{Show the two results announced on slide 16. The pin-point casting detail and the circular machining marks come from different textures interpreted by the same normal-mapping shader. Do not repeat the TBN explanation or introduce a separate Blender workflow. The normalFromMap code was explained on slide 17. Switch to the application once for both close-ups; this demonstration shows only the application: stop the disk, select mode 2 with lighting on, zoom over the background to frame the caliper, toggle K twice and orbit slightly. Then frame the braking surface and repeat the light comparison. Allow about 25 seconds for the caliper and 30 seconds for the disk, including reframing. The geometry remains unchanged in both examples.}
+\democue{Live demo}{Inspect the caliper and disk in mode 2. Toggle K and orbit to show the surface detail. Rotate the disk at a distance to show there is no shimmer.}
+\note{Show the two results announced on slide 16. The pin-point casting detail and the circular machining marks come from different textures interpreted by the same normal-mapping shader. Do not repeat the TBN explanation or introduce a separate Blender workflow. The normalFromMap code was explained on slide 17. Switch to the application once for both close-ups; this demonstration shows only the application: stop the disk, select mode 2 with lighting on, zoom over the background to frame the caliper, toggle K twice and orbit slightly. Then frame the braking surface and repeat the light comparison. Allow about 25 seconds for the caliper and 30 seconds for the disk, including reframing. Then zoom out, rotate the disk at a distance for about 5 seconds to show there is no shimmer, and brake. The geometry remains unchanged in both examples.}
 \end{frame}
 \section{Post-mortem}
 \begin{frame}{Post-mortem}
@@ -387,8 +435,8 @@ Add complexity only when it brings a clear visual or interactive benefit.
 \item Baked normal maps for surface detail.
 \end{itemize}
 \column{.50\textwidth}
-\includegraphics[width=\linewidth]{realistic.png}
+\includegraphics[width=\linewidth]{overview.png}
 \end{columns}
-\note{Close with the integrated result: a brake assembly combining hierarchical transforms, two lighting styles, mouse-driven mechanical behavior and a shared shader path for baked surface detail. Avoid repeating the technical walkthrough. End the report within twenty minutes, including the montage, application demonstrations and transitions. Planned total is about 17 minutes 30 seconds.}
+\note{Close with the integrated result: a brake assembly combining hierarchical transforms, two lighting styles, mouse-driven mechanical behavior and a shared shader path for baked surface detail. Avoid repeating the technical walkthrough. End the report within twenty minutes, including the montage, application demonstrations and transitions. Planned total is about 18 minutes 20 seconds.}
 \end{frame}
 \end{document}
