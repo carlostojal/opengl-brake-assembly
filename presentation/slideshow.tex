@@ -289,7 +289,7 @@ if (node.onUpdate)
 \item \textbf{Solution:} use one tangent-space normal map for each surface, interpreted by the same shader.
 \item \textbf{Why:} textures preserve the authored detail and let both materials share one normal-mapping implementation.
 \end{itemize}
-\note{Surface-detail budget: 4 minutes including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
+\note{Surface-detail budget: 4 minutes 20 seconds including both close-up demos. Spend about 40 seconds on this slide. Name the proposal item: Shader-based special effects, normal mapping for surface details. Both the caliper and the disk now use baked tangent-space maps. Blender evaluates the source bump materials during the bake. At runtime, the application samples a PNG for each material. Explain the main difficulty orally: the texture encodes directions relative to the surface, whereas lighting uses world-space directions; the TBN conversion on the next slide connects them. The disk no longer needs a separate groove formula or normal mode.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
 \framesubtitle{Tangent-space normal mapping}
@@ -317,7 +317,32 @@ if (node.onUpdate)
 $\mathbf n_t$: texture normal in tangent space.\\
 $\mathbf N'$: perturbed normal in world space.
 \end{columns}
-\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Interpolation corrections are implementation details, not part of this walkthrough. The next slide shows both results and hosts the combined demonstration.}
+\note{Explain the technique once for both materials. The mesh supplies the geometric normal; Assimp supplies tangent and bitangent. Their world-space directions form TBN. Decode the normal-map sample into signed components, then transform that direction through TBN and normalize it for lighting. The diagram shows the original mesh normal N and the texture-perturbed world-space normal N prime. Avoid a separate explanation for each object and do not switch to the application here. Interpolation corrections are implementation details, not part of this walkthrough. The next slide shows the aliasing difficulty and the mipmap fix; the results slide then hosts the combined demonstration.}
+\end{frame}
+\begin{frame}{Normal mapping for surface details}
+\framesubtitle{Difficulty: aliasing}
+\begin{columns}[T]
+\column{.52\textwidth}
+\begin{itemize}
+\item \textbf{Problem:} a fine $4096^2$ normal map minified with \texttt{GL\_LINEAR} samples only four texels per pixel, which produces moiré.
+\item \textbf{Solution:} \texttt{glGenerateMipmap} and \texttt{GL\_LINEAR\_MIPMAP\_LINEAR} choose a prefiltered smaller level from the screen-space footprint.
+\item \textbf{Why:} core OpenGL, taught in the Mapping lecture, with no shader change.
+\end{itemize}
+\column{.46\textwidth}
+\centering
+{\scriptsize Same overview, braking-face crop}\\[0.15em]
+\begin{minipage}[t]{.48\linewidth}
+\centering
+{\scriptsize Before: no mipmaps}\\[-0.1em]
+\includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio,trim=980bp 580bp 1340bp 500bp,clip]{disk-mipmap-before.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\centering
+{\scriptsize After: mipmaps}\\[-0.1em]
+\includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio,trim=980bp 580bp 1340bp 500bp,clip]{disk-mipmap-after.png}
+\end{minipage}
+\end{columns}
+\note{Spend about 25 seconds on this slide. The disk map is 4096 by 4096 with fine concentric machining marks. Without mipmaps, GL\_LINEAR minification reads only four neighbouring texels, so the overview and grazing views show wavy interference. glGenerateMipmap builds smaller prefiltered levels; GL\_LINEAR\_MIPMAP\_LINEAR picks the level from the screen-space footprint. Point to the same-camera pair: the before frame shows the interference, the after frame is clean, and the close-up still shows the machining marks. This is core OpenGL from the Mapping lecture and does not change the shader.}
 \end{frame}
 \begin{frame}{Normal mapping for surface details}
 \framesubtitle{Surface detail on the caliper and disk}
