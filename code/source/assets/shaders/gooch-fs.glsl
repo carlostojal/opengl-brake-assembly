@@ -7,6 +7,7 @@
 
 in vec3 exViewDirection;
 in vec3 exNormal;
+in vec3 exSurface;
 
 layout(location = 0) out vec4 FragmentColor;
 
@@ -27,10 +28,6 @@ uniform Material material;
 uniform DirectionalLight light;
 uniform vec3 AmbientLightColor;
 
-uniform vec3 CoolColor = vec3(0.0, 0.0, 0.45);
-uniform vec3 WarmColor = vec3(0.45, 0.40, 0.0);
-uniform float CoolMix = 0.25;
-uniform float WarmMix = 0.50;
 uniform float SpecularStrength = 0.25;
 uniform float SilhouetteThreshold = 0.35;
 
@@ -38,11 +35,8 @@ void main(void) {
 	vec3 normal = normalize(exNormal);
 	vec3 lightDirection = normalize(-light.direction);
 	float facingLight = dot(normal, lightDirection);
-	float tone = clamp(0.5 * (facingLight + 1.0), 0.0, 1.0);
-	vec3 cool = CoolColor + CoolMix * material.baseColor;
-	vec3 warm = WarmColor + WarmMix * material.baseColor;
-	vec3 surface = mix(cool, warm, tone);
 
+	// evaluate the specular highlight per fragment using the interpolated normal and viewing direction.
 	vec3 viewDirection = normalize(exViewDirection);
 	vec3 halfVector = lightDirection + viewDirection;
 	float highlight = 0.0;
@@ -51,7 +45,7 @@ void main(void) {
 	}
 	vec3 ambient = AmbientLightColor * material.baseColor * material.ambientStrength;
 	vec3 color = ambient + light.color * light.intensity *
-		(surface + SpecularStrength * material.specularColor * highlight);
+		(exSurface + SpecularStrength * material.specularColor * highlight);
 	if(abs(dot(normal, viewDirection)) < SilhouetteThreshold) {
 		color = vec3(0.0);
 	}

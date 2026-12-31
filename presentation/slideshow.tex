@@ -88,14 +88,14 @@ glm::mat4 SceneObject::getWorldTransform(void) const {
 \begin{columns}[T]
 \column{.49\textwidth}
 \centering\textbf{Realistic --- Blinn--Phong}\par
-\includegraphics[width=\linewidth,height=.22\textheight,keepaspectratio]{realistic.png}
+\includegraphics[width=\linewidth,height=.17\textheight,keepaspectratio]{realistic.png}
 \par\small Metal highlights reveal surface detail.
 \[
 \small C=M_A\odot L_A+I_L\odot(M_Dd+M_Sq)
 \]
 \column{.49\textwidth}
 \centering\textbf{Engineering --- Gooch}\par
-\includegraphics[width=\linewidth,height=.22\textheight,keepaspectratio]{engineering.png}
+\includegraphics[width=\linewidth,height=.17\textheight,keepaspectratio]{engineering.png}
 \par\small Cool/warm tones and contours clarify shape.
 \begin{align*}
 \small C&=M_A\odot L_A+I_L\odot(C_G+0.25M_Sq)\\
@@ -109,16 +109,17 @@ $C_{\mathrm{warm}}=C_{\mathrm{yellow}}+0.5M_D$.
 $d=\max(\mathbf N\cdot\mathbf L,0)$; $q=\max(\mathbf N\cdot\mathbf H,0)^s$ on lit faces, otherwise $0$; $t=(1+\mathbf N\cdot\mathbf L)/2$.\\
 $\mathbf H=\operatorname{normalize}(\mathbf L+\mathbf V)$; $s$: shininess; $\odot$: component-wise RGB multiplication.\\
 $M_A,M_D,M_S$: material RGB coefficients; $L_A$: ambient RGB; $I_L$: light RGB $\times$ intensity.\\
+Gooch: $C_G$ is computed per vertex and interpolated; $q$ is computed per fragment.\\
 Gooch contours override the resulting color with black (slide 10).
 \vfill\scriptsize References: Blinn, SIGGRAPH 1977; Gooch et al., SIGGRAPH 1998.
-\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts and live demos. Explain the model choices rather than reteaching course material. M_D is material.baseColor, M_S is material.specularColor, M_A is material.baseColor times ambientStrength, L_A is AmbientLightColor and I_L is light.color times light.intensity. All are RGB vectors. d, q and t are scalar weights. q is zero when N dot L is nonpositive, or when L + V is zero. N, L and V are unit world-space directions. Gooch uses CoolColor plus 0.25 M_D and WarmColor plus 0.5 M_D. Its final color includes ambient, the illuminated cool/warm blend and the specular term with strength 0.25. The silhouette test overrides that color with black and is explained on slide 10. The lecture explicitly mentions specular shading and silhouettes; the separate ambient term and light color/intensity modulation shown here describe our implementation. Briefly credit Blinn and Gooch and colleagues.}
+\note{Lighting block budget: 3 minutes 30 seconds including the shader excerpts and live demos. Explain the model choices rather than reteaching course material. M_D is material.baseColor, M_S is material.specularColor, M_A is material.baseColor times ambientStrength, L_A is AmbientLightColor and I_L is light.color times light.intensity. All are RGB vectors. d, q and t are scalar weights. q is zero when N dot L is nonpositive, or when L + V is zero. N, L and V are unit world-space directions. Gooch computes the cool/warm blend per vertex, using CoolColor plus 0.25 M_D and WarmColor plus 0.5 M_D. The rasterizer interpolates this color; the fragment shader computes the specular highlight and silhouettes, matching the stage split described in the lecture. Its final color includes ambient, the illuminated cool/warm blend and the specular term with strength 0.25. The silhouette test overrides that color with black and is explained on slide 10. The lecture explicitly mentions specular shading and silhouettes; the separate ambient term and light color/intensity modulation shown here describe our implementation. Briefly credit Blinn and Gooch and colleagues.}
 \end{frame}
 \begin{frame}[fragile]{Illumination Model}
 \framesubtitle{Core shader excerpts}
 \begin{columns}[T]
 \column{.49\textwidth}
 \small\texttt{blinn-phong-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{9}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8.8}{9.2}\selectfont,aboveskip=1pt,belowskip=1pt]
 float diffuseFactor = max(dot(normal,
     lightDirection), 0.0);
 ...
@@ -133,25 +134,27 @@ vec3 color = ambient + light.color
 \end{lstlisting}
 \footnotesize Specular is evaluated only on lit faces and with a nonzero halfway vector.
 \column{.49\textwidth}
-\small\texttt{gooch-fs.glsl}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{9}{9.6}\selectfont,aboveskip=1pt,belowskip=1pt]
+\small\texttt{gooch-vs.glsl} --- per vertex
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8.8}{9.2}\selectfont,aboveskip=1pt,belowskip=1pt]
 float tone = clamp(0.5 * (facingLight
     + 1.0), 0.0, 1.0);
 vec3 cool = CoolColor
     + CoolMix * material.baseColor;
 vec3 warm = WarmColor
     + WarmMix * material.baseColor;
-vec3 surface = mix(cool, warm, tone);
-...
+exSurface = mix(cool, warm, tone);
+\end{lstlisting}
+\small\texttt{gooch-fs.glsl} --- per fragment
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8.8}{9.2}\selectfont,aboveskip=1pt,belowskip=1pt]
 vec3 color = ambient + light.color
     * light.intensity *
-    (surface + SpecularStrength
+    (exSurface + SpecularStrength
       * material.specularColor * highlight);
 \end{lstlisting}
-\footnotesize \texttt{material.baseColor}: material color; \texttt{highlight}: the same guarded specular factor.\par\vspace{4pt}
+\footnotesize \texttt{exSurface}: interpolated cool/warm color; \texttt{highlight}: the same guarded specular factor.\par\vspace{4pt}
 \end{columns}
 \democue{Live demo}{Press 1 and 2, toggling L off/on in each mode. In mode 2, toggle K to compare light directions.}
-\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts copied from the live shaders; the ellipses mark omitted lines. Blinn--Phong assigns the diffuse and specular products to diffuse and specular before adding them. In Blinn--Phong, baseColor is the local copy of material.baseColor. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch uses the same guarded exponent for highlight, adds ambient and modulates the blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
+\note{Spend about 50 seconds on the excerpts. These are abbreviated excerpts copied from the live shaders; the ellipses mark omitted lines. Blinn--Phong assigns the diffuse and specular products to diffuse and specular before adding them. In Blinn--Phong, baseColor is the local copy of material.baseColor. Specular factors are computed only on lit faces with a nonzero halfway vector. Gooch computes exSurface in the vertex shader. The rasterizer interpolates it for the fragment shader, which uses the same guarded exponent for highlight, adds ambient and modulates the interpolated blend and specular by light RGB times intensity. The silhouette test is reserved for the next slide. Keep the disk stopped and retain the same camera orientation. Press 1, toggle L off and on, then press 2 and repeat. In mode 2 toggle K twice and restore the default. Allow about 40 seconds for these actions. End in mode 2 with lighting on.}
 \end{frame}
 \begin{frame}[fragile,shrink=4]{Illumination Model}
 \framesubtitle{Gooch silhouettes --- Engineering mode}
