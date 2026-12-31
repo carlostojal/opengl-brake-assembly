@@ -6,7 +6,7 @@ The slideshow uses the standard Beamer Madrid theme. Build from this directory:
 tectonic slideshow.tex
 ```
 
-The screenshots in `docs/screenshots/` show Engineering and Realistic modes, both light directions, an unscrewed bolt, a disk-groove close-up, and a same-camera before/after pair of disk aliasing without and with mipmaps. The stills were refreshed after switching the disk to a baked normal map. The README GIF predates that material change. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
+The screenshots in `docs/screenshots/` show Engineering and Realistic modes, both light directions, an unscrewed bolt and a disk-groove close-up. The stills were refreshed after switching the disk to a baked normal map. The README GIF predates that material change. These illustrations complement the live demonstrations required by A5C; the final video is recorded separately.
 
 ## Diagram sources
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Recording
 
-Target duration: **17 minutes 50 seconds including all live demos and the opening montage**. This leaves two minutes ten seconds below the 20-minute limit for transitions and narration.
+Target duration: **17 minutes 30 seconds including all live demos and the opening montage**. This leaves two and a half minutes below the 20-minute limit for transitions and narration.
 
 | Section | Total budget | Included footage |
 | --- | --- | --- |
@@ -71,9 +71,9 @@ Target duration: **17 minutes 50 seconds including all live demos and the openin
 | Scenegraph | 2:30 | 0:25 live demo |
 | Illumination | 3:30 | 0:40 mode/light comparison + 0:15 silhouette orbit |
 | Mouse interaction and animations | 4:00 | 1:05 live demo |
-| Normal mapping for surface details | 4:20 | 0:25 caliper close-up + 0:30 disk close-up |
+| Normal mapping for surface details | 4:00 | 0:25 caliper close-up + 0:30 disk close-up |
 | Post-mortem and conclusion | 2:30 | No additional live demo |
-| **Total** | **17:50** | **3:20 live demos + 0:10 montage, already included** |
+| **Total** | **17:30** | **3:20 live demos + 0:10 montage, already included** |
 
 Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch to the application. The opening montage is described only in the recording guide and source annotations, without an on-slide cue. Detailed narration and actions are in the corresponding LaTeX `\note{...}` entries. Consecutive explanation slides share one demo at the end of their topic; avoid repeating the same footage after every code slide.
 
@@ -86,8 +86,7 @@ Standard Beamer blocks titled `Live demo` in the PDF mark the moments to switch 
 | 9 — Core shader excerpts | Live, 40 s | Press `1`, toggle `L` off/on; press `2` and repeat. In mode `2`, toggle `K` twice while keeping the camera still. Compare the models and restore lighting and the default light. |
 | 10 — Gooch silhouettes | Live, 15 s | After explaining the angular test, press `1` and orbit with right-drag to show the black silhouette changing with the view. |
 | 15 — Physical interaction rules | Live, 65 s | Scroll over the disk to spin; hold the caliper to brake and release. Toggle a bolt out and back, letting its animation continue after the click. Right-drag to orbit and scroll over the background to zoom. |
-| 18 — Difficulty: aliasing | Notes, 25 s | Point to the same-camera grazing close-up before/after pair. Without mipmaps the braking face shows wavy interference bands; with mipmaps that aliasing is gone while the machining marks remain. Mention `glGenerateMipmap` and `GL_LINEAR_MIPMAP_LINEAR`. |
-| 19 — Surface detail on the caliper and disk | Live, 55 s | Briefly show `normalFromMap()` in the source editor (texture sample, RGB decoding and TBN conversion). Then, in mode `2` with the disk stopped, inspect the caliper casting detail, then the disk machining marks. For each close-up, toggle `K` twice and orbit slightly to show the detail in the highlights. |
+| 18 — Surface detail on the caliper and disk | Live, 55 s | Briefly show `normalFromMap()` in the source editor (texture sample, RGB decoding and TBN conversion). Then, in mode `2` with the disk stopped, inspect the caliper casting detail, then the disk machining marks. For each close-up, toggle `K` twice and orbit slightly to show the detail in the highlights. |
 
 Start with lighting enabled. Return it to the enabled state after each `L` comparison. Stop the disk before the surface-detail close-ups. Scroll over the **background** to zoom: scrolling over the disk changes its rotation instead.
 
@@ -95,7 +94,7 @@ The manipulation section has four slides: goal and problem (40 s), picking (55 s
 
 The illumination section focuses on why the models suit the project, rather than reteaching course material. The equations include material RGB coefficients, ambient illumination, light color/intensity and specular highlights. Gooch also shows the cool/warm material colors and their blend. Short shader excerpts use explicit diffuse/specular color products. Speaker notes distinguish any omitted guards from the live shader code.
 
-The surface-detail challenge is **Normal mapping for surface details**. Both the caliper and disk use tangent-space normal maps baked in Blender. The source bump materials define casting marks and circular machining marks. At runtime, both materials bind their PNG and use the same `normalFromMap()` shader function. The disk no longer evaluates a height function or analytic slope in GLSL. Slides 16–19 follow problem, technique, aliasing and results. Slide 16 introduces both surfaces and their common goal. Slide 17 explains the tangent-to-world conversion once with a diagram and equation, without an application switch. Slide 18 states the aliasing difficulty with a same-camera before/after pair: `GL_LINEAR` minification of the 4096² disk map produces moiré, while `glGenerateMipmap` and `GL_LINEAR_MIPMAP_LINEAR` select a prefiltered level. Slide 19 shows both close-ups side by side and hosts one combined live demonstration; it does not repeat the texture-authoring workflow.
+The surface-detail challenge is **Normal mapping for surface details**. Both the caliper and disk use tangent-space normal maps baked in Blender. The source bump materials define casting marks and circular machining marks. At runtime, both materials bind their PNG and use the same `normalFromMap()` shader function. The disk no longer evaluates a height function or analytic slope in GLSL. Slides 16–18 follow problem, technique and results. Slide 16 introduces both surfaces and their common goal. Slide 17 explains the tangent-to-world conversion once with a diagram and equation, without an application switch. Slide 18 shows both close-ups side by side and hosts one combined live demonstration; it does not repeat the texture-authoring workflow.
 
 ## A5C readiness review
 
@@ -107,12 +106,12 @@ Checked against Assignment A5, pages 2--4. The slide content covers the requeste
 | Project concept, overview and approximately ten-second montage | Slide 3 and its recording notes; insert actual application footage |
 | Generic scenegraph design, transform composition, diagrams, key code and demonstration | Slides 5--7 |
 | Illumination choices, core equations, shader excerpts and lighting variations | Slides 8--10: compact core equations, Blinn--Phong and Gooch excerpts, silhouette test and live mode/light/orbit demonstrations |
-| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 12--19 and the corresponding notes and live demos |
-| Technical and project-management reflection, lessons and outro | Slides 21--22 and their notes |
-| Clear section transitions | Separator slides: Introduction on slide 2; Mandatory Challenges on slide 4; Selected Challenges on slide 11; Post-mortem on slide 20. Announce each transition verbally |
+| Selected challenges: objective, problem, solution rationale, important code and in-engine result | Slides 12--18 and the corresponding notes and live demos |
+| Technical and project-management reflection, lessons and outro | Slides 20--21 and their notes |
+| Clear section transitions | Separator slides: Introduction on slide 2; Mandatory Challenges on slide 4; Selected Challenges on slide 11; Post-mortem on slide 19. Announce each transition verbally |
 | Brief verbal source attribution | Notes for Blinn--Phong, Gooch and the course mapping material; complete references remain in the separate reference document |
 
-Before recording, rehearse the complete sequence with the application and time it: 17 minutes 50 seconds is a plan, not a measured runtime. Show the original interactive application during the live demonstrations, including picking and mouse controls. Use your own narration and appear on camera; AI-generated voices or avatars are not permitted. Include the opening montage and keep the complete report under 20 minutes.
+Before recording, rehearse the complete sequence with the application and time it: 17 minutes 30 seconds is a plan, not a measured runtime. Show the original interactive application during the live demonstrations, including picking and mouse controls. Use your own narration and appear on camera; AI-generated voices or avatars are not permitted. Include the opening montage and keep the complete report under 20 minutes.
 
 Export the video report as MP4, H.264, 720p30, AAC stereo; recommended bitrates are 4 Mbps video and 128 kbps audio. The report is distinct from the separate 1080p30 `demo.mp4`. Submit the report to Google Drive as `<istID>.mp4`, with sharing set to anyone at Técnico with the link.
 
@@ -122,4 +121,4 @@ The original proposal selects Gooch with silhouettes (2 credits), Blinn--Phong (
 
 The current disk mesh is drilled but has no internal ventilation channels; it is a solid extruded disk. This differs from the proposal's “ventilated and drilled” description and should not be claimed as fully implemented ventilation. The other proposed geometry, materials, projection modes, orbit camera and mouse actions have corresponding code and assets.
 
-For the video report, retain the short source-editor walkthrough of `normalFromMap()` at slide 19, since A5 requests important code for each selected challenge. Explain the TBN coordinate-space difficulty orally; the removed “Difficult parts” bullet is not required as a label. The intro montage, source attribution, personal narration/camera presence, actual engine footage, duration and video export must still be checked in the final recording. This review does not certify the Windows release or submission archive.
+For the video report, retain the short source-editor walkthrough of `normalFromMap()` at slide 18, since A5 requests important code for each selected challenge. Explain the TBN coordinate-space difficulty orally; the removed “Difficult parts” bullet is not required as a label. The intro montage, source attribution, personal narration/camera presence, actual engine footage, duration and video export must still be checked in the final recording. This review does not certify the Windows release or submission archive.

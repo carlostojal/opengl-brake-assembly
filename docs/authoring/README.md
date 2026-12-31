@@ -23,7 +23,24 @@ To test interactively, run `code/release/brake_assembly` with `code/release` as 
 
 ## Reference-based surface finish
 
-`disk-normal-source.blend` contains the unventilated mesh and editable source material used to bake the new 4096×4096 tangent-space normal map. The material uses irregular one-dimensional radial noise for uneven concentric striations, eighteen sparse shallow circular scores of different widths and depths, slow variation of track intensity around the circumference, and fine nondirectional grain. The earlier uniform cosine pattern has been removed. The detail is masked to the braking faces.
+`disk-normal-source.blend` contains the unventilated mesh and editable source material used to bake the 4096×4096 tangent-space normal map. The material uses irregular one-dimensional radial noise for uneven concentric striations, eighteen sparse shallow circular scores of different widths and depths, slow variation of track intensity around the circumference, and fine nondirectional grain. The earlier uniform cosine pattern has been removed. The detail is masked to the braking faces.
+
+### Anti-aliased re-bake (current `disk_normal.png`)
+
+An earlier bake set the radial striation W-scale to 1900 and fine grain to 5200. At 4096² those rings landed near ~3.5–4.6 texels per period, so the Cartesian bake encoded a baked-in 90° cross and wavy beat pattern that mipmapping could not remove at close-up magnification.
+
+The current map is re-baked from the same node graph with wider, deeper tracks so circular machining marks stay clearly visible without Nyquist beats:
+
+| Parameter | Previous | Current |
+| --- | ---: | ---: |
+| Radial W scale (`MULTIPLY.002`) | 1900 | 850 |
+| Fine nondirectional grain scale | 5200 | 600 |
+| Wear-track amplitude (`MULTIPLY.003`) | 2.4e-5 | 9.0e-5 |
+| Broad contact amplitude (`MULTIPLY.005`) | 3.0e-6 | 8.0e-6 |
+| Bump strength | 1.0 | 1.4 |
+| Bump filter width | default | 1.25 |
+
+Bake procedure: Cycles tangent-space normals at 8192² (4 samples, CPU), Lanczos downsample to 4096² in linear normal space, renormalize \(\vec{n}/\|\vec{n}\|\), encode to 8-bit PNG as `code/source/assets/textures/disk_normal.png`, and pack the same image into `disk-ventilated.blend`. Runtime sampling still uses `glGenerateMipmap` with `GL_LINEAR_MIPMAP_LINEAR` for minification.
 
 Visual references inspected:
 
